@@ -1,4 +1,4 @@
-<?php
+<?php // phpcs:disable WordPress.Files.FileName.InvalidClassFileName
 /**
  * Plugin Name: MBC - Product Table
  * Description: A block for displaying product tables with customizable attributes.
@@ -18,28 +18,97 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Registers the block using the metadata loaded from the `block.json` file.
- * Behind the scenes, it registers also all assets so they can be enqueued
- * through the block editor in the corresponding context.
- *
- * @see https://developer.wordpress.org/reference/functions/register_block_type/
+ * Main plugin class.
  */
-function mbc_product_table_init() {
-	// Include the render callback.
-	require_once __DIR__ . '/src/render.php';
+class MBC_Product_Table {
+	/**
+	 * Plugin instance.
+	 *
+	 * @var MBC_Product_Table
+	 */
+	private static $instance = null;
 
-	$block_json_file = __DIR__ . '/build/block.json';
-
-	if ( ! file_exists( $block_json_file ) ) {
-		error_log( 'MBC Product Table: block.json not found at ' . $block_json_file );
-		return;
+	/**
+	 * Get plugin instance.
+	 *
+	 * @return MBC_Product_Table
+	 */
+	public static function get_instance() {
+		if ( null === self::$instance ) {
+			self::$instance = new self();
+		}
+		return self::$instance;
 	}
 
-	$block_type = register_block_type(
-		__DIR__ . '/build',
-		array(
-			'render_callback' => 'mbc_render_product_tables_block',
-		)
-	);
+	/**
+	 * Constructor.
+	 */
+	private function __construct() {
+		$this->init_hooks();
+	}
+
+	/**
+	 * Initialize hooks.
+	 */
+	private function init_hooks() {
+		add_action( 'init', array( $this, 'init' ) );
+		add_action( 'admin_head', array( $this, 'hide_product_type_description' ) );
+		add_action( 'admin_head', array( $this, 'remove_yoast_meta_box' ) );
+	}
+
+	/**
+	 * Initialize the plugin.
+	 */
+	public function init() {
+		$block_json_file = __DIR__ . '/build/block.json';
+
+		if ( ! file_exists( $block_json_file ) ) {
+			error_log( 'MBC Product Table: block.json not found at ' . $block_json_file );
+			return;
+		}
+
+		$block_type = register_block_type(
+			__DIR__ . '/build',
+			array(
+				'render_callback' => 'mbc_render_product_tables_block',
+			)
+		);
+	}
+
+	/**
+	 * Hides the description field for product_types taxonomy terms.
+	 */
+	public function hide_product_type_description() {
+		$screen = get_current_screen();
+		if ( $screen && 'product-type' === $screen->taxonomy ) {
+			?>
+			<style>
+				.term-description-wrap { display: none !important; }
+			</style>
+			<?php
+		}
+	}
+
+	/**
+	 * Hide Yoast SEO meta box from product type taxonomy term pages.
+	 */
+	public function remove_yoast_meta_box() {
+		// Check if Yoast SEO is active.
+		if ( ! defined( 'WPSEO_VERSION' ) ) {
+			return;
+		}
+
+		$screen = get_current_screen();
+		if ( $screen && 'product-type' === $screen->taxonomy ) {
+			?>
+			<style>
+				#wpseo_meta { display: none !important; }
+				#wpseo_meta_box { display: none !important; }
+			</style>
+			<?php
+		}
+	}
 }
-add_action( 'init', 'mbc_product_table_init' );
+
+// Initialize the plugin.
+MBC_Product_Table::get_instance();
