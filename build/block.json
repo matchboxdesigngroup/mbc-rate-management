@@ -1,0 +1,27 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 2,
+  "name": "matchbox/product-table",
+  "version": "1.0.0",
+  "title": "Product Table",
+  "category": "text",
+  "icon": "grid-view",
+  "description": "Display products and their attributes in a table format.",
+  "supports": {
+    "html": false,
+    "align": true,
+    "multiple": true,
+    "anchor": true
+  },
+  "textdomain": "mbc-product-table",
+  "editorScript": "file:./index.js",
+  "style": "file:./style-index.css",
+  "editorStyle": "file:./index.css",
+  "render": "file:./render.php",
+  "attributes": {
+    "productType": {
+      "type": "string",
+      "default": ""
+    }
+  }
+}

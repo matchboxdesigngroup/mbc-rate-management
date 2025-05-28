@@ -1,0 +1,13 @@
+{
+  "name": "mbc-product-table",
+  "version": "1.0.0",
+  "description": "A block for displaying product tables with customizable attributes.",
+  "scripts": {
+    "build": "wp-scripts build",
+    "start": "wp-scripts start",
+    "packages-update": "wp-scripts packages-update"
+  },
+  "devDependencies": {
+    "@wordpress/scripts": "^26.19.0"
+  }
+}
