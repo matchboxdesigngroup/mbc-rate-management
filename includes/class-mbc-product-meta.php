@@ -47,6 +47,7 @@ class MBC_Product_Meta {
 		add_action( 'init', array( $this, 'register_product_attributes_data_meta' ) );
 		add_action( 'init', array( $this, 'add_manage_offered_rates_to_admin' ) );
 		add_action( 'init', array( $this, 'create_rates_editor_role' ) );
+		add_action( 'admin_menu', array( $this, 'add_offered_rates_menu_page' ) );
 	}
 
 	/**
@@ -121,5 +122,161 @@ class MBC_Product_Meta {
 				)
 			);
 		}
+	}
+
+	/**
+	 * Add the offered rates menu page to the admin menu.
+	 */
+	public function add_offered_rates_menu_page() {
+		add_menu_page(
+			'Manage Offered Rates',       // Page title.
+			'Offered Rates',              // Menu title.
+			'manage_offered_rates',       // Capability required.
+			'offered-rates',              // Menu slug.
+			array( $this, 'render_offered_rates_page' ),  // Callback function.
+			'dashicons-chart-line',       // Icon.
+			25                            // Position.
+		);
+	}
+
+	/**
+	 * Render the offered rates management page.
+	 *
+	 * This function outputs the HTML for the offered rates management page,
+	 * allowing users to view and update rates for products.
+	 */
+	public function render_offered_rates_page() {
+		// Verify capability.
+		if ( ! current_user_can( 'manage_offered_rates' ) && ! current_user_can( 'manage_options' ) ) {
+			wp_die( 'You do not have sufficient permissions to access this page.' );
+		}
+
+		// Process form submission.
+		if ( isset( $_POST['update_offered_rates'] ) && check_admin_referer( 'update_offered_rates', 'offered_rates_nonce' ) ) {
+			if ( isset( $_POST['products'] ) && is_array( $_POST['products'] ) ) {
+				$raw_products = wp_unslash( $_POST['products'] );
+				$products     = array();
+
+				foreach ( $raw_products as $product_id => $data ) {
+					if ( ! is_array( $data ) ) {
+						continue;
+					}
+					$products[ absint( $product_id ) ] = array(
+						'rate' => isset( $data['rate'] ) ? sanitize_text_field( $data['rate'] ) : '',
+						'apr'  => isset( $data['apr'] ) ? sanitize_text_field( $data['apr'] ) : '',
+					);
+				}
+
+				foreach ( $products as $product_id => $data ) {
+					$rate = $data['rate'];
+					$apr  = $data['apr'];
+
+					// Get existing meta.
+					$meta = get_post_meta( $product_id, 'product_attributes_data', true );
+					if ( ! is_array( $meta ) ) {
+						$meta = array();
+					}
+					// Ensure that there is at least one row.
+					if ( ! isset( $meta['rows'] ) || ! is_array( $meta['rows'] ) || empty( $meta['rows'] ) ) {
+						$meta['rows'] = array( array() );
+					}
+					// Store a copy of old data for comparison.
+					$old_data = $meta;
+					// Update the first row with the rate and APR values.
+					$meta['rows'][0]['5218'] = $rate;
+					$meta['rows'][0]['5239'] = $apr;
+					update_post_meta( $product_id, 'product_attributes_data', $meta );
+
+					// Compare old and new data.
+					if ( serialize( $meta ) !== serialize( $old_data ) ) {
+						$to       = 'sstruemph@matchboxdesigngroup.com';
+						$subject  = sprintf( 'Product Attributes Changed: %s', get_the_title( $product_id ) );
+						$message  = sprintf( "Product: %s (ID: %d) has been updated.\n\nChanges:\n", get_the_title( $product_id ), $product_id );
+						$message .= print_r(
+							array(
+								'old' => $old_data,
+								'new' => $meta,
+							),
+							true
+						);
+						wp_mail( $to, $subject, $message );
+					}
+				}
+				echo '<div class="updated"><p>Rates updated successfully.</p></div>';
+			}
+		}
+
+		// Query products that have a meta value containing the keys for rate (5218) or apr (5239).
+		$args     = array(
+			'post_type'      => 'product',
+			'post_status'    => 'publish',
+			'meta_query'     => array(
+				'relation' => 'OR',
+				array(
+					'key'     => 'product_attributes_data',
+					'compare' => 'EXISTS',
+				),
+			),
+			'posts_per_page' => -1,
+		);
+		$products = get_posts( $args );
+		?>
+		<div class="wrap">
+			<h1>Manage Offered Rates</h1>
+			<form method="post">
+				<?php wp_nonce_field( 'update_offered_rates', 'offered_rates_nonce' ); ?>
+				<table class="wp-list-table widefat fixed striped">
+					<thead>
+						<tr>
+							<th>Product Title</th>
+							<th>Rate</th>
+							<th>APR</th>
+							<th>Last Updated</th>
+						</tr>
+					</thead>
+					<tbody>
+						<?php
+						if ( $products ) {
+							foreach ( $products as $product ) {
+								$meta = get_post_meta( $product->ID, 'product_attributes_data', true );
+								if ( ! is_array( $meta ) || ! isset( $meta['rows'][0] ) ) {
+									continue; // Skip if no row data.
+								}
+								// Use the first row.
+								$row = $meta['rows'][0];
+
+								// Optionally, skip products that don't have either a rate or APR.
+								if ( empty( $row['5218'] ) && empty( $row['5239'] ) ) {
+									continue;
+								}
+
+								$rate         = isset( $row['5218'] ) ? $row['5218'] : '';
+								$apr          = isset( $row['5239'] ) ? $row['5239'] : '';
+								$last_updated = get_the_modified_date( '', $product->ID );
+								?>
+								<tr>
+									<td><?php echo esc_html( $product->post_title ); ?></td>
+									<td>
+										<input type="text" name="products[<?php echo esc_attr( $product->ID ); ?>][rate]" value="<?php echo esc_attr( $rate ); ?>" />
+									</td>
+									<td>
+										<input type="text" name="products[<?php echo esc_attr( $product->ID ); ?>][apr]" value="<?php echo esc_attr( $apr ); ?>" />
+									</td>
+									<td><?php echo esc_html( $last_updated ); ?></td>
+								</tr>
+								<?php
+							}
+						} else {
+							echo '<tr><td colspan="5">No products found with rate/APR data.</td></tr>';
+						}
+						?>
+					</tbody>
+				</table>
+				<p>
+					<input type="submit" name="update_offered_rates" class="button-primary" value="Update Rates" />
+				</p>
+			</form>
+		</div>
+		<?php
 	}
 }
