@@ -60,6 +60,9 @@ class MBC_Product_Table {
 	 * Initialize the plugin.
 	 */
 	public function init() {
+		// Include the render callback.
+		require_once __DIR__ . '/src/render.php';
+
 		$block_json_file = __DIR__ . '/build/block.json';
 
 		if ( ! file_exists( $block_json_file ) ) {
