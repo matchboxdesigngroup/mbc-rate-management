@@ -60,7 +60,7 @@ registerBlockType(name, {
     const productAttributes = useSelect(
       (select) => {
         if (!selectedProductType?.acf?.choose_attributes) return [];
-        const attrs = selectedProductType.acf.choose_attributes
+        return selectedProductType.acf.choose_attributes
           .map((attrId) =>
             select('core').getEntityRecord(
               'postType',
@@ -69,24 +69,8 @@ registerBlockType(name, {
             ),
           )
           .filter(Boolean);
-        return attrs;
       },
       [selectedProductType],
-    );
-
-    // Get the products for the selected type
-    const products = useSelect(
-      (select) => {
-        if (!productType) return [];
-        const prods = select('core').getEntityRecords('postType', 'product', {
-          per_page: -1,
-          _embed: true,
-          'product-type': productType,
-          _fields: 'id,title,meta,product_attributes_data',
-        });
-        return prods;
-      },
-      [productType],
     );
 
     const productTypeOptions = [
@@ -103,7 +87,7 @@ registerBlockType(name, {
           <PanelBody title={__('Product Table Settings', 'mbc-product-table')}>
             <SelectControl
               label={__('Product Type', 'mbc-product-table')}
-              value={productType}
+              value={productType || ''}
               options={productTypeOptions}
               onChange={(value) => {
                 setAttributes({ productType: value });
@@ -160,36 +144,68 @@ registerBlockType(name, {
                   {products.map((product) => {
                     const productData =
                       product.meta?.product_attributes_data || {};
-                    const rowData = productData.rows?.[0] || {};
+                    const rows = productData.rows || [];
+                    const rowCount = rows.length;
 
-                    return (
-                      <tr key={product.id}>
-                        <td>{product.title.rendered}</td>
-                        {productAttributes.map((attr) => {
-                          const cellValue = rowData[attr.id] || '';
-                          const dataType = attr.acf?.data_type || 'text';
+                    // If no rows, create a single empty row
+                    if (rowCount === 0) {
+                      return (
+                        <tr key={product.id}>
+                          <td
+                            style={{
+                              verticalAlign: 'top',
+                              borderRight: '1px solid #dee2e6',
+                            }}
+                          >
+                            {product.title.rendered}
+                          </td>
+                          {productAttributes.map((attr) => (
+                            <td key={attr.id}></td>
+                          ))}
+                        </tr>
+                      );
+                    }
 
-                          return (
-                            <td key={attr.id}>
-                              {dataType === 'button' &&
-                              typeof cellValue === 'object' ? (
-                                <a
-                                  href={cellValue.url || '#'}
-                                  target={
-                                    cellValue.newWindow ? '_blank' : undefined
-                                  }
-                                  className="product-table-button wp-element-button btn-primary"
-                                >
-                                  {cellValue.text || ''}
-                                </a>
-                              ) : (
-                                cellValue
-                              )}
+                    return rows.map((rowData, rowIndex) => {
+                      return (
+                        <tr key={`${product.id}-${rowIndex}`}>
+                          {rowIndex === 0 ? (
+                            <td
+                              rowSpan={rowCount}
+                              style={{
+                                verticalAlign: 'top',
+                                borderRight: '1px solid #dee2e6',
+                              }}
+                            >
+                              {product.title.rendered}
                             </td>
-                          );
-                        })}
-                      </tr>
-                    );
+                          ) : null}
+                          {productAttributes.map((attr) => {
+                            const cellValue = rowData[attr.id] || '';
+                            const dataType = attr.acf?.data_type || 'text';
+
+                            return (
+                              <td key={attr.id}>
+                                {dataType === 'button' &&
+                                typeof cellValue === 'object' ? (
+                                  <a
+                                    href={cellValue.url || '#'}
+                                    target={
+                                      cellValue.newWindow ? '_blank' : undefined
+                                    }
+                                    className="product-table-button wp-element-button btn-primary"
+                                  >
+                                    {cellValue.text || ''}
+                                  </a>
+                                ) : (
+                                  cellValue
+                                )}
+                              </td>
+                            );
+                          })}
+                        </tr>
+                      );
+                    });
                   })}
                 </tbody>
               </table>
