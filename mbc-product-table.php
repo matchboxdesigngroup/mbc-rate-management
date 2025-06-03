@@ -118,5 +118,16 @@ class MBC_Product_Table {
 	}
 }
 
-// Initialize the plugin.
-MBC_Product_Table::get_instance();
+// Include required files.
+require_once MBC_PRODUCT_TABLE_PLUGIN_DIR . 'includes/class-mbc-product-meta.php';
+
+/**
+ * Initialize the plugin.
+ */
+add_action(
+	'plugins_loaded',
+	function () {
+		MBC_Product_Table::get_instance();
+		MBC_Product_Meta::get_instance();
+	}
+);
