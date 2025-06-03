@@ -57,11 +57,16 @@ class MBC_Product_Meta_UI {
 			return;
 		}
 
+		// Note: This script is loaded directly from src/ rather than build/ because:
+		// 1. It's a simple jQuery script for meta box UI.
+		// 2. It's not part of the block editor build process( @wordpress / scripts ).
+		// 3. It doesn't require bundling/minification.
+		// 4. It's only used in the post editor, not the block editor.
 		wp_enqueue_script(
 			'mbc-product-meta',
-			plugin_dir_url( __DIR__ ) . 'build/product-meta.js',
+			plugin_dir_url( __DIR__ ) . 'src/product-meta.js',
 			array( 'jquery' ),
-			filemtime( plugin_dir_path( __DIR__ ) . 'build/product-meta.js' ),
+			filemtime( plugin_dir_path( __DIR__ ) . 'src/product-meta.js' ),
 			true
 		);
 	}
