@@ -22,6 +22,12 @@ define( 'MBC_PRODUCT_TABLE_VERSION', '1.0.0' );
 define( 'MBC_PRODUCT_TABLE_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'MBC_PRODUCT_TABLE_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 
+// Include required files.
+require_once MBC_PRODUCT_TABLE_PLUGIN_DIR . 'includes/class-mbc-product-meta.php';
+require_once MBC_PRODUCT_TABLE_PLUGIN_DIR . 'includes/class-mbc-product-meta-ui.php';
+require_once MBC_PRODUCT_TABLE_PLUGIN_DIR . 'includes/register-meta.php';
+require_once MBC_PRODUCT_TABLE_PLUGIN_DIR . 'includes/admin-ui.php';
+
 /**
  * Main plugin class.
  */
@@ -117,10 +123,6 @@ class MBC_Product_Table {
 		}
 	}
 }
-
-// Include required files.
-require_once MBC_PRODUCT_TABLE_PLUGIN_DIR . 'includes/class-mbc-product-meta.php';
-require_once MBC_PRODUCT_TABLE_PLUGIN_DIR . 'includes/class-mbc-product-meta-ui.php';
 
 /**
  * Initialize the plugin.
