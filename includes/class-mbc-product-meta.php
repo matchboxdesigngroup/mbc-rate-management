@@ -44,6 +44,7 @@ class MBC_Product_Meta {
 	 * Initialize hooks.
 	 */
 	private function init_hooks() {
+		add_action( 'add_meta_boxes', array( $this, 'add_meta_boxes' ) );
 		add_action( 'init', array( $this, 'register_product_attributes_data_meta' ) );
 		add_action( 'init', array( $this, 'add_manage_offered_rates_to_admin' ) );
 		add_action( 'init', array( $this, 'create_rates_editor_role' ) );
@@ -278,5 +279,19 @@ class MBC_Product_Meta {
 			</form>
 		</div>
 		<?php
+	}
+
+	/**
+	 * Add meta boxes to the product edit screen.
+	 */
+	public function add_meta_boxes() {
+		add_meta_box(
+			'mbc_product_attributes',
+			'Product Attributes',
+			array( $this, 'render_meta_box' ),
+			'product',
+			'normal',
+			'high'
+		);
 	}
 }
