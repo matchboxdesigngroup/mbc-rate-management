@@ -118,7 +118,7 @@ class MBC_Product_Meta {
 		if ( isset( $_POST['update_offered_rates'] ) && check_admin_referer( 'update_offered_rates', 'offered_rates_nonce' ) ) {
 			// Loop through submitted products.
 			if ( isset( $_POST['products'] ) && is_array( $_POST['products'] ) ) {
-				$products = wp_unslash( $_POST['products'] );
+				$products = wp_unslash( $_POST['products'] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 				foreach ( $products as $product_id => $data ) {
 					$rate = isset( $data['rate'] ) ? sanitize_text_field( $data['rate'] ) : '';
 					$apr  = isset( $data['apr'] ) ? sanitize_text_field( $data['apr'] ) : '';
