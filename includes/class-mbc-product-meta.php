@@ -348,8 +348,8 @@ class MBC_Product_Meta {
 						$new_window  = isset( $value['newWindow'] ) ? $value['newWindow'] : false;
 
 						echo '<div class="button-fields">';
-						echo '<input type="text" name="product_attributes[' . esc_attr( $row_index ) . '][' . esc_attr( $attr_id ) . '][text]" value="' . esc_attr( $button_text ) . '" placeholder="Button Text" required>';
-						echo '<input type="url" name="product_attributes[' . esc_attr( $row_index ) . '][' . esc_attr( $attr_id ) . '][url]" value="' . esc_attr( $button_url ) . '" placeholder="Button URL" required>';
+						echo '<input type="text" name="product_attributes[' . esc_attr( $row_index ) . '][' . esc_attr( $attr_id ) . '][text]" value="' . esc_attr( $button_text ) . '" placeholder="Button Text">';
+						echo '<input type="url" name="product_attributes[' . esc_attr( $row_index ) . '][' . esc_attr( $attr_id ) . '][url]" value="' . esc_attr( $button_url ) . '" placeholder="Button URL">';
 						echo '<label><input type="checkbox" name="product_attributes[' . esc_attr( $row_index ) . '][' . esc_attr( $attr_id ) . '][newWindow]" value="1" ' . checked( $new_window, true, false ) . '> Open in new window</label>';
 						echo '</div>';
 						break;
