@@ -415,7 +415,8 @@ class MBC_Product_Meta {
 
 		// Get the submitted attributes data.
 		if ( isset( $_POST['product_attributes'] ) && is_array( $_POST['product_attributes'] ) ) {
-			$product_attributes = wp_unslash( $_POST['product_attributes'] );
+			// Uses array_map to apply sanitize_text_field to all values in the array.
+			$product_attributes = array_map( 'sanitize_text_field', wp_unslash( $_POST['product_attributes'] ) );
 			foreach ( $product_attributes as $row_index => $row_data ) {
 				$row = array();
 				foreach ( $attribute_ids as $attr_id ) {
