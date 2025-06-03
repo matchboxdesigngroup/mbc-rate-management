@@ -50,7 +50,6 @@ registerBlockType(name, {
             ),
           )
           .filter(Boolean);
-        console.log('Product Attributes:', attrs);
         return attrs;
       },
       [selectedProductType],
@@ -65,13 +64,10 @@ registerBlockType(name, {
           _embed: true,
           'product-type': productType,
         });
-        console.log('Products:', prods);
         return prods;
       },
       [productType],
     );
-
-    console.log('products', products);
 
     const productTypeOptions = [
       { label: __('Select a product type...', 'mbc-product-table'), value: '' },
@@ -90,7 +86,6 @@ registerBlockType(name, {
               value={productType}
               options={productTypeOptions}
               onChange={(value) => {
-                console.log('Selected Product Type ID:', value);
                 setAttributes({ productType: value });
               }}
             />
