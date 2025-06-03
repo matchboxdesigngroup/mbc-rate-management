@@ -46,50 +46,9 @@ class MBC_Product_Meta {
 	private function init_hooks() {
 		add_action( 'add_meta_boxes', array( $this, 'add_meta_boxes' ) );
 		add_action( 'save_post_product', array( $this, 'save_meta_box_data' ) );
-		add_action( 'init', array( $this, 'register_product_attributes_data_meta' ) );
 		add_action( 'init', array( $this, 'add_manage_offered_rates_to_admin' ) );
 		add_action( 'init', array( $this, 'create_rates_editor_role' ) );
 		add_action( 'admin_menu', array( $this, 'add_offered_rates_menu_page' ) );
-	}
-
-	/**
-	 * Register custom post meta for product attributes data.
-	 *
-	 * This allows us to store and retrieve product attributes data in a structured way.
-	 */
-	public function register_product_attributes_data_meta() {
-		register_post_meta(
-			'product',
-			'product_attributes_data',
-			array(
-				'type'          => 'object',
-				'single'        => true,
-				'show_in_rest'  => array(
-					'schema' => array(
-						'type'                 => 'object',
-						'properties'           => array(
-							'rows'            => array(
-								'type'  => 'array',
-								'items' => array(
-									'type'                 => 'object',
-									'additionalProperties' => true,
-								),
-							),
-							'selectedColumns' => array(
-								'type'  => 'array',
-								'items' => array(
-									'type' => 'number',
-								),
-							),
-						),
-						'additionalProperties' => false,
-					),
-				),
-				'auth_callback' => function () {
-					return current_user_can( 'edit_posts' );
-				},
-			)
-		);
 	}
 
 	/**
