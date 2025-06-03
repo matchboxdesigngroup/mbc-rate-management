@@ -44,13 +44,14 @@ registerBlockType(name, {
     // Get the selected product type data
     const selectedProductType = useSelect(
       (select) => {
-        if (!productType) return null;
-        const type = select('core').getEntityRecord(
+        if (!productType) {
+          return null;
+        }
+        return select('core').getEntityRecord(
           'taxonomy',
           'product-type',
           productType,
         );
-        return type;
       },
       [productType],
     );
