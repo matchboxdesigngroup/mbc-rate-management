@@ -45,6 +45,7 @@ class MBC_Product_Meta {
 	 */
 	private function init_hooks() {
 		add_action( 'add_meta_boxes', array( $this, 'add_meta_boxes' ) );
+		add_action( 'save_post_product', array( $this, 'save_meta_box_data' ) );
 		add_action( 'init', array( $this, 'register_product_attributes_data_meta' ) );
 		add_action( 'init', array( $this, 'add_manage_offered_rates_to_admin' ) );
 		add_action( 'init', array( $this, 'create_rates_editor_role' ) );
@@ -293,5 +294,100 @@ class MBC_Product_Meta {
 			'normal',
 			'high'
 		);
+	}
+
+	/**
+	 * Save meta box data.
+	 *
+	 * @param int $post_id The post ID.
+	 */
+	public function save_meta_box_data( $post_id ) {
+		// Check if our nonce is set.
+		if ( ! isset( $_POST['mbc_product_attributes_nonce'] ) ) {
+			return;
+		}
+
+		// Verify that the nonce is valid.
+		if ( ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['mbc_product_attributes_nonce'] ) ), 'mbc_product_attributes' ) ) {
+			return;
+		}
+
+		// If this is an autosave, our form has not been submitted, so we don't want to do anything.
+		if ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) {
+			return;
+		}
+
+		// Check the user's permissions.
+		if ( ! current_user_can( 'edit_post', $post_id ) ) {
+			return;
+		}
+
+		// Get product types.
+		$product_types = get_the_terms( $post_id, 'product-type' );
+		if ( empty( $product_types ) || is_wp_error( $product_types ) ) {
+			return;
+		}
+
+		// Get selected attributes.
+		$attribute_ids = array();
+		foreach ( $product_types as $type ) {
+			$selected = get_field( 'choose_attributes', 'product-type_' . $type->term_id );
+			if ( is_array( $selected ) ) {
+				foreach ( $selected as $attr ) {
+					// Since return_format is 'object', we should always get an object.
+					if ( is_object( $attr ) && isset( $attr->ID ) ) {
+						$attribute_ids[] = $attr->ID;
+					}
+				}
+			} elseif ( is_object( $selected ) && isset( $selected->ID ) ) {
+				// Handle single selection.
+				$attribute_ids[] = $selected->ID;
+			}
+		}
+		$attribute_ids = array_unique( $attribute_ids );
+
+		if ( empty( $attribute_ids ) ) {
+			return;
+		}
+
+		// Prepare data structure.
+		$data = array(
+			'rows'            => array(),
+			'enable_repeater' => isset( $_POST['enable_repeater'] ),
+		);
+		error_log( 'Saving data for product ' . $post_id . ': ' . print_r( $data, true ) );
+
+		// Get the submitted attributes data.
+		if ( isset( $_POST['product_attributes'] ) && is_array( $_POST['product_attributes'] ) ) {
+			$product_attributes = array_map( 'sanitize_text_field', wp_unslash( $_POST['product_attributes'] ) );
+			foreach ( $product_attributes as $row_index => $row_data ) {
+				$row = array();
+				foreach ( $attribute_ids as $attr_id ) {
+					if ( isset( $row_data[ $attr_id ] ) ) {
+						$data_type = get_field( 'data_type', $attr_id );
+						if ( 'button' === $data_type ) {
+							$row[ $attr_id ] = array(
+								'text'      => isset( $row_data[ $attr_id ]['text'] ) ? sanitize_text_field( $row_data[ $attr_id ]['text'] ) : '',
+								'url'       => isset( $row_data[ $attr_id ]['url'] ) ? esc_url_raw( $row_data[ $attr_id ]['url'] ) : '',
+								'newWindow' => isset( $row_data[ $attr_id ]['newWindow'] ),
+							);
+						} else {
+							$row[ $attr_id ] = sanitize_text_field( $row_data[ $attr_id ] );
+						}
+					}
+				}
+				$data['rows'][] = $row;
+			}
+		}
+
+		// If no rows were added, add an empty row.
+		if ( empty( $data['rows'] ) ) {
+			$data['rows'][] = array();
+		}
+
+		error_log( 'Final data to save: ' . print_r( $data, true ) );
+
+		// Update the meta field.
+		update_post_meta( $post_id, 'product_attributes_data', $data );
 	}
 }
