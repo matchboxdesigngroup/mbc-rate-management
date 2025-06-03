@@ -17,6 +17,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+// Define plugin constants.
+define( 'MBC_PRODUCT_TABLE_VERSION', '1.0.0' );
+define( 'MBC_PRODUCT_TABLE_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
+define( 'MBC_PRODUCT_TABLE_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
+
 /**
  * Main plugin class.
  */
