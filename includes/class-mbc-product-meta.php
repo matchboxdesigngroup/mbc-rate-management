@@ -429,7 +429,7 @@ class MBC_Product_Meta {
 
 		// Get the submitted attributes data.
 		if ( isset( $_POST['product_attributes'] ) && is_array( $_POST['product_attributes'] ) ) {
-			$product_attributes = array_map( 'sanitize_text_field', wp_unslash( $_POST['product_attributes'] ) );
+			$product_attributes = wp_unslash( $_POST['product_attributes'] );
 			foreach ( $product_attributes as $row_index => $row_data ) {
 				$row = array();
 				foreach ( $attribute_ids as $attr_id ) {
@@ -446,8 +446,12 @@ class MBC_Product_Meta {
 						}
 					}
 				}
-				$data['rows'][] = $row;
+				if ( ! empty( $row ) ) {
+					$data['rows'][] = $row;
+				}
 			}
+		} else {
+			error_log( 'No product_attributes found in POST data' );
 		}
 
 		// If no rows were added, add an empty row.
@@ -458,7 +462,12 @@ class MBC_Product_Meta {
 		error_log( 'Final data to save: ' . print_r( $data, true ) );
 
 		// Update the meta field.
-		update_post_meta( $post_id, 'product_attributes_data', $data );
+		$result = update_post_meta( $post_id, 'product_attributes_data', $data );
+		error_log( 'Update result: ' . ( $result ? 'success' : 'failed' ) );
+
+		// Verify the data was saved.
+		$saved_data = get_post_meta( $post_id, 'product_attributes_data', true );
+		error_log( 'Verified saved data: ' . print_r( $saved_data, true ) );
 	}
 }
 
