@@ -1,6 +1,6 @@
 <?php
 /**
- * Handles product meta registration and management.
+ * Handles product meta boxes for attributes.
  *
  * @package MBC_Product_Table
  */
