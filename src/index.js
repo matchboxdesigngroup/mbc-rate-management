@@ -63,6 +63,7 @@ registerBlockType(name, {
           per_page: -1,
           _embed: true,
           'product-type': productType,
+          _fields: 'id,title,meta,product_attributes_data',
         });
         return prods;
       },
