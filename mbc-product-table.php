@@ -120,6 +120,7 @@ class MBC_Product_Table {
 
 // Include required files.
 require_once MBC_PRODUCT_TABLE_PLUGIN_DIR . 'includes/class-mbc-product-meta.php';
+require_once MBC_PRODUCT_TABLE_PLUGIN_DIR . 'includes/class-mbc-product-meta-ui.php';
 
 /**
  * Initialize the plugin.
