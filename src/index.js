@@ -115,7 +115,7 @@ registerBlockType(name, {
             <div className="product-table-placeholder">
               <p>
                 {__(
-                  'No attributes selected for this product type. Please select attributes in the product type settings.',
+                  'No attributes selected for  this product type. Please select attributes in the product type settings.',
                   'mbc-product-table',
                 )}
               </p>
