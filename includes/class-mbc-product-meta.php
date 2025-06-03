@@ -170,8 +170,8 @@ class MBC_Product_Meta {
 				}
 
 				foreach ( $products as $product_id => $data ) {
-					$rate = $data['rate'];
-					$apr  = $data['apr'];
+					$rate = isset( $data['rate'] ) ? sanitize_text_field( $data['rate'] ) : '';
+					$apr  = isset( $data['apr'] ) ? sanitize_text_field( $data['apr'] ) : '';
 
 					// Get existing meta.
 					$meta = get_post_meta( $product_id, 'product_attributes_data', true );
