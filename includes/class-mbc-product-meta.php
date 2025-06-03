@@ -153,22 +153,13 @@ class MBC_Product_Meta {
 			wp_die( 'You do not have sufficient permissions to access this page.' );
 		}
 
+		error_log( print_r( $_POST, true ) );
+
 		// Process form submission.
 		if ( isset( $_POST['update_offered_rates'] ) && check_admin_referer( 'update_offered_rates', 'offered_rates_nonce' ) ) {
+			// Loop through submitted products.
 			if ( isset( $_POST['products'] ) && is_array( $_POST['products'] ) ) {
-				$raw_products = wp_unslash( $_POST['products'] );
-				$products     = array();
-
-				foreach ( $raw_products as $product_id => $data ) {
-					if ( ! is_array( $data ) ) {
-						continue;
-					}
-					$products[ absint( $product_id ) ] = array(
-						'rate' => isset( $data['rate'] ) ? sanitize_text_field( $data['rate'] ) : '',
-						'apr'  => isset( $data['apr'] ) ? sanitize_text_field( $data['apr'] ) : '',
-					);
-				}
-
+				$products = wp_unslash( $_POST['products'] );
 				foreach ( $products as $product_id => $data ) {
 					$rate = isset( $data['rate'] ) ? sanitize_text_field( $data['rate'] ) : '';
 					$apr  = isset( $data['apr'] ) ? sanitize_text_field( $data['apr'] ) : '';
@@ -204,8 +195,8 @@ class MBC_Product_Meta {
 						wp_mail( $to, $subject, $message );
 					}
 				}
-				echo '<div class="updated"><p>Rates updated successfully.</p></div>';
 			}
+			echo '<div class="updated"><p>Rates updated successfully.</p></div>';
 		}
 
 		// Query products that have a meta value containing the keys for rate (5218) or apr (5239).
@@ -240,6 +231,9 @@ class MBC_Product_Meta {
 						<?php
 						if ( $products ) {
 							foreach ( $products as $product ) {
+								$test_meta = get_post_meta( $product->ID, 'product_attributes_data', true );
+								error_log( print_r( $test_meta, true ) );
+
 								$meta = get_post_meta( $product->ID, 'product_attributes_data', true );
 								if ( ! is_array( $meta ) || ! isset( $meta['rows'][0] ) ) {
 									continue; // Skip if no row data.
@@ -294,6 +288,123 @@ class MBC_Product_Meta {
 			'normal',
 			'high'
 		);
+	}
+
+	/**
+	 * Render the meta box.
+	 *
+	 * @param WP_Post $post The post object.
+	 */
+	public function render_meta_box( $post ) {
+		// Add nonce for security.
+		wp_nonce_field( 'mbc_product_attributes', 'mbc_product_attributes_nonce' );
+
+		// Get product types.
+		$product_types = get_the_terms( $post->ID, 'product-type' );
+		error_log( 'Product Types for post ' . $post->ID . ': ' . print_r( $product_types, true ) );
+
+		if ( empty( $product_types ) || is_wp_error( $product_types ) ) {
+			echo '<p>Please select a product type to see available attributes.</p>';
+			return;
+		}
+
+		// Get selected attributes.
+		$attribute_ids = array();
+		foreach ( $product_types as $type ) {
+			error_log( 'Processing product type: ' . $type->term_id );
+			$selected = get_field( 'choose_attributes', 'product-type_' . $type->term_id );
+			error_log( 'Selected attributes for type ' . $type->term_id . ': ' . print_r( $selected, true ) );
+
+			if ( is_array( $selected ) ) {
+				foreach ( $selected as $attr ) {
+					// Since return_format is 'object', we should always get an object.
+					if ( is_object( $attr ) && isset( $attr->ID ) ) {
+						$attribute_ids[] = $attr->ID;
+					}
+				}
+			} elseif ( is_object( $selected ) && isset( $selected->ID ) ) {
+				// Handle single selection.
+				$attribute_ids[] = $selected->ID;
+			}
+		}
+		$attribute_ids = array_unique( $attribute_ids );
+		error_log( 'Final attribute IDs: ' . print_r( $attribute_ids, true ) );
+
+		if ( empty( $attribute_ids ) ) {
+			echo '<p>No attributes selected for this product type.</p>';
+			return;
+		}
+
+		// Get current values.
+		$data = get_post_meta( $post->ID, 'product_attributes_data', true );
+		error_log( 'Product ' . $post->ID . ' data before: ' . print_r( $data, true ) );
+
+		if ( ! is_array( $data ) || ! isset( $data['rows'] ) || empty( $data['rows'] ) ) {
+			$data = array(
+				'rows'            => array( array() ),
+				'enable_repeater' => false,
+			);
+			error_log( 'Initializing new data structure: ' . print_r( $data, true ) );
+		}
+
+		// Output fields.
+		echo '<div class="mbc-product-attributes">';
+
+		// Add repeater toggle.
+		echo '<div class="mbc-repeater-toggle">';
+		echo '<label><input type="checkbox" name="enable_repeater" value="1" ' . checked( ! empty( $data['enable_repeater'] ), true, false ) . '> Enable Multiple Rows</label>';
+		echo '</div>';
+
+		echo '<div class="mbc-attributes-rows">';
+
+		foreach ( $data['rows'] as $row_index => $row_data ) {
+			error_log( 'Processing row ' . $row_index . ': ' . print_r( $row_data, true ) );
+			echo '<div class="mbc-attribute-row">';
+			if ( $row_index > 0 ) {
+				echo '<div class="mbc-row-header">';
+				echo '<h4>Row ' . esc_html( $row_index + 1 ) . '</h4>';
+				echo '<button type="button" class="button remove-row">Remove Row</button>';
+				echo '</div>';
+			}
+
+			foreach ( $attribute_ids as $attr_id ) {
+				$attr_post = get_post( $attr_id );
+				if ( ! $attr_post ) {
+					continue;
+				}
+
+				$data_type = get_field( 'data_type', $attr_id );
+				error_log( 'Attribute ' . $attr_post->post_title . ' (ID: ' . $attr_id . ') data type: ' . print_r( $data_type, true ) );
+
+				$value = isset( $row_data[ $attr_id ] ) ? $row_data[ $attr_id ] : '';
+				error_log( 'Current value for ' . $attr_post->post_title . ': ' . print_r( $value, true ) );
+
+				echo '<div class="mbc-attribute-field">';
+				echo '<label for="product_attributes[' . esc_attr( $row_index ) . '][' . esc_attr( $attr_id ) . ']">' . esc_html( $attr_post->post_title ) . '</label>';
+
+				switch ( $data_type ) {
+					case 'button':
+						$button_text = isset( $value['text'] ) ? $value['text'] : '';
+						$button_url  = isset( $value['url'] ) ? $value['url'] : '';
+						$new_window  = isset( $value['newWindow'] ) ? $value['newWindow'] : false;
+
+						echo '<div class="button-fields">';
+						echo '<input type="text" name="product_attributes[' . esc_attr( $row_index ) . '][' . esc_attr( $attr_id ) . '][text]" value="' . esc_attr( $button_text ) . '" placeholder="Button Text" required>';
+						echo '<input type="url" name="product_attributes[' . esc_attr( $row_index ) . '][' . esc_attr( $attr_id ) . '][url]" value="' . esc_attr( $button_url ) . '" placeholder="Button URL" required>';
+						echo '<label><input type="checkbox" name="product_attributes[' . esc_attr( $row_index ) . '][' . esc_attr( $attr_id ) . '][newWindow]" value="1" ' . checked( $new_window, true, false ) . '> Open in new window</label>';
+						echo '</div>';
+						break;
+
+					default: // Default to text field.
+						echo '<input type="text" name="product_attributes[' . esc_attr( $row_index ) . '][' . esc_attr( $attr_id ) . ']" value="' . esc_attr( $value ) . '">';
+				}
+
+				echo '</div>';
+			}
+			echo '</div>';
+		}
+		echo '</div>';
+		echo '</div>';
 	}
 
 	/**
@@ -391,3 +502,6 @@ class MBC_Product_Meta {
 		update_post_meta( $post_id, 'product_attributes_data', $data );
 	}
 }
+
+// Initialize the class.
+MBC_Product_Meta::get_instance();
