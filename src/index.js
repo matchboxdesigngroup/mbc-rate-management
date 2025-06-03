@@ -23,6 +23,24 @@ registerBlockType(name, {
       });
     }, []);
 
+    // Get the products for the selected type
+    const products = useSelect(
+      (select) => {
+        if (!productType) {
+          return [];
+        }
+
+        const query = {
+          per_page: -1,
+          _embed: true,
+          'product-type': productType,
+          _fields: 'id,title,meta,product_attributes_data',
+        };
+        return select('core').getEntityRecords('postType', 'product', query);
+      },
+      [productType],
+    );
+
     // Get the selected product type data
     const selectedProductType = useSelect(
       (select) => {
