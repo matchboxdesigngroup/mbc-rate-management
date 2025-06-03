@@ -112,8 +112,6 @@ class MBC_Product_Meta {
 			wp_die( 'You do not have sufficient permissions to access this page.' );
 		}
 
-		error_log( print_r( $_POST, true ) );
-
 		// Process form submission.
 		if ( isset( $_POST['update_offered_rates'] ) && check_admin_referer( 'update_offered_rates', 'offered_rates_nonce' ) ) {
 			// Loop through submitted products.
@@ -190,9 +188,6 @@ class MBC_Product_Meta {
 						<?php
 						if ( $products ) {
 							foreach ( $products as $product ) {
-								$test_meta = get_post_meta( $product->ID, 'product_attributes_data', true );
-								error_log( print_r( $test_meta, true ) );
-
 								$meta = get_post_meta( $product->ID, 'product_attributes_data', true );
 								if ( ! is_array( $meta ) || ! isset( $meta['rows'][0] ) ) {
 									continue; // Skip if no row data.
@@ -260,7 +255,6 @@ class MBC_Product_Meta {
 
 		// Get product types.
 		$product_types = get_the_terms( $post->ID, 'product-type' );
-		error_log( 'Product Types for post ' . $post->ID . ': ' . print_r( $product_types, true ) );
 
 		if ( empty( $product_types ) || is_wp_error( $product_types ) ) {
 			echo '<p>Please select a product type to see available attributes.</p>';
@@ -270,9 +264,7 @@ class MBC_Product_Meta {
 		// Get selected attributes.
 		$attribute_ids = array();
 		foreach ( $product_types as $type ) {
-			error_log( 'Processing product type: ' . $type->term_id );
 			$selected = get_field( 'choose_attributes', 'product-type_' . $type->term_id );
-			error_log( 'Selected attributes for type ' . $type->term_id . ': ' . print_r( $selected, true ) );
 
 			if ( is_array( $selected ) ) {
 				foreach ( $selected as $attr ) {
@@ -287,7 +279,6 @@ class MBC_Product_Meta {
 			}
 		}
 		$attribute_ids = array_unique( $attribute_ids );
-		error_log( 'Final attribute IDs: ' . print_r( $attribute_ids, true ) );
 
 		if ( empty( $attribute_ids ) ) {
 			echo '<p>No attributes selected for this product type.</p>';
@@ -296,14 +287,12 @@ class MBC_Product_Meta {
 
 		// Get current values.
 		$data = get_post_meta( $post->ID, 'product_attributes_data', true );
-		error_log( 'Product ' . $post->ID . ' data before: ' . print_r( $data, true ) );
 
 		if ( ! is_array( $data ) || ! isset( $data['rows'] ) || empty( $data['rows'] ) ) {
 			$data = array(
 				'rows'            => array( array() ),
 				'enable_repeater' => false,
 			);
-			error_log( 'Initializing new data structure: ' . print_r( $data, true ) );
 		}
 
 		// Output fields.
@@ -317,7 +306,6 @@ class MBC_Product_Meta {
 		echo '<div class="mbc-attributes-rows">';
 
 		foreach ( $data['rows'] as $row_index => $row_data ) {
-			error_log( 'Processing row ' . $row_index . ': ' . print_r( $row_data, true ) );
 			echo '<div class="mbc-attribute-row">';
 			if ( $row_index > 0 ) {
 				echo '<div class="mbc-row-header">';
@@ -333,10 +321,8 @@ class MBC_Product_Meta {
 				}
 
 				$data_type = get_field( 'data_type', $attr_id );
-				error_log( 'Attribute ' . $attr_post->post_title . ' (ID: ' . $attr_id . ') data type: ' . print_r( $data_type, true ) );
 
 				$value = isset( $row_data[ $attr_id ] ) ? $row_data[ $attr_id ] : '';
-				error_log( 'Current value for ' . $attr_post->post_title . ': ' . print_r( $value, true ) );
 
 				echo '<div class="mbc-attribute-field">';
 				echo '<label for="product_attributes[' . esc_attr( $row_index ) . '][' . esc_attr( $attr_id ) . ']">' . esc_html( $attr_post->post_title ) . '</label>';
@@ -402,6 +388,7 @@ class MBC_Product_Meta {
 		$attribute_ids = array();
 		foreach ( $product_types as $type ) {
 			$selected = get_field( 'choose_attributes', 'product-type_' . $type->term_id );
+
 			if ( is_array( $selected ) ) {
 				foreach ( $selected as $attr ) {
 					// Since return_format is 'object', we should always get an object.
@@ -425,7 +412,6 @@ class MBC_Product_Meta {
 			'rows'            => array(),
 			'enable_repeater' => isset( $_POST['enable_repeater'] ),
 		);
-		error_log( 'Saving data for product ' . $post_id . ': ' . print_r( $data, true ) );
 
 		// Get the submitted attributes data.
 		if ( isset( $_POST['product_attributes'] ) && is_array( $_POST['product_attributes'] ) ) {
@@ -450,8 +436,6 @@ class MBC_Product_Meta {
 					$data['rows'][] = $row;
 				}
 			}
-		} else {
-			error_log( 'No product_attributes found in POST data' );
 		}
 
 		// If no rows were added, add an empty row.
@@ -459,15 +443,8 @@ class MBC_Product_Meta {
 			$data['rows'][] = array();
 		}
 
-		error_log( 'Final data to save: ' . print_r( $data, true ) );
-
 		// Update the meta field.
-		$result = update_post_meta( $post_id, 'product_attributes_data', $data );
-		error_log( 'Update result: ' . ( $result ? 'success' : 'failed' ) );
-
-		// Verify the data was saved.
-		$saved_data = get_post_meta( $post_id, 'product_attributes_data', true );
-		error_log( 'Verified saved data: ' . print_r( $saved_data, true ) );
+		update_post_meta( $post_id, 'product_attributes_data', $data );
 	}
 }
 
