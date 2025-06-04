@@ -95,33 +95,53 @@ function mbc_render_product_tables_block( $attributes ) {
 		<?php
 		foreach ( $products as $product ) :
 			$product_data = get_post_meta( $product->ID, 'product_attributes_data', true );
-			$row_data     = isset( $product_data['rows'][0] ) ? $product_data['rows'][0] : array();
-			?>
-			<tr>
-				<td><?php echo esc_html( $product->post_title ); ?></td>
-			<?php
-			foreach ( $selected_attributes as $attribute ) :
-				$attr_id    = $attribute->ID;
-				$data_type  = get_field( 'data_type', $attr_id );
-				$cell_value = isset( $row_data[ $attr_id ] ) ? $row_data[ $attr_id ] : '';
-				?>
+			$rows         = isset( $product_data['rows'] ) ? $product_data['rows'] : array();
+			$row_count    = count( $rows );
 
-				<td>
+			// If no rows, create a single empty row.
+			if ( 0 === $row_count ) {
+				?>
+				<tr>
+					<td><?php echo esc_html( $product->post_title ); ?></td>
+					<?php foreach ( $selected_attributes as $attribute ) : ?>
+						<td></td>
+					<?php endforeach; ?>
+				</tr>
 				<?php
-				if ( 'button' === $data_type && is_array( $cell_value ) ) :
-					$btn_text   = isset( $cell_value['text'] ) ? $cell_value['text'] : '';
-					$btn_url    = isset( $cell_value['url'] ) ? $cell_value['url'] : '#';
-					$new_window = ! empty( $cell_value['newWindow'] );
-					?>
-					<a href="<?php echo esc_url( $btn_url ); ?>" <?php echo $new_window ? 'target="_blank"' : ''; ?> class="product-table-button wp-element-button btn-primary">
-					<?php echo esc_html( $btn_text ); ?>
-					</a>
-				<?php else : ?>
-					<?php echo esc_html( $cell_value ); ?>
-				<?php endif; ?>
-				</td>
+				continue;
+			}
+
+			// Loop through each row.
+			foreach ( $rows as $row_index => $row_data ) :
+				?>
+				<tr>
+					<?php if ( 0 === $row_index ) : ?>
+						<td rowspan="<?php echo esc_attr( $row_count ); ?>" <?php echo $row_count > 1 ? 'class="has-multiple-rows"' : ''; ?>><?php echo esc_html( $product->post_title ); ?></td>
+					<?php endif; ?>
+					<?php
+					foreach ( $selected_attributes as $attribute ) :
+						$attr_id    = $attribute->ID;
+						$data_type  = get_field( 'data_type', $attr_id );
+						$cell_value = isset( $row_data[ $attr_id ] ) ? $row_data[ $attr_id ] : '';
+						?>
+
+						<td>
+						<?php
+						if ( 'button' === $data_type && is_array( $cell_value ) ) :
+							$btn_text   = isset( $cell_value['text'] ) ? $cell_value['text'] : '';
+							$btn_url    = isset( $cell_value['url'] ) ? $cell_value['url'] : '#';
+							$new_window = ! empty( $cell_value['newWindow'] );
+							?>
+							<a href="<?php echo esc_url( $btn_url ); ?>" <?php echo $new_window ? 'target="_blank"' : ''; ?> class="product-table-button wp-element-button btn-primary">
+							<?php echo esc_html( $btn_text ); ?>
+							</a>
+						<?php else : ?>
+							<?php echo esc_html( $cell_value ); ?>
+						<?php endif; ?>
+						</td>
+					<?php endforeach; ?>
+				</tr>
 			<?php endforeach; ?>
-			</tr>
 		<?php endforeach; ?>
 		</tbody>
 	</table>
