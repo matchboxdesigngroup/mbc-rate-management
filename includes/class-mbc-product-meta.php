@@ -163,10 +163,12 @@ class MBC_Product_Meta {
 
 					// Compare old and new data.
 					if ( serialize( $meta ) !== serialize( $old_data ) ) {
-						$to       = 'sstruemph@matchboxdesigngroup.com';
-						$subject  = sprintf( 'Product Attributes Changed: %s', get_the_title( $product_id ) );
-						$message  = sprintf( "Product: %s (ID: %d) has been updated.\n\nChanges:\n", get_the_title( $product_id ), $product_id );
-						$message .= print_r(
+						$to            = 'sstruemph@matchboxdesigngroup.com';
+						$subject       = sprintf( 'Product Attributes Changed: %s', get_the_title( $product_id ) );
+						$product_types = get_the_terms( $product_id, 'product-type' );
+						$type_name     = $product_types && ! is_wp_error( $product_types ) ? $product_types[0]->name : 'Unknown Type';
+						$message       = sprintf( "Product: %s (%s) has been updated.\n\nChanges:\n", get_the_title( $product_id ), $type_name );
+						$message      .= print_r(
 							array(
 								'old' => $old_data,
 								'new' => $meta,
