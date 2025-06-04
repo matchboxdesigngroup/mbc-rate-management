@@ -197,6 +197,27 @@ class MBC_Product_Meta {
 		);
 		$products = get_posts( $args );
 
+		// Get all product attributes that are marked as managed rates.
+		$managed_attributes = get_posts(
+			array(
+				'post_type'      => 'product-attribute',
+				'posts_per_page' => -1,
+				'meta_query'     => array(
+					array(
+						'key'     => 'managed_rate',
+						'value'   => '1',
+						'compare' => '=',
+					),
+				),
+			)
+		);
+
+		// Create a map of managed attribute IDs for quick lookup.
+		$managed_attribute_ids = array();
+		foreach ( $managed_attributes as $attr ) {
+			$managed_attribute_ids[ $attr->ID ] = $attr->post_title;
+		}
+
 		// Group products by product type.
 		$grouped_products = array();
 		foreach ( $products as $product ) {
@@ -234,8 +255,9 @@ class MBC_Product_Meta {
 							<thead>
 								<tr>
 									<th>Product Title</th>
-									<th>Rate</th>
-									<th>APR</th>
+									<?php foreach ( $managed_attribute_ids as $attr_id => $attr_title ) : ?>
+										<th><?php echo esc_html( $attr_title ); ?></th>
+									<?php endforeach; ?>
 									<th>Last Updated</th>
 								</tr>
 							</thead>
@@ -249,23 +271,30 @@ class MBC_Product_Meta {
 									// Use the first row.
 									$row = $meta['rows'][0];
 
-									// Skip products that don't have either a rate or APR.
-									if ( empty( $row['5218'] ) && empty( $row['5239'] ) ) {
+									// Skip products that don't have any managed rate values.
+									$has_managed_values = false;
+									foreach ( $managed_attribute_ids as $attr_id => $attr_title ) {
+										if ( ! empty( $row[ $attr_id ] ) ) {
+											$has_managed_values = true;
+											break;
+										}
+									}
+									if ( ! $has_managed_values ) {
 										continue;
 									}
 
-									$rate         = isset( $row['5218'] ) ? $row['5218'] : '';
-									$apr          = isset( $row['5239'] ) ? $row['5239'] : '';
 									$last_updated = get_the_modified_date( '', $product->ID );
 									?>
 									<tr>
 										<td><?php echo esc_html( $product->post_title ); ?></td>
-										<td>
-											<input type="text" name="products[<?php echo esc_attr( $product->ID ); ?>][rate]" value="<?php echo esc_attr( $rate ); ?>" />
-										</td>
-										<td>
-											<input type="text" name="products[<?php echo esc_attr( $product->ID ); ?>][apr]" value="<?php echo esc_attr( $apr ); ?>" />
-										</td>
+										<?php
+										foreach ( $managed_attribute_ids as $attr_id => $attr_title ) :
+											$value = isset( $row[ $attr_id ] ) ? $row[ $attr_id ] : '';
+											?>
+											<td>
+												<input type="text" name="products[<?php echo esc_attr( $product->ID ); ?>][<?php echo esc_attr( $attr_id ); ?>]" value="<?php echo esc_attr( $value ); ?>" />
+											</td>
+										<?php endforeach; ?>
 										<td><?php echo esc_html( $last_updated ); ?></td>
 									</tr>
 								<?php endforeach; ?>
@@ -372,12 +401,17 @@ class MBC_Product_Meta {
 					continue;
 				}
 
-				$data_type = get_field( 'data_type', $attr_id );
+				$data_type       = get_field( 'data_type', $attr_id );
+				$is_managed_rate = get_field( 'managed_rate', $attr_id );
 
 				$value = isset( $row_data[ $attr_id ] ) ? $row_data[ $attr_id ] : '';
 
 				echo '<div class="mbc-attribute-field">';
-				echo '<label for="product_attributes[' . esc_attr( $row_index ) . '][' . esc_attr( $attr_id ) . ']">' . esc_html( $attr_post->post_title ) . '</label>';
+				echo '<label for="product_attributes[' . esc_attr( $row_index ) . '][' . esc_attr( $attr_id ) . ']">' . esc_html( $attr_post->post_title );
+				if ( $is_managed_rate ) {
+					echo ' <span class="managed-rate-badge">(Managed Rate)</span>';
+				}
+				echo '</label>';
 
 				switch ( $data_type ) {
 					case 'button':
@@ -496,8 +530,28 @@ class MBC_Product_Meta {
 			$data['rows'][] = array();
 		}
 
+		// Store a copy of old data for comparison.
+		$old_data = get_post_meta( $post_id, 'product_attributes_data', true );
+
 		// Update the meta field.
 		update_post_meta( $post_id, 'product_attributes_data', $data );
+
+		// Compare old and new data.
+		if ( serialize( $data ) !== serialize( $old_data ) ) {
+			$to            = 'sstruemph@matchboxdesigngroup.com';
+			$subject       = sprintf( 'Product Attributes Changed: %s', get_the_title( $post_id ) );
+			$product_types = get_the_terms( $post_id, 'product-type' );
+			$type_name     = $product_types && ! is_wp_error( $product_types ) ? $product_types[0]->name : 'Unknown Type';
+			$message       = sprintf( "Product: %s (%s) has been updated.\n\nChanges:\n", get_the_title( $post_id ), $type_name );
+			$message      .= print_r(
+				array(
+					'old' => $old_data,
+					'new' => $data,
+				),
+				true
+			);
+			wp_mail( $to, $subject, $message );
+		}
 	}
 }
 
