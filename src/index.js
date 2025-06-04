@@ -173,7 +173,6 @@ registerBlockType(name, {
                           <td
                             style={{
                               verticalAlign: 'top',
-                              borderRight: '1px solid #dee2e6',
                             }}
                           >
                             {product.title.rendered}
@@ -193,7 +192,6 @@ registerBlockType(name, {
                               rowSpan={rowCount}
                               style={{
                                 verticalAlign: 'top',
-                                borderRight: '1px solid #dee2e6',
                               }}
                             >
                               {product.title.rendered}
