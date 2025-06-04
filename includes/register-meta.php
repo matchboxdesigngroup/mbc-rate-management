@@ -58,7 +58,6 @@ register_rest_field(
 	array(
 		'get_callback'    => function ( $post ) {
 			$meta = get_post_meta( $post['id'], 'product_attributes_data', true );
-			error_log( 'REST API meta for product ' . $post['id'] . ': ' . print_r( $meta, true ) );
 			return $meta;
 		},
 		'update_callback' => null,
