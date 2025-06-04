@@ -46,23 +46,24 @@ class MBC_Product_Meta {
 	private function init_hooks() {
 		add_action( 'add_meta_boxes', array( $this, 'add_meta_boxes' ) );
 		add_action( 'save_post_product', array( $this, 'save_meta_box_data' ) );
-		add_action( 'init', array( $this, 'add_manage_offered_rates_to_admin' ) );
+		add_action( 'init', array( $this, 'add_manage_rates_to_admin' ) );
 		add_action( 'init', array( $this, 'create_rates_editor_role' ) );
-		add_action( 'admin_menu', array( $this, 'add_offered_rates_menu_page' ) );
+		add_action( 'init', array( $this, 'update_existing_roles' ) );
+		add_action( 'admin_menu', array( $this, 'add_rates_menu_page' ) );
 	}
 
 	/**
-	 * Add the manage_offered_rates capability to the administrator role.
+	 * Add the manage_rates capability to the administrator role.
 	 */
-	public function add_manage_offered_rates_to_admin() {
+	public function add_manage_rates_to_admin() {
 		$role = get_role( 'administrator' );
-		if ( $role && ! $role->has_cap( 'manage_offered_rates' ) ) {
-			$role->add_cap( 'manage_offered_rates' );
+		if ( $role && ! $role->has_cap( 'manage_rates' ) ) {
+			$role->add_cap( 'manage_rates' );
 		}
 	}
 
 	/**
-	 * Create a custom user role for managing offered rates.
+	 * Create a custom user role for managing rates.
 	 *
 	 * This function creates a new user role called "Rates Editor" with specific capabilities.
 	 */
@@ -73,12 +74,12 @@ class MBC_Product_Meta {
 				'rates_editor',
 				'Rates Editor',
 				array(
-					'read'                 => true,
-					// This capability will be used to grant access to the offered rates page.
-					'manage_offered_rates' => true,
+					'read'          => true,
+					// This capability will be used to grant access to the rates page.
+					'manage_rates'  => true,
 					// Optionally, if you want Rates Editors to edit products but with limited permissions.
-					'edit_posts'           => false,
-					'edit_products'        => true,
+					'edit_posts'    => false,
+					'edit_products' => true,
 					// Add additional capabilities as needed.
 				)
 			);
@@ -86,34 +87,57 @@ class MBC_Product_Meta {
 	}
 
 	/**
-	 * Add the offered rates menu page to the admin menu.
+	 * Update existing roles to use new capability names.
 	 */
-	public function add_offered_rates_menu_page() {
+	public function update_existing_roles() {
+		// Update administrator role.
+		$admin_role = get_role( 'administrator' );
+		if ( $admin_role ) {
+			if ( $admin_role->has_cap( 'manage_offered_rates' ) ) {
+				$admin_role->remove_cap( 'manage_offered_rates' );
+				$admin_role->add_cap( 'manage_rates' );
+			}
+		}
+
+		// Update rates_editor role.
+		$rates_editor = get_role( 'rates_editor' );
+		if ( $rates_editor ) {
+			if ( $rates_editor->has_cap( 'manage_offered_rates' ) ) {
+				$rates_editor->remove_cap( 'manage_offered_rates' );
+				$rates_editor->add_cap( 'manage_rates' );
+			}
+		}
+	}
+
+	/**
+	 * Add the rates menu page to the admin menu.
+	 */
+	public function add_rates_menu_page() {
 		add_menu_page(
-			'Manage Offered Rates',       // Page title.
-			'Offered Rates',              // Menu title.
-			'manage_offered_rates',       // Capability required.
-			'offered-rates',              // Menu slug.
-			array( $this, 'render_offered_rates_page' ),  // Callback function.
+			'Manage Rates',       // Page title.
+			'Rates',              // Menu title.
+			'manage_rates',       // Capability required.
+			'rates',              // Menu slug.
+			array( $this, 'render_rates_page' ),  // Callback function.
 			'dashicons-chart-line',       // Icon.
 			25                            // Position.
 		);
 	}
 
 	/**
-	 * Render the offered rates management page.
+	 * Render the rates management page.
 	 *
-	 * This function outputs the HTML for the offered rates management page,
+	 * This function outputs the HTML for the rates management page,
 	 * allowing users to view and update rates for products.
 	 */
-	public function render_offered_rates_page() {
+	public function render_rates_page() {
 		// Verify capability.
-		if ( ! current_user_can( 'manage_offered_rates' ) && ! current_user_can( 'manage_options' ) ) {
+		if ( ! current_user_can( 'manage_rates' ) && ! current_user_can( 'manage_options' ) ) {
 			wp_die( 'You do not have sufficient permissions to access this page.' );
 		}
 
 		// Process form submission.
-		if ( isset( $_POST['update_offered_rates'] ) && check_admin_referer( 'update_offered_rates', 'offered_rates_nonce' ) ) {
+		if ( isset( $_POST['update_rates'] ) && check_admin_referer( 'update_rates', 'rates_nonce' ) ) {
 			// Loop through submitted products.
 			if ( isset( $_POST['products'] ) && is_array( $_POST['products'] ) ) {
 				$products = wp_unslash( $_POST['products'] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
@@ -170,60 +194,86 @@ class MBC_Product_Meta {
 			'posts_per_page' => -1,
 		);
 		$products = get_posts( $args );
+
+		// Group products by product type.
+		$grouped_products = array();
+		foreach ( $products as $product ) {
+			$product_types = get_the_terms( $product->ID, 'product-type' );
+			if ( $product_types && ! is_wp_error( $product_types ) ) {
+				foreach ( $product_types as $type ) {
+					if ( ! isset( $grouped_products[ $type->term_id ] ) ) {
+						$grouped_products[ $type->term_id ] = array(
+							'name'     => $type->name,
+							'products' => array(),
+						);
+					}
+					$grouped_products[ $type->term_id ]['products'][] = $product;
+				}
+			}
+		}
+
+		// Sort product types by name.
+		uasort(
+			$grouped_products,
+			function ( $a, $b ) {
+				return strcmp( $a['name'], $b['name'] );
+			}
+		);
 		?>
 		<div class="wrap">
-			<h1>Manage Offered Rates</h1>
+			<h1>Manage Rates</h1>
 			<form method="post">
-				<?php wp_nonce_field( 'update_offered_rates', 'offered_rates_nonce' ); ?>
-				<table class="wp-list-table widefat fixed striped">
-					<thead>
-						<tr>
-							<th>Product Title</th>
-							<th>Rate</th>
-							<th>APR</th>
-							<th>Last Updated</th>
-						</tr>
-					</thead>
-					<tbody>
-						<?php
-						if ( $products ) {
-							foreach ( $products as $product ) {
-								$meta = get_post_meta( $product->ID, 'product_attributes_data', true );
-								if ( ! is_array( $meta ) || ! isset( $meta['rows'][0] ) ) {
-									continue; // Skip if no row data.
-								}
-								// Use the first row.
-								$row = $meta['rows'][0];
+				<?php wp_nonce_field( 'update_rates', 'rates_nonce' ); ?>
 
-								// Optionally, skip products that don't have either a rate or APR.
-								if ( empty( $row['5218'] ) && empty( $row['5239'] ) ) {
-									continue;
-								}
-
-								$rate         = isset( $row['5218'] ) ? $row['5218'] : '';
-								$apr          = isset( $row['5239'] ) ? $row['5239'] : '';
-								$last_updated = get_the_modified_date( '', $product->ID );
-								?>
+				<?php foreach ( $grouped_products as $type_id => $type_data ) : ?>
+					<div class="product-type-section">
+						<h2><?php echo esc_html( $type_data['name'] ); ?></h2>
+						<table class="wp-list-table widefat fixed striped">
+							<thead>
 								<tr>
-									<td><?php echo esc_html( $product->post_title ); ?></td>
-									<td>
-										<input type="text" name="products[<?php echo esc_attr( $product->ID ); ?>][rate]" value="<?php echo esc_attr( $rate ); ?>" />
-									</td>
-									<td>
-										<input type="text" name="products[<?php echo esc_attr( $product->ID ); ?>][apr]" value="<?php echo esc_attr( $apr ); ?>" />
-									</td>
-									<td><?php echo esc_html( $last_updated ); ?></td>
+									<th>Product Title</th>
+									<th>Rate</th>
+									<th>APR</th>
+									<th>Last Updated</th>
 								</tr>
+							</thead>
+							<tbody>
 								<?php
-							}
-						} else {
-							echo '<tr><td colspan="5">No products found with rate/APR data.</td></tr>';
-						}
-						?>
-					</tbody>
-				</table>
+								foreach ( $type_data['products'] as $product ) :
+									$meta = get_post_meta( $product->ID, 'product_attributes_data', true );
+									if ( ! is_array( $meta ) || ! isset( $meta['rows'][0] ) ) {
+										continue; // Skip if no row data.
+									}
+									// Use the first row.
+									$row = $meta['rows'][0];
+
+									// Skip products that don't have either a rate or APR.
+									if ( empty( $row['5218'] ) && empty( $row['5239'] ) ) {
+										continue;
+									}
+
+									$rate         = isset( $row['5218'] ) ? $row['5218'] : '';
+									$apr          = isset( $row['5239'] ) ? $row['5239'] : '';
+									$last_updated = get_the_modified_date( '', $product->ID );
+									?>
+									<tr>
+										<td><?php echo esc_html( $product->post_title ); ?></td>
+										<td>
+											<input type="text" name="products[<?php echo esc_attr( $product->ID ); ?>][rate]" value="<?php echo esc_attr( $rate ); ?>" />
+										</td>
+										<td>
+											<input type="text" name="products[<?php echo esc_attr( $product->ID ); ?>][apr]" value="<?php echo esc_attr( $apr ); ?>" />
+										</td>
+										<td><?php echo esc_html( $last_updated ); ?></td>
+									</tr>
+								<?php endforeach; ?>
+							</tbody>
+						</table>
+					</div>
+				<?php endforeach; ?>
+
 				<p>
-					<input type="submit" name="update_offered_rates" class="button-primary" value="Update Rates" />
+					<input type="submit" name="update_rates" class="button-primary" value="Update Rates" />
 				</p>
 			</form>
 		</div>
