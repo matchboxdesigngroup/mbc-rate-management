@@ -10,6 +10,12 @@ const { name } = metadata;
 
 import './style.scss';
 
+function decodeHTMLEntities(text) {
+  const textarea = document.createElement('textarea');
+  textarea.innerHTML = text;
+  return textarea.value;
+}
+
 registerBlockType(name, {
   ...metadata,
   edit: function Edit({ attributes, setAttributes }) {
@@ -175,7 +181,7 @@ registerBlockType(name, {
                               verticalAlign: 'top',
                             }}
                           >
-                            {product.title.rendered}
+                            {decodeHTMLEntities(product.title.rendered)}
                           </td>
                           {productAttributes.map((attr) => (
                             <td key={attr.id}></td>
@@ -194,7 +200,7 @@ registerBlockType(name, {
                                 verticalAlign: 'top',
                               }}
                             >
-                              {product.title.rendered}
+                              {decodeHTMLEntities(product.title.rendered)}
                             </td>
                           ) : null}
                           {productAttributes.map((attr) => {
