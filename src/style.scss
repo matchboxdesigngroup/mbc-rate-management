@@ -1,4 +1,35 @@
 .wp-block-matchbox-product-table {
+
+	.product-table-button {
+		background-color: #E31E24; // mbc-red
+		color: #FFFFFF;
+		border: 1px solid #E31E24;
+		border-radius: 0.5rem;
+		font-size: 18px;
+		font-weight: 500;
+		line-height: 1;
+		letter-spacing: 0.36px;
+		display: inline-flex;
+		align-items: center;
+		padding: 1rem 2rem;
+		text-decoration: none;
+		text-transform: capitalize;
+		transition: all 0.3s ease;
+
+		&:hover,
+		&:active,
+		&:focus {
+			color: #FFFFFF;
+			background-color: #8B0000; // burgundy
+			border-color: #8B0000;
+		}
+
+		&:focus {
+			outline: none;
+			box-shadow: 0 0 0 2px #0066CC, 0 0 0 4px #FFFFFF; // med-blue with offset
+		}
+	}
+
 	&.has-table-layout-1 {
 		.product-table-wrapper {
 			overflow-x: auto;
@@ -58,36 +89,6 @@
 
 			tr:last-child td {
 				border-bottom: none;
-			}
-
-			.product-table-button {
-				background-color: #E31E24; // mbc-red
-				color: #FFFFFF;
-				border: 1px solid #E31E24;
-				border-radius: 0.5rem;
-				font-size: 18px;
-				font-weight: 500;
-				line-height: 1;
-				letter-spacing: 0.36px;
-				display: inline-flex;
-				align-items: center;
-				padding: 1rem 2rem;
-				text-decoration: none;
-				text-transform: capitalize;
-				transition: all 0.3s ease;
-
-				&:hover,
-				&:active,
-				&:focus {
-					color: #FFFFFF;
-					background-color: #8B0000; // burgundy
-					border-color: #8B0000;
-				}
-
-				&:focus {
-					outline: none;
-					box-shadow: 0 0 0 2px #0066CC, 0 0 0 4px #FFFFFF; // med-blue with offset
-				}
 			}
 		}
 	}
