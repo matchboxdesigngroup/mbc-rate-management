@@ -73,7 +73,7 @@ function mbc_render_product_tables_block( $attributes ) {
 
 	ob_start();
 	?>
-	<div <?php echo wp_kses_data( get_block_wrapper_attributes( array( 'class' => 'product-table-wrapper' ) ) ); ?>>
+	<div <?php echo wp_kses_data( get_block_wrapper_attributes( array( 'class' => 'product-table-wrapper has-table-layout-' . ( isset( $attributes['tableLayout'] ) ? $attributes['tableLayout'] : '1' ) ) ) ); ?>>
 	<table class="product-table">
 		<thead>
 		<tr class="table-row-labels">

@@ -13,8 +13,10 @@ import './style.scss';
 registerBlockType(name, {
   ...metadata,
   edit: function Edit({ attributes, setAttributes }) {
-    const { productType } = attributes;
-    const blockProps = useBlockProps();
+    const { productType, tableLayout } = attributes;
+    const blockProps = useBlockProps({
+      className: `has-table-layout-${tableLayout || '1'}`,
+    });
 
     // Get all product types (taxonomy terms)
     const productTypes = useSelect((select) => {
@@ -91,6 +93,23 @@ registerBlockType(name, {
               options={productTypeOptions}
               onChange={(value) => {
                 setAttributes({ productType: value });
+              }}
+            />
+            <SelectControl
+              label={__('Table Layout', 'mbc-product-table')}
+              value={tableLayout}
+              options={[
+                {
+                  label: __('Layout 1', 'mbc-product-table'),
+                  value: '1',
+                },
+                {
+                  label: __('Layout 2', 'mbc-product-table'),
+                  value: '2',
+                },
+              ]}
+              onChange={(value) => {
+                setAttributes({ tableLayout: value });
               }}
             />
           </PanelBody>
@@ -215,5 +234,10 @@ registerBlockType(name, {
       </>
     );
   },
-  save: () => null, // Dynamic block, render on server
+  save: ({ attributes }) => {
+    const blockProps = useBlockProps.save({
+      className: `has-table-layout-${attributes.tableLayout || '1'}`,
+    });
+    return <div {...blockProps}></div>;
+  },
 });

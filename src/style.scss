@@ -1,91 +1,119 @@
 .wp-block-matchbox-product-table {
-	.product-table-wrapper {
-		overflow-x: auto;
-		margin: 2rem 0;
-	}
-
-	.product-table-placeholder {
-		background-color: #f8f9fa;
-		border: 1px solid #e9ecef;
-		border-radius: 0.5rem;
-		padding: 1.5rem;
-		margin: 2rem 0;
-		text-align: center;
-		box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
-
-		p {
-			color: #495057;
-			margin: 0;
-			font-size: 1rem;
-			line-height: 1.5;
-		}
-	}
-
-	.product-table {
-		color: #404040;
-		font-size: 1rem;
-		border-collapse: collapse;
-		border-left: 1px solid #dee2e6 !important;
-		border-right: 1px solid #dee2e6 !important;
-		border-bottom: 1px solid #dee2e6 !important;
-		border-top: 0;
-		padding: 0 !important;
-		margin: 0 !important;
-		text-align: left;
-		width: 100%;
-
-		td {
-			vertical-align: middle;
-			line-height: 1.35;
-			padding: 1.875rem 1.25rem;
-			border-top: 1px solid #dee2e6;
+	&.has-table-layout-1 {
+		.product-table-wrapper {
+			overflow-x: auto;
+			margin: 2rem 0;
 		}
 
-		th {
-			background: #074188;
-			font-weight: 600;
-			padding: 1rem;
-			text-align: left;
-			border-bottom: 1px solid #e5e5e5;
-		}
-
-		tr.table-row-labels {
-			color: #FFFFFF;
-			text-align: left;
-			letter-spacing: 0.025em;
-		}
-
-		tr:last-child td {
-			border-bottom: none;
-		}
-
-		.product-table-button {
-			background-color: #E31E24; // mbc-red
-			color: #FFFFFF;
-			border: 1px solid #E31E24;
+		.product-table-placeholder {
+			background-color: #f8f9fa;
+			border: 1px solid #e9ecef;
 			border-radius: 0.5rem;
-			font-size: 18px;
-			font-weight: 500;
-			line-height: 1;
-			letter-spacing: 0.36px;
-			display: inline-flex;
-			align-items: center;
-			padding: 1rem 2rem;
-			text-decoration: none;
-			text-transform: capitalize;
-			transition: all 0.3s ease;
+			padding: 1.5rem;
+			margin: 2rem 0;
+			text-align: center;
+			box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
 
-			&:hover,
-			&:active,
-			&:focus {
-				color: #FFFFFF;
-				background-color: #8B0000; // burgundy
-				border-color: #8B0000;
+			p {
+				color: #495057;
+				margin: 0;
+				font-size: 1rem;
+				line-height: 1.5;
+			}
+		}
+
+		.product-table {
+			color: #404040;
+			font-size: 1rem;
+			border-collapse: collapse;
+			border-left: 1px solid #dee2e6 !important;
+			border-right: 1px solid #dee2e6 !important;
+			border-bottom: 1px solid #dee2e6 !important;
+			border-top: 0;
+			padding: 0 !important;
+			margin: 0 !important;
+			text-align: left;
+			width: 100%;
+
+			td {
+				vertical-align: middle;
+				line-height: 1.35;
+				padding: 1.875rem 1.25rem;
+				border-top: 1px solid #dee2e6;
 			}
 
-			&:focus {
-				outline: none;
-				box-shadow: 0 0 0 2px #0066CC, 0 0 0 4px #FFFFFF; // med-blue with offset
+			th {
+				background: #074188;
+				font-weight: 600;
+				padding: 1rem;
+				text-align: left;
+				border-bottom: 1px solid #e5e5e5;
+			}
+
+			tr.table-row-labels {
+				color: #FFFFFF;
+				text-align: left;
+				letter-spacing: 0.025em;
+			}
+
+			tr:last-child td {
+				border-bottom: none;
+			}
+
+			.product-table-button {
+				background-color: #E31E24; // mbc-red
+				color: #FFFFFF;
+				border: 1px solid #E31E24;
+				border-radius: 0.5rem;
+				font-size: 18px;
+				font-weight: 500;
+				line-height: 1;
+				letter-spacing: 0.36px;
+				display: inline-flex;
+				align-items: center;
+				padding: 1rem 2rem;
+				text-decoration: none;
+				text-transform: capitalize;
+				transition: all 0.3s ease;
+
+				&:hover,
+				&:active,
+				&:focus {
+					color: #FFFFFF;
+					background-color: #8B0000; // burgundy
+					border-color: #8B0000;
+				}
+
+				&:focus {
+					outline: none;
+					box-shadow: 0 0 0 2px #0066CC, 0 0 0 4px #FFFFFF; // med-blue with offset
+				}
+			}
+		}
+	}
+
+	&.has-table-layout-2 {
+		.product-table {
+			border-collapse: collapse;
+			text-align: center;
+			width: 100%;
+
+			td,
+			th {
+				padding: 1rem .75rem;
+			}
+
+			tbody tr:not(:last-child) {
+				border-bottom: 1px solid var(--wp--preset--color--neutral-50);
+			}
+
+			.table-row-labels {
+				th {
+					color: var(--wp--preset--color--med-blue);
+					font-size: var(--wp--preset--font-size--x-small);
+					font-weight: 400;
+					text-transform: uppercase;
+				}
 			}
 		}
 	}
