@@ -71,6 +71,10 @@
 				line-height: 1.35;
 				padding: 1.875rem 1.25rem;
 				border-top: 1px solid #dee2e6;
+
+				&.has-multiple-rows {
+					border-right: 1px solid #dee2e6;
+				}
 			}
 
 			th {
