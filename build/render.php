@@ -116,7 +116,40 @@ function mbc_render_product_tables_block( $attributes ) {
 				?>
 				<tr>
 					<?php if ( 0 === $row_index ) : ?>
-						<td rowspan="<?php echo esc_attr( $row_count ); ?>" <?php echo $row_count > 1 ? 'class="has-multiple-rows"' : ''; ?>><?php echo esc_html( $product->post_title ); ?></td>
+						<td rowspan="<?php echo esc_attr( $row_count ); ?>" class="product-table-title-cell<?php echo $row_count > 1 ? ' has-multiple-rows' : ''; ?>">
+							<?php
+							if ( isset( $attributes['tableLayout'] ) && '2' === $attributes['tableLayout'] ) {
+								// Find first button attribute.
+								$first_button_attr = null;
+								foreach ( $selected_attributes as $attr ) {
+									if ( 'button' === get_field( 'data_type', $attr->ID ) ) {
+										$first_button_attr = $attr;
+										break;
+									}
+								}
+
+								// If we found a button attribute and have row data.
+								if ( $first_button_attr && isset( $row_data[ $first_button_attr->ID ] ) ) {
+									$button_data = $row_data[ $first_button_attr->ID ];
+									if ( is_array( $button_data ) && ! empty( $button_data['url'] ) ) {
+										?>
+										<div class="wp-block-button is-style-btn-tertiary">
+											<a href="<?php echo esc_url( $button_data['url'] ); ?>" <?php echo ! empty( $button_data['newWindow'] ) ? 'target="_blank"' : ''; ?> class="product-table-title-link wp-element-button has-mbc-red-color">
+												<?php echo esc_html( $product->post_title ); ?>
+											</a>
+										</div>
+										<?php
+									} else {
+										echo esc_html( $product->post_title );
+									}
+								} else {
+									echo esc_html( $product->post_title );
+								}
+							} else {
+								echo esc_html( $product->post_title );
+							}
+							?>
+						</td>
 					<?php endif; ?>
 					<?php
 					foreach ( $selected_attributes as $attribute ) :
