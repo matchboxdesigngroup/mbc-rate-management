@@ -1,3 +1,9 @@
+body.wp-admin.post-type-product {
+	table.form-table[data-ilj-screen-context="term_edit"] {
+		display: none;
+	}
+}
+
 .wp-block-matchbox-product-table {
 
 	.product-table-button {
