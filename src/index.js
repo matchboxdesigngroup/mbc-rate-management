@@ -176,11 +176,7 @@ registerBlockType(name, {
                     if (rowCount === 0) {
                       return (
                         <tr key={product.id}>
-                          <td
-                            // style={{
-                            //   verticalAlign: 'top',
-                            // }}
-                          >
+                          <td className={'product-table-title-cell'}>
                             {decodeHTMLEntities(product.title.rendered)}
                           </td>
                           {productAttributes.map((attr) => (
@@ -196,11 +192,50 @@ registerBlockType(name, {
                           {rowIndex === 0 ? (
                             <td
                               rowSpan={rowCount}
-                              // style={{
-                              //   verticalAlign: 'top',
-                              // }}
+                              className={'product-table-title-cell'}
                             >
-                              {decodeHTMLEntities(product.title.rendered)}
+                              {tableLayout === '2' && rowData
+                                ? (() => {
+                                    const firstButtonAttr =
+                                      productAttributes.find(
+                                        (attr) =>
+                                          attr.acf?.data_type === 'button',
+                                      );
+                                    const buttonData = firstButtonAttr
+                                      ? rowData[firstButtonAttr.id]
+                                      : null;
+                                    if (
+                                      buttonData &&
+                                      typeof buttonData === 'object' &&
+                                      buttonData.url
+                                    ) {
+                                      return (
+                                        <div
+                                          className={
+                                            'wp-block-button is-style-btn-tertiary'
+                                          }
+                                        >
+                                          <a
+                                            href={buttonData.url}
+                                            target={
+                                              buttonData.newWindow
+                                                ? '_blank'
+                                                : undefined
+                                            }
+                                            className="product-table-title-link wp-element-button has-mbc-red-color"
+                                          >
+                                            {decodeHTMLEntities(
+                                              product.title.rendered,
+                                            )}
+                                          </a>
+                                        </div>
+                                      );
+                                    }
+                                    return decodeHTMLEntities(
+                                      product.title.rendered,
+                                    );
+                                  })()
+                                : decodeHTMLEntities(product.title.rendered)}
                             </td>
                           ) : null}
                           {productAttributes.map((attr) => {

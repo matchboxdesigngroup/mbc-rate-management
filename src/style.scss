@@ -112,6 +112,12 @@
 				border-bottom: 1px solid var(--wp--preset--color--neutral-50);
 			}
 
+			td.product-table-title-cell,
+			td {
+				color: var(--wp--preset--color--med-blue);
+				font-weight: 500;
+			}
+
 			.table-row-labels {
 				th {
 					color: var(--wp--preset--color--med-blue);
