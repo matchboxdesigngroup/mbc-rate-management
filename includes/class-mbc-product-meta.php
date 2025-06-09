@@ -420,14 +420,14 @@ class MBC_Product_Meta {
 						$new_window  = isset( $value['newWindow'] ) ? $value['newWindow'] : false;
 
 						echo '<div class="button-fields">';
-						echo '<input type="text" name="product_attributes[' . esc_attr( $row_index ) . '][' . esc_attr( $attr_id ) . '][text]" value="' . esc_attr( $button_text ) . '" placeholder="Button Text">';
-						echo '<input type="url" name="product_attributes[' . esc_attr( $row_index ) . '][' . esc_attr( $attr_id ) . '][url]" value="' . esc_attr( $button_url ) . '" placeholder="Button URL">';
-						echo '<label><input type="checkbox" name="product_attributes[' . esc_attr( $row_index ) . '][' . esc_attr( $attr_id ) . '][newWindow]" value="1" ' . checked( $new_window, true, false ) . '> Open in new window</label>';
+						echo '<input type="text" name="product_attributes_data[rows][' . esc_attr( $row_index ) . '][' . esc_attr( $attr_id ) . '][text]" value="' . esc_attr( $button_text ) . '" placeholder="Button Text">';
+						echo '<input type="url" name="product_attributes_data[rows][' . esc_attr( $row_index ) . '][' . esc_attr( $attr_id ) . '][url]" value="' . esc_attr( $button_url ) . '" placeholder="Button URL">';
+						echo '<label><input type="checkbox" name="product_attributes_data[rows][' . esc_attr( $row_index ) . '][' . esc_attr( $attr_id ) . '][newWindow]" value="1" ' . checked( $new_window, true, false ) . '> Open in new window</label>';
 						echo '</div>';
 						break;
 
 					default: // Default to text field.
-						echo '<input type="text" name="product_attributes[' . esc_attr( $row_index ) . '][' . esc_attr( $attr_id ) . ']" value="' . esc_attr( $value ) . '">';
+						echo '<input type="text" name="product_attributes_data[rows][' . esc_attr( $row_index ) . '][' . esc_attr( $attr_id ) . ']" value="' . esc_attr( $value ) . '">';
 				}
 
 				echo '</div>';
@@ -500,9 +500,9 @@ class MBC_Product_Meta {
 		);
 
 		// Get the submitted attributes data.
-		if ( isset( $_POST['product_attributes'] ) && is_array( $_POST['product_attributes'] ) ) {
-			// Uses array_map to apply sanitize_text_field to all values in the array.
-			$product_attributes = array_map( 'sanitize_text_field', wp_unslash( $_POST['product_attributes'] ) );
+		if ( isset( $_POST['product_attributes_data'] ) && is_array( $_POST['product_attributes_data'] ) && isset( $_POST['product_attributes_data']['rows'] ) ) {
+			$product_attributes = wp_unslash( $_POST['product_attributes_data']['rows'] );
+
 			foreach ( $product_attributes as $row_index => $row_data ) {
 				$row = array();
 				foreach ( $attribute_ids as $attr_id ) {
