@@ -177,9 +177,9 @@ registerBlockType(name, {
                       return (
                         <tr key={product.id}>
                           <td
-                            style={{
-                              verticalAlign: 'top',
-                            }}
+                            // style={{
+                            //   verticalAlign: 'top',
+                            // }}
                           >
                             {decodeHTMLEntities(product.title.rendered)}
                           </td>
@@ -196,9 +196,9 @@ registerBlockType(name, {
                           {rowIndex === 0 ? (
                             <td
                               rowSpan={rowCount}
-                              style={{
-                                verticalAlign: 'top',
-                              }}
+                              // style={{
+                              //   verticalAlign: 'top',
+                              // }}
                             >
                               {decodeHTMLEntities(product.title.rendered)}
                             </td>
