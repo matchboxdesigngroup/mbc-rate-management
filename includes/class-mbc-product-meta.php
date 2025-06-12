@@ -219,10 +219,27 @@ class MBC_Product_Meta {
 		);
 		$products = get_posts( $args );
 
-
-		// Group products by product type.
+		// Group products by product type, but only include products with managed rate values.
 		$grouped_products = array();
 		foreach ( $products as $product ) {
+			$meta = get_post_meta( $product->ID, 'product_attributes_data', true );
+			if ( ! is_array( $meta ) || ! isset( $meta['rows'][0] ) ) {
+				continue; // Skip if no row data.
+			}
+			$row = $meta['rows'][0];
+
+			// Check if this product has any managed rate values.
+			$has_managed_values = false;
+			foreach ( $managed_attribute_ids as $attr_id => $attr_title ) {
+				if ( ! empty( $row[ $attr_id ] ) ) {
+					$has_managed_values = true;
+					break;
+				}
+			}
+			if ( ! $has_managed_values ) {
+				continue; // Skip products with no managed rate values.
+			}
+
 			$product_types = get_the_terms( $product->ID, 'product-type' );
 			if ( $product_types && ! is_wp_error( $product_types ) ) {
 				foreach ( $product_types as $type ) {
@@ -232,8 +249,18 @@ class MBC_Product_Meta {
 							'products' => array(),
 						);
 					}
-					$grouped_products[ $type->term_id ]['products'][] = $product;
+					// Prevent duplicate products in the same type.
+					if ( ! in_array( $product, $grouped_products[ $type->term_id ]['products'], true ) ) {
+						$grouped_products[ $type->term_id ]['products'][] = $product;
+					}
 				}
+			}
+		}
+
+		// Remove any product types with no products.
+		foreach ( $grouped_products as $type_id => $type_data ) {
+			if ( empty( $type_data['products'] ) ) {
+				unset( $grouped_products[ $type_id ] );
 			}
 		}
 
@@ -266,6 +293,16 @@ class MBC_Product_Meta {
 					return strcmp( $a->post_title, $b->post_title );
 				}
 			);
+		}
+
+		// Remove duplicate product type names (keep the first occurrence).
+		$seen_names = array();
+		foreach ( $grouped_products as $type_id => $type_data ) {
+			if ( in_array( $type_data['name'], $seen_names, true ) ) {
+				unset( $grouped_products[ $type_id ] );
+			} else {
+				$seen_names[] = $type_data['name'];
+			}
 		}
 		?>
 		<div class="wrap">
