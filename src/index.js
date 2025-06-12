@@ -49,6 +49,26 @@ registerBlockType(name, {
       [productType],
     );
 
+    // Sort products by title, handling numeric prefixes
+    const sortedProducts = products
+      ? [...products].sort((a, b) => {
+          const titleA = decodeHTMLEntities(a.title.rendered);
+          const titleB = decodeHTMLEntities(b.title.rendered);
+
+          // Extract numbers from the start of the titles
+          const numA = parseInt(titleA.match(/^\d+/)?.[0] || '0');
+          const numB = parseInt(titleB.match(/^\d+/)?.[0] || '0');
+
+          // If both titles start with numbers, compare numerically
+          if (!isNaN(numA) && !isNaN(numB)) {
+            return numA - numB;
+          }
+
+          // Otherwise, compare alphabetically
+          return titleA.localeCompare(titleB);
+        })
+      : [];
+
     // Get the selected product type data
     const selectedProductType = useSelect(
       (select) => {
@@ -134,7 +154,7 @@ registerBlockType(name, {
             <div className="product-table-placeholder">
               <p>{__('Loading products...', 'mbc-product-table')}</p>
             </div>
-          ) : products.length === 0 ? (
+          ) : sortedProducts.length === 0 ? (
             <div className="product-table-placeholder">
               <p>
                 {__('No products found for this type.', 'mbc-product-table')}
@@ -166,7 +186,7 @@ registerBlockType(name, {
                   </tr>
                 </thead>
                 <tbody>
-                  {products.map((product) => {
+                  {sortedProducts.map((product) => {
                     const productData =
                       product.meta?.product_attributes_data || {};
                     const rows = productData.rows || [];
