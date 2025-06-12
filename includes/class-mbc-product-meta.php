@@ -228,16 +228,16 @@ class MBC_Product_Meta {
 			}
 			$row = $meta['rows'][0];
 
-			// Check if this product has any managed rate values.
-			$has_managed_values = false;
+			// Check if this product has at least one managed rate field (regardless of value).
+			$has_managed_field = false;
 			foreach ( $managed_attribute_ids as $attr_id => $attr_title ) {
-				if ( ! empty( $row[ $attr_id ] ) ) {
-					$has_managed_values = true;
+				if ( array_key_exists( $attr_id, $row ) ) {
+					$has_managed_field = true;
 					break;
 				}
 			}
-			if ( ! $has_managed_values ) {
-				continue; // Skip products with no managed rate values.
+			if ( ! $has_managed_field ) {
+				continue; // Skip products with no managed rate fields.
 			}
 
 			$product_types = get_the_terms( $product->ID, 'product-type' );
@@ -334,14 +334,14 @@ class MBC_Product_Meta {
 									$row = $meta['rows'][0];
 
 									// Skip products that don't have any managed rate values.
-									$has_managed_values = false;
+									$has_managed_field = false;
 									foreach ( $managed_attribute_ids as $attr_id => $attr_title ) {
-										if ( ! empty( $row[ $attr_id ] ) ) {
-											$has_managed_values = true;
+										if ( array_key_exists( $attr_id, $row ) ) {
+											$has_managed_field = true;
 											break;
 										}
 									}
-									if ( ! $has_managed_values ) {
+									if ( ! $has_managed_field ) {
 										continue;
 									}
 
@@ -555,6 +555,15 @@ class MBC_Product_Meta {
 			return;
 		}
 
+		// Fetch the existing meta.
+		$existing_meta = get_post_meta( $post_id, 'product_attributes_data', true );
+		if ( ! is_array( $existing_meta ) ) {
+			$existing_meta = array();
+		}
+		if ( ! isset( $existing_meta['rows'] ) || ! is_array( $existing_meta['rows'] ) || empty( $existing_meta['rows'] ) ) {
+			$existing_meta['rows'] = array( array() );
+		}
+
 		// Prepare data structure.
 		$data = array(
 			'rows'            => array(),
@@ -566,7 +575,9 @@ class MBC_Product_Meta {
 			$product_attributes = wp_unslash( $_POST['product_attributes_data']['rows'] );
 
 			foreach ( $product_attributes as $row_index => $row_data ) {
-				$row = array();
+				// Start with the existing row data if it exists, otherwise empty array.
+				$existing_row = isset( $existing_meta['rows'][ $row_index ] ) ? $existing_meta['rows'][ $row_index ] : array();
+				$row          = $existing_row;
 				foreach ( $attribute_ids as $attr_id ) {
 					if ( isset( $row_data[ $attr_id ] ) ) {
 						$data_type = get_field( 'data_type', $attr_id );
@@ -580,9 +591,10 @@ class MBC_Product_Meta {
 							$row[ $attr_id ] = sanitize_text_field( $row_data[ $attr_id ] );
 						}
 					}
+					// If not set, leave the existing value untouched.
 				}
 				if ( ! empty( $row ) ) {
-					$data['rows'][] = $row;
+					$data['rows'][ $row_index ] = $row;
 				}
 			}
 		}
