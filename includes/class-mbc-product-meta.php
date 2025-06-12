@@ -136,15 +136,33 @@ class MBC_Product_Meta {
 			wp_die( 'You do not have sufficient permissions to access this page.' );
 		}
 
+		// Get all product attributes that are marked as managed rates.
+		$managed_attributes = get_posts(
+			array(
+				'post_type'      => 'product-attribute',
+				'posts_per_page' => -1,
+				'meta_query'     => array(
+					array(
+						'key'     => 'managed_rate',
+						'value'   => '1',
+						'compare' => '=',
+					),
+				),
+			)
+		);
+
+		// Create a map of managed attribute IDs for quick lookup.
+		$managed_attribute_ids = array();
+		foreach ( $managed_attributes as $attr ) {
+			$managed_attribute_ids[ $attr->ID ] = $attr->post_title;
+		}
+
 		// Process form submission.
 		if ( isset( $_POST['update_rates'] ) && check_admin_referer( 'update_rates', 'rates_nonce' ) ) {
 			// Loop through submitted products.
 			if ( isset( $_POST['products'] ) && is_array( $_POST['products'] ) ) {
 				$products = wp_unslash( $_POST['products'] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 				foreach ( $products as $product_id => $data ) {
-					$rate = isset( $data['rate'] ) ? sanitize_text_field( $data['rate'] ) : '';
-					$apr  = isset( $data['apr'] ) ? sanitize_text_field( $data['apr'] ) : '';
-
 					// Get existing meta.
 					$meta = get_post_meta( $product_id, 'product_attributes_data', true );
 					if ( ! is_array( $meta ) ) {
@@ -156,9 +174,13 @@ class MBC_Product_Meta {
 					}
 					// Store a copy of old data for comparison.
 					$old_data = $meta;
-					// Update the first row with the rate and APR values.
-					$meta['rows'][0]['5218'] = $rate;
-					$meta['rows'][0]['5239'] = $apr;
+					// Merge submitted managed rate fields with existing meta.
+					foreach ( $managed_attribute_ids as $attr_id => $attr_title ) {
+						if ( isset( $data[ $attr_id ] ) ) {
+							$meta['rows'][0][ $attr_id ] = sanitize_text_field( $data[ $attr_id ] );
+						}
+						// If not set, leave the existing value untouched.
+					}
 					update_post_meta( $product_id, 'product_attributes_data', $meta );
 
 					// Compare old and new data.
@@ -197,26 +219,6 @@ class MBC_Product_Meta {
 		);
 		$products = get_posts( $args );
 
-		// Get all product attributes that are marked as managed rates.
-		$managed_attributes = get_posts(
-			array(
-				'post_type'      => 'product-attribute',
-				'posts_per_page' => -1,
-				'meta_query'     => array(
-					array(
-						'key'     => 'managed_rate',
-						'value'   => '1',
-						'compare' => '=',
-					),
-				),
-			)
-		);
-
-		// Create a map of managed attribute IDs for quick lookup.
-		$managed_attribute_ids = array();
-		foreach ( $managed_attributes as $attr ) {
-			$managed_attribute_ids[ $attr->ID ] = $attr->post_title;
-		}
 
 		// Group products by product type.
 		$grouped_products = array();
