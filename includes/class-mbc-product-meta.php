@@ -185,19 +185,34 @@ class MBC_Product_Meta {
 
 					// Compare old and new data.
 					if ( serialize( $meta ) !== serialize( $old_data ) ) {
-						$to            = 'sstruemph@matchboxdesigngroup.com';
-						$subject       = sprintf( 'Product Attributes Changed: %s', get_the_title( $product_id ) );
-						$product_types = get_the_terms( $product_id, 'product-type' );
-						$type_name     = $product_types && ! is_wp_error( $product_types ) ? $product_types[0]->name : 'Unknown Type';
-						$message       = sprintf( "Product: %s (%s) has been updated.\n\nChanges:\n", get_the_title( $product_id ), $type_name );
-						$message      .= print_r(
-							array(
-								'old' => $old_data,
-								'new' => $meta,
-							),
-							true
-						);
-						wp_mail( $to, $subject, $message );
+						$user           = wp_get_current_user();
+						$user_email     = $user && $user->exists() ? $user->user_email : 'Unknown';
+						$dt             = new DateTime( 'now', new DateTimeZone( 'America/Chicago' ) );
+						$date_formatted = $dt->format( 'F j, Y' );
+						$time_formatted = $dt->format( 'g:i a' );
+						$product_title  = html_entity_decode( get_the_title( $product_id ), ENT_QUOTES | ENT_HTML5 );
+						$message        = "Change Notification\n\n";
+						$message       .= "Product: {$product_title}\n";
+						$message       .= "Date Modified: {$date_formatted} at {$time_formatted} (Central Time)\n";
+						$message       .= "Updated by: {$user_email}\n\n";
+						$message       .= "Rates:\n";
+						foreach ( $managed_attribute_ids as $attr_id => $attr_title ) {
+							$old_val  = isset( $old_data['rows'][0][ $attr_id ] ) ? $old_data['rows'][0][ $attr_id ] : '';
+							$new_val  = isset( $meta['rows'][0][ $attr_id ] ) ? $meta['rows'][0][ $attr_id ] : '';
+							$changed  = ( $old_val !== $new_val ) ? 'Changed' : 'No change';
+							$message .= "- {$attr_title}: Old: {$old_val} → New: {$new_val} [{$changed}]\n";
+						}
+						$to   = get_option( 'mbc_to_emails', '' );
+						$from = get_option( 'mbc_from_email', '' );
+						if ( empty( $to ) || empty( $from ) ) {
+							echo '<div class="error"><p>Error: "To" and/or "From" email address is not set in Product Table Settings.</p></div>';
+						} else {
+							$headers       = array( 'From: ' . $from );
+							$subject       = 'Product Rate Changed: ' . html_entity_decode( get_the_title( $product_id ), ENT_QUOTES | ENT_HTML5 );
+							$product_types = get_the_terms( $product_id, 'product-type' );
+							$type_name     = $product_types && ! is_wp_error( $product_types ) ? $product_types[0]->name : 'Unknown Type';
+							wp_mail( $to, $subject, $message, $headers );
+						}
 					}
 				}
 			}
@@ -612,19 +627,32 @@ class MBC_Product_Meta {
 
 		// Compare old and new data.
 		if ( serialize( $data ) !== serialize( $old_data ) ) {
-			$to            = 'sstruemph@matchboxdesigngroup.com';
-			$subject       = sprintf( 'Product Attributes Changed: %s', get_the_title( $post_id ) );
-			$product_types = get_the_terms( $post_id, 'product-type' );
-			$type_name     = $product_types && ! is_wp_error( $product_types ) ? $product_types[0]->name : 'Unknown Type';
-			$message       = sprintf( "Product: %s (%s) has been updated.\n\nChanges:\n", get_the_title( $post_id ), $type_name );
-			$message      .= print_r(
-				array(
-					'old' => $old_data,
-					'new' => $data,
-				),
-				true
-			);
-			wp_mail( $to, $subject, $message );
+			$user           = wp_get_current_user();
+			$user_email     = $user && $user->exists() ? $user->user_email : 'Unknown';
+			$dt             = new DateTime( 'now', new DateTimeZone( 'America/Chicago' ) );
+			$date_formatted = $dt->format( 'F j, Y' );
+			$time_formatted = $dt->format( 'g:i a' );
+			$product_title  = html_entity_decode( get_the_title( $post_id ), ENT_QUOTES | ENT_HTML5 );
+			$message        = "Change Notification\n\n";
+			$message       .= "Product: {$product_title}\n";
+			$message       .= "Date Modified: {$date_formatted} at {$time_formatted} (Central Time)\n";
+			$message       .= "Updated by: {$user_email}\n\n";
+			$message       .= "Rates:\n";
+			foreach ( $managed_attribute_ids as $attr_id => $attr_title ) {
+				$old_val  = isset( $old_data['rows'][0][ $attr_id ] ) ? $old_data['rows'][0][ $attr_id ] : '';
+				$new_val  = isset( $data['rows'][0][ $attr_id ] ) ? $data['rows'][0][ $attr_id ] : '';
+				$changed  = ( $old_val !== $new_val ) ? 'Changed' : 'No change';
+				$message .= "- {$attr_title}: Old: {$old_val} → New: {$new_val} [{$changed}]\n";
+			}
+			$to   = get_option( 'mbc_to_emails', '' );
+			$from = get_option( 'mbc_from_email', '' );
+			if ( ! empty( $to ) && ! empty( $from ) ) {
+				$headers       = array( 'From: ' . $from );
+				$subject       = 'Product Rate Changed: ' . html_entity_decode( get_the_title( $post_id ), ENT_QUOTES | ENT_HTML5 );
+				$product_types = get_the_terms( $post_id, 'product-type' );
+				$type_name     = $product_types && ! is_wp_error( $product_types ) ? $product_types[0]->name : 'Unknown Type';
+				wp_mail( $to, $subject, $message, $headers );
+			}
 		}
 	}
 }
