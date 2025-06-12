@@ -177,9 +177,13 @@ registerBlockType(name, {
                     <th>{__('Term', 'mbc-product-table')}</th>
                     {productAttributes.map((attr) => (
                       <th key={attr.id}>
-                        {attr.title.rendered}
-                        {attr.acf?.footnote_markers && (
-                          <sup>{attr.acf.footnote_markers}</sup>
+                        {attr.acf?.data_type !== 'button' && (
+                          <>
+                            {attr.title.rendered}
+                            {attr.acf?.footnote_markers && (
+                              <sup>{attr.acf.footnote_markers}</sup>
+                            )}
+                          </>
                         )}
                       </th>
                     ))}
