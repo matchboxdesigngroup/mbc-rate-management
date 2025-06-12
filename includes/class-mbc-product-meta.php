@@ -242,6 +242,29 @@ class MBC_Product_Meta {
 				return strcmp( $a['name'], $b['name'] );
 			}
 		);
+
+		// Sort products within each type by numeric values in title.
+		foreach ( $grouped_products as $type_id => &$type_data ) {
+			usort(
+				$type_data['products'],
+				function ( $a, $b ) {
+					// Extract numbers from titles.
+					preg_match( '/^\d+/', $a->post_title, $matches_a );
+					preg_match( '/^\d+/', $b->post_title, $matches_b );
+
+					$a_num = isset( $matches_a[0] ) ? intval( $matches_a[0] ) : 0;
+					$b_num = isset( $matches_b[0] ) ? intval( $matches_b[0] ) : 0;
+
+					// If both titles start with numbers, compare numerically.
+					if ( ! empty( $matches_a[0] ) && ! empty( $matches_b[0] ) ) {
+						return $a_num - $b_num;
+					}
+
+					// Otherwise, compare alphabetically.
+					return strcmp( $a->post_title, $b->post_title );
+				}
+			);
+		}
 		?>
 		<div class="wrap">
 			<h1>Manage Rates</h1>
