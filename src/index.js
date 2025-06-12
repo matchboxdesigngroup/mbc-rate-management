@@ -1,7 +1,7 @@
 import { __ } from '@wordpress/i18n';
 import { useSelect } from '@wordpress/data';
 import { useBlockProps, InspectorControls } from '@wordpress/block-editor';
-import { PanelBody, SelectControl } from '@wordpress/components';
+import { PanelBody, SelectControl, TextControl } from '@wordpress/components';
 import { store as coreStore } from '@wordpress/core-data';
 import { registerBlockType } from '@wordpress/blocks';
 import metadata from './block.json';
@@ -19,7 +19,7 @@ function decodeHTMLEntities(text) {
 registerBlockType(name, {
   ...metadata,
   edit: function Edit({ attributes, setAttributes }) {
-    const { productType, tableLayout } = attributes;
+    const { productType, tableLayout, titleColumnLabel } = attributes;
     const blockProps = useBlockProps({
       className: `has-table-layout-${tableLayout || '1'}`,
     });
@@ -121,6 +121,17 @@ registerBlockType(name, {
                 setAttributes({ productType: value });
               }}
             />
+            <TextControl
+              label={__('Title Column Label', 'mbc-product-table')}
+              value={titleColumnLabel || __('Term', 'mbc-product-table')}
+              onChange={(value) => {
+                setAttributes({ titleColumnLabel: value });
+              }}
+              help={__(
+                'Enter the label for the first column of the table.',
+                'mbc-product-table',
+              )}
+            />
             <SelectControl
               label={__('Table Layout', 'mbc-product-table')}
               value={tableLayout}
@@ -174,7 +185,9 @@ registerBlockType(name, {
               <table className="product-table">
                 <thead>
                   <tr className="table-row-labels">
-                    <th>{__('Term', 'mbc-product-table')}</th>
+                    <th>
+                      {titleColumnLabel || __('Term', 'mbc-product-table')}
+                    </th>
                     {productAttributes.map((attr) => (
                       <th key={attr.id}>
                         {attr.acf?.data_type !== 'button' && (
@@ -301,6 +314,21 @@ registerBlockType(name, {
     const blockProps = useBlockProps.save({
       className: `has-table-layout-${attributes.tableLayout || '1'}`,
     });
-    return <div {...blockProps}></div>;
+    return (
+      <div {...blockProps}>
+        <div className="product-table-wrapper">
+          <table className="product-table">
+            <thead>
+              <tr className="table-row-labels">
+                <th>
+                  {attributes.titleColumnLabel ||
+                    __('Term', 'mbc-product-table')}
+                </th>
+              </tr>
+            </thead>
+          </table>
+        </div>
+      </div>
+    );
   },
 });

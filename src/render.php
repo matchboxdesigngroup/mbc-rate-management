@@ -77,7 +77,7 @@ function mbc_render_product_tables_block( $attributes ) {
 	<table class="product-table">
 		<thead>
 		<tr class="table-row-labels">
-			<th>Term</th>
+			<th><?php echo esc_html( isset( $attributes['titleColumnLabel'] ) && ! empty( $attributes['titleColumnLabel'] ) ? $attributes['titleColumnLabel'] : __( 'Term', 'mbc-product-table' ) ); ?></th>
 			<?php
 			foreach ( $selected_attributes as $attribute ) :
 				$data_type        = get_field( 'data_type', $attribute->ID );
