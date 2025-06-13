@@ -26,6 +26,10 @@
     "tableLayout": {
       "type": "string",
       "default": "1"
+    },
+    "titleColumnLabel": {
+      "type": "string",
+      "default": ""
     }
   }
 }
