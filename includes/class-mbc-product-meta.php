@@ -50,6 +50,7 @@ class MBC_Product_Meta {
 		add_action( 'init', array( $this, 'create_rates_editor_role' ) );
 		add_action( 'init', array( $this, 'update_existing_roles' ) );
 		add_action( 'admin_menu', array( $this, 'add_rates_menu_page' ) );
+		add_action( 'admin_menu', array( $this, 'add_settings_submenu_page' ) );
 	}
 
 	/**
@@ -121,6 +122,20 @@ class MBC_Product_Meta {
 			array( $this, 'render_rates_page' ),  // Callback function.
 			'dashicons-chart-line',       // Icon.
 			25                            // Position.
+		);
+	}
+
+	/**
+	 * Add the settings submenu page to the admin menu.
+	 */
+	public function add_settings_submenu_page() {
+		add_submenu_page(
+			'edit.php?post_type=product', // Parent slug for Products.
+			'Product Table Settings',      // Page title.
+			'Settings',                    // Menu title.
+			'manage_options',              // Capability.
+			'mbc-product-table-settings',  // Menu slug.
+			array( $this, 'render_settings_page' ) // Callback.
 		);
 	}
 
@@ -272,6 +287,8 @@ class MBC_Product_Meta {
 			}
 		}
 
+		dd( $grouped_products );
+
 		// Remove any product types with no products.
 		foreach ( $grouped_products as $type_id => $type_data ) {
 			if ( empty( $type_data['products'] ) ) {
@@ -309,16 +326,6 @@ class MBC_Product_Meta {
 				}
 			);
 		}
-
-		// Remove duplicate product type names (keep the first occurrence).
-		$seen_names = array();
-		foreach ( $grouped_products as $type_id => $type_data ) {
-			if ( in_array( $type_data['name'], $seen_names, true ) ) {
-				unset( $grouped_products[ $type_id ] );
-			} else {
-				$seen_names[] = $type_data['name'];
-			}
-		}
 		?>
 		<div class="wrap">
 			<h1>Manage Rates</h1>
@@ -327,6 +334,7 @@ class MBC_Product_Meta {
 
 				<?php foreach ( $grouped_products as $type_id => $type_data ) : ?>
 					<div class="product-type-section">
+						<?php var_dump( $type_data['name'] ); ?>
 						<h2><?php echo esc_html( $type_data['name'] ); ?></h2>
 						<table class="wp-list-table widefat fixed striped">
 							<thead>
@@ -654,6 +662,41 @@ class MBC_Product_Meta {
 				wp_mail( $to, $subject, $message, $headers );
 			}
 		}
+	}
+
+	/**
+	 * Render the settings page.
+	 */
+	public function render_settings_page() {
+		// Handle form submission.
+		if ( isset( $_POST['mbc_product_table_settings_nonce'] ) && wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['mbc_product_table_settings_nonce'] ) ), 'mbc_product_table_settings' ) ) {
+			$from_email = isset( $_POST['mbc_from_email'] ) ? sanitize_email( wp_unslash( $_POST['mbc_from_email'] ) ) : '';
+			$to_emails  = isset( $_POST['mbc_to_emails'] ) ? sanitize_text_field( wp_unslash( $_POST['mbc_to_emails'] ) ) : '';
+			update_option( 'mbc_from_email', $from_email );
+			update_option( 'mbc_to_emails', $to_emails );
+			echo '<div class="updated"><p>Settings saved.</p></div>';
+		}
+		$from_email = get_option( 'mbc_from_email', 'noreply@yourdomain.com' );
+		$to_emails  = get_option( 'mbc_to_emails', 'sstruemph@matchboxdesigngroup.com' );
+		?>
+		<div class="wrap">
+			<h1>Product Table Settings</h1>
+			<form method="post">
+				<?php wp_nonce_field( 'mbc_product_table_settings', 'mbc_product_table_settings_nonce' ); ?>
+				<table class="form-table">
+					<tr>
+						<th scope="row"><label for="mbc_from_email">From Email</label></th>
+						<td><input type="email" id="mbc_from_email" name="mbc_from_email" value="<?php echo esc_attr( $from_email ); ?>" class="regular-text" required /></td>
+					</tr>
+					<tr>
+						<th scope="row"><label for="mbc_to_emails">To Emails</label></th>
+						<td><input type="text" id="mbc_to_emails" name="mbc_to_emails" value="<?php echo esc_attr( $to_emails ); ?>" class="regular-text" placeholder="email1@example.com, email2@example.com" required /></td>
+					</tr>
+				</table>
+				<p class="submit"><input type="submit" class="button-primary" value="Save Changes" /></p>
+			</form>
+		</div>
+		<?php
 	}
 }
 
