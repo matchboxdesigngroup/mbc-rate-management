@@ -208,7 +208,35 @@ registerBlockType(name, {
                       <td>{decodeHTMLEntities(product.title.rendered)}</td>
                       {productAttributes.map((attr) => (
                         <td key={attr.id}>
-                          {product.meta?.[`product_attributes_${attr.id}`]}
+                          {(() => {
+                            const attributesData =
+                              product.meta?.product_attributes_data;
+                            if (!attributesData?.rows?.[0]) return '';
+
+                            const value = attributesData.rows[0][attr.id];
+                            if (attr.acf?.data_type === 'button') {
+                              return value ? (
+                                <a
+                                  href={value.url}
+                                  className="product-table-button wp-element-button btn-primary"
+                                  target={
+                                    value.newWindow ? '_blank' : undefined
+                                  }
+                                  rel={
+                                    value.newWindow
+                                      ? 'noopener noreferrer'
+                                      : undefined
+                                  }
+                                >
+                                  {value.text ||
+                                    __('Learn More', 'mbc-product-table')}
+                                </a>
+                              ) : (
+                                ''
+                              );
+                            }
+                            return value || '';
+                          })()}
                         </td>
                       ))}
                     </tr>
