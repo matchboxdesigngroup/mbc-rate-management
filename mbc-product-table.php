@@ -93,8 +93,6 @@ class MBC_Product_Table {
 				__DIR__ . '/build/blocks/rates-slider',
 				array(
 					'render_callback' => function ( $block_attributes, $content ) {
-						error_log( 'Block registration callback called' );
-						error_log( 'Block attributes: ' . print_r( $block_attributes, true ) );
 						return mbc_render_rates_slider_block( $block_attributes );
 					},
 				)
