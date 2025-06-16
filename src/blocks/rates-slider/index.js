@@ -6,9 +6,10 @@ import metadata from './block.json';
 import Swiper from 'swiper/bundle';
 import 'swiper/css/bundle';
 
-const { name } = metadata;
-
+// Import block styles
 import './style.scss';
+
+const { name } = metadata;
 
 const CD_TERMS = [
   '3-Month CD',
