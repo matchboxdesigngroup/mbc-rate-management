@@ -1,60 +1,74 @@
+// Rates Slider styles
 .rates-slider {
-    position: relative;
-    width: 100%;
-    height: 100%;
-    min-height: 200px;
-    margin: 0 auto;
-}
+	@apply mx-auto relative transition-all w-full rounded-xl overflow-hidden;
 
-.rates-slider-placeholder {
-    padding: 2em;
-    text-align: center;
-    background: #f0f0f0;
-    border: 1px dashed #ccc;
-    border-radius: 4px;
-}
+	background: linear-gradient(355deg, rgba(255, 255, 255, 0.35)13.05%, rgba(255, 255, 255, 0.81)83.74%);
+	padding: 24px !important;
+	padding-bottom: 40px !important;
 
-.swiper-slide {
-    text-align: center;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    padding: 2em;
-}
+	// Force slider to center on small screens
+	@screen -md {
+		margin-left: auto !important;
+		margin-right: auto !important;
+	}
 
-.account-name {
-    font-size: 1.5em;
-    font-weight: bold;
-    margin-bottom: 0.5em;
-}
+	.swiper-wrapper {
+		@apply z-[10];
+	}
 
-.account-apy {
-    font-size: 2em;
-    color: #0073aa;
-    margin-bottom: 0.5em;
+	.swiper-slide {
+		@apply z-10;
 
-    span {
-        font-size: 0.5em;
-        color: #666;
-    }
-}
+		.account-name {
+			@apply text-[20px] text-med-blue leading-tight mb-2;
+		}
 
-.account_footnote {
-    font-size: 0.8em;
-    color: #666;
-}
+		.account-apy {
+			@apply text-med-blue leading-tight tracking-[-0.72px] mb-2;
 
-.kindling-block-link {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    z-index: 1;
-}
+			font-size: var(--wp--preset--font-size--x-large);
 
-.swiper-pagination {
-    position: relative;
-    margin-top: 1em;
+			span {
+				@apply text-med-blue leading-tight tracking-[-0.42px];
+
+				font-size: var(--wp--preset--font-size--large);
+			}
+		}
+
+		.account-footnote {
+			@apply text-[13px] text-neutral-100 tracking-[0.26px];
+		}
+	}
+
+	// Swiper Dots
+	.swiper-pagination {
+		@apply text-left;
+	}
+
+	.swiper-horizontal>.swiper-pagination-bullets,
+	.swiper-pagination-bullets.swiper-pagination-horizontal {
+		@apply bottom-2 transition-all left-6;
+	}
+
+	.swiper-pagination-bullet {
+		@apply w-[20px] h-[20px] opacity-100;
+
+		background-color: transparent;
+		border: 1px solid #cecece82;
+
+		@screen -md {
+			border-color: #686868;
+		}
+
+		&.swiper-pagination-bullet-active {
+			@apply opacity-100;
+
+			background-color: #0000001F;
+			border-color: #cecece82;
+
+			@screen -md {
+				border-color: #686868;
+			}
+		}
+	}
 }
