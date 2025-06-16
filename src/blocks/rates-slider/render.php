@@ -44,8 +44,8 @@ function mbc_render_rates_slider_block( $attributes ) {
 		'tax_query'      => array(
 			array(
 				'taxonomy' => 'product-type',
-				'field'    => 'term_id',
-				'terms'    => 57, // personal-cds term ID
+				'field'    => 'slug',
+				'terms'    => 'personal-cds',
 			),
 		),
 	);
@@ -82,7 +82,7 @@ function mbc_render_rates_slider_block( $attributes ) {
 			$output .= '<div class="swiper-slide">';
 			$output .= '<div class="account-name">' . esc_html( get_the_title() ) . '</div>';
 			$output .= $apy ? '<div class="account-apy">' . esc_html( $apy ) . ' <span>APY' . wp_kses_post( $footnote_markers_html ) . '</span></div>' : '';
-			// $output .= $footnote ? '<div class="account_footnote"><sup>*</sup> ' . esc_html( $footnote ) . '</div>' : '';
+			$output .= '<div class="account_footnote"><sup>*</sup> Take advantage of our current rates while they last</div>';
 			$output .= '</div>'; // Close swiper-slide.
 		endwhile;
 
