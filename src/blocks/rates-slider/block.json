@@ -1,0 +1,31 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 2,
+  "name": "matchbox/rates-slider",
+  "version": "1.0.0",
+  "title": "Rates Slider",
+  "category": "widgets",
+  "icon": "slides",
+  "description": "Display CD rates in a slider format.",
+  "supports": {
+    "html": false,
+    "align": true,
+    "multiple": true,
+    "anchor": true
+  },
+  "textdomain": "mbc-product-table",
+  "editorScript": "file:./index.js",
+  "style": "file:./style.css",
+  "editorStyle": "file:./style.css",
+  "render": "file:./render.php",
+  "viewScript": "file:./view.js",
+  "dependencies": [
+    "swiper"
+  ],
+  "attributes": {
+    "selectedItems": {
+      "type": "array",
+      "default": []
+    }
+  }
+}

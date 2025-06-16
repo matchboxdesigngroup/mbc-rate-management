@@ -1,0 +1,60 @@
+.rates-slider {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    min-height: 200px;
+    margin: 0 auto;
+}
+
+.rates-slider-placeholder {
+    padding: 2em;
+    text-align: center;
+    background: #f0f0f0;
+    border: 1px dashed #ccc;
+    border-radius: 4px;
+}
+
+.swiper-slide {
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 2em;
+}
+
+.account-name {
+    font-size: 1.5em;
+    font-weight: bold;
+    margin-bottom: 0.5em;
+}
+
+.account-apy {
+    font-size: 2em;
+    color: #0073aa;
+    margin-bottom: 0.5em;
+
+    span {
+        font-size: 0.5em;
+        color: #666;
+    }
+}
+
+.account_footnote {
+    font-size: 0.8em;
+    color: #666;
+}
+
+.kindling-block-link {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+}
+
+.swiper-pagination {
+    position: relative;
+    margin-top: 1em;
+}

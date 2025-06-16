@@ -71,22 +71,35 @@ class MBC_Product_Table {
 	 * Initialize the plugin.
 	 */
 	public function init() {
-		// Include the render callback.
-		require_once __DIR__ . '/src/render.php';
+		// Include the render callbacks.
+		require_once __DIR__ . '/src/blocks/product-table/render.php';
+		require_once __DIR__ . '/src/blocks/rates-slider/render.php';
 
-		$block_json_file = __DIR__ . '/build/block.json';
-
-		if ( ! file_exists( $block_json_file ) ) {
-			error_log( 'MBC Product Table: block.json not found at ' . $block_json_file );
-			return;
+		// Register product table block.
+		$product_table_json = __DIR__ . '/build/blocks/product-table/block.json';
+		if ( file_exists( $product_table_json ) ) {
+			register_block_type(
+				__DIR__ . '/build/blocks/product-table',
+				array(
+					'render_callback' => 'mbc_render_product_tables_block',
+				)
+			);
 		}
 
-		$block_type = register_block_type(
-			__DIR__ . '/build',
-			array(
-				'render_callback' => 'mbc_render_product_tables_block',
-			)
-		);
+		// Register rates slider block.
+		$rates_slider_json = __DIR__ . '/build/blocks/rates-slider/block.json';
+		if ( file_exists( $rates_slider_json ) ) {
+			register_block_type(
+				__DIR__ . '/build/blocks/rates-slider',
+				array(
+					'render_callback' => function ( $block_attributes, $content ) {
+						error_log( 'Block registration callback called' );
+						error_log( 'Block attributes: ' . print_r( $block_attributes, true ) );
+						return mbc_render_rates_slider_block( $block_attributes );
+					},
+				)
+			);
+		}
 	}
 
 	/**

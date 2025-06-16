@@ -9,5 +9,8 @@
   },
   "devDependencies": {
     "@wordpress/scripts": "^26.19.0"
+  },
+  "dependencies": {
+    "swiper": "^11.2.8"
   }
 }
