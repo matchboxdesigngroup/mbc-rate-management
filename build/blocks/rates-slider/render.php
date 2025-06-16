@@ -12,15 +12,11 @@
  * @return string
  */
 function mbc_render_rates_slider_block( $attributes ) {
-	// Debug output.
-	error_log( 'Rates Slider Render Callback Called' );
-	error_log( 'Attributes: ' . print_r( $attributes, true ) );
 
 	// Get selected terms from block attributes.
 	$selected_items = $attributes['selectedItems'] ?? array();
 
 	if ( empty( $selected_items ) ) {
-		error_log( 'No selected items found' );
 		return '';
 	}
 
@@ -37,31 +33,27 @@ function mbc_render_rates_slider_block( $attributes ) {
 	$post_ids = $title_query->posts;
 
 	if ( empty( $post_ids ) ) {
-		error_log( 'No posts found with matching titles' );
 		return '';
 	}
 
-	// Query products with personal-cds taxonomy and matching terms.
+	// Query products with matching terms.
 	$args = array(
 		'post_type'      => 'product',
 		'posts_per_page' => -1,
 		'post__in'       => $post_ids,
 		'tax_query'      => array(
 			array(
-				'taxonomy' => 'product_type',
-				'field'    => 'name',
+				'taxonomy' => 'product-type',
+				'field'    => 'slug',
 				'terms'    => 'personal-cds',
 			),
 		),
 	);
 
-	error_log( 'WP_Query args: ' . print_r( $args, true ) );
-
 	$query  = new WP_Query( $args );
 	$output = '';
 
 	if ( $query->have_posts() ) :
-		error_log( 'Found ' . $query->post_count . ' posts' );
 		$output .= '<div class="swiper rates-slider">';
 		$output .= '<div class="swiper-wrapper">';
 
@@ -69,17 +61,28 @@ function mbc_render_rates_slider_block( $attributes ) {
 			$query->the_post();
 			$product = get_post();
 
-			// Get APY from product attribute.
-			$apy      = get_post_meta( $product->ID, 'apy', true );
-			$footnote = ''; // Add footnote handling if needed.
+			// Get APY from product attributes data.
+			$attributes_data  = get_post_meta( $product->ID, 'product_attributes_data', true );
+			$apy              = '';
+			$footnote_markers = '';
 
-			// Add asterisk to APY if there is a footnote.
-			$apy_has_footnote = $footnote ? ' <sup>*</sup>' : '';
+			if ( ! empty( $attributes_data['rows'][0] ) ) {
+				$apy = isset( $attributes_data['rows'][0][5239] ) ? $attributes_data['rows'][0][5239] : '';
+
+				// Get the APY attribute post to access its ACF fields.
+				$apy_attribute = get_post( 5239 );
+
+				if ( $apy_attribute ) {
+					$footnote_markers = get_field( 'footnote_markers', $apy_attribute->ID );
+				}
+			}
+
+			$footnote_markers_html = $footnote_markers ? ' <sup>' . esc_html( $footnote_markers ) . '</sup>' : '';
 
 			$output .= '<div class="swiper-slide">';
 			$output .= '<div class="account-name">' . esc_html( get_the_title() ) . '</div>';
-			$output .= $apy ? '<div class="account-apy">' . esc_html( $apy ) . ' <span>APY' . wp_kses_post( $apy_has_footnote ) . '</span></div>' : '';
-			$output .= $footnote ? '<div class="account_footnote"><sup>*</sup> ' . esc_html( $footnote ) . '</div>' : '';
+			$output .= $apy ? '<div class="account-apy">' . esc_html( $apy ) . ' <span>APY' . wp_kses_post( $footnote_markers_html ) . '</span></div>' : '';
+			$output .= '<div class="account_footnote"><sup>*</sup> Take advantage of our current rates while they last</div>';
 			$output .= '</div>'; // Close swiper-slide.
 		endwhile;
 
