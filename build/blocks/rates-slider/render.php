@@ -53,6 +53,16 @@ function mbc_render_rates_slider_block( $attributes ) {
 	$query  = new WP_Query( $args );
 	$output = '';
 
+	if ( ! function_exists( 'lookup_attribute_title' ) ) {
+		function lookup_attribute_title( $id ) {
+			$post = get_post( intval( $id ) );
+			if ( $post && ! is_wp_error( $post ) && 'product-attribute' === $post->post_type ) {
+				return $post->post_title;
+			}
+			return null;
+		}
+	}
+
 	if ( $query->have_posts() ) :
 		$output .= '<div class="swiper rates-slider">';
 		$output .= '<div class="swiper-wrapper">';
@@ -61,13 +71,36 @@ function mbc_render_rates_slider_block( $attributes ) {
 			$query->the_post();
 			$product = get_post();
 
-			// Get APY from product attributes data.
-			$attributes_data  = get_post_meta( $product->ID, 'product_attributes_data', true );
-			$apy              = '';
+			$attributes_data = get_post_meta( $product->ID, 'product_attributes_data', true );
+
+			if ( ! empty( $attributes_data['rows'] ) && is_array( $attributes_data['rows'] ) ) {
+				foreach ( $attributes_data['rows'] as $row_index => $row ) {
+					$new_row = array();
+					foreach ( $row as $id => $value ) {
+						$title = lookup_attribute_title( $id );
+
+						$new_row[ $title ] = $value;
+					}
+					$attributes_data['rows'][ $row_index ] = $new_row;
+				}
+			}
+
+			$mapped = $attributes_data;
+			foreach ( $mapped['rows'] as $row ) {
+				var_dump( $row );
+				// e.g. process each attribute:
+				foreach ( $row as $title => $value ) {
+					// if ( 'APY' === $title ) {
+					// echo 'test';
+					// }
+
+				}
+			}
+
 			$footnote_markers = '';
 
 			if ( ! empty( $attributes_data['rows'][0] ) ) {
-				$apy = isset( $attributes_data['rows'][0][5239] ) ? $attributes_data['rows'][0][5239] : '';
+				$apy = isset( $attributes_data['rows'][0]['APY'] ) ? $attributes_data['rows'][0]['APY'] : '';
 
 				// Get the APY attribute post to access its ACF fields.
 				$apy_attribute = get_post( 5239 );
