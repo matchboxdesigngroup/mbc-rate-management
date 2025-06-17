@@ -90,10 +90,17 @@ function mbc_render_rates_slider_block( $attributes ) {
 			if ( ! empty( $attributes_data['rows'][0] ) ) {
 				$apy = isset( $attributes_data['rows'][0]['APY'] ) ? $attributes_data['rows'][0]['APY'] : '';
 
-				// Get the APY attribute post to access its ACF fields.
-				$apy_attribute = get_post( 5239 );
+				// Get the APY attribute post by title.
+				$apy_attribute_query = new WP_Query(
+					array(
+						'post_type'      => 'product-attribute',
+						'posts_per_page' => 1,
+						'title'          => 'APY',
+					)
+				);
 
-				if ( $apy_attribute ) {
+				if ( $apy_attribute_query->have_posts() ) {
+					$apy_attribute    = $apy_attribute_query->posts[0];
 					$footnote_markers = get_field( 'footnote_markers', $apy_attribute->ID );
 				}
 			}
