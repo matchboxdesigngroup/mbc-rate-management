@@ -85,18 +85,6 @@ function mbc_render_rates_slider_block( $attributes ) {
 				}
 			}
 
-			$mapped = $attributes_data;
-			foreach ( $mapped['rows'] as $row ) {
-				var_dump( $row );
-				// e.g. process each attribute:
-				foreach ( $row as $title => $value ) {
-					// if ( 'APY' === $title ) {
-					// echo 'test';
-					// }
-
-				}
-			}
-
 			$footnote_markers = '';
 
 			if ( ! empty( $attributes_data['rows'][0] ) ) {
