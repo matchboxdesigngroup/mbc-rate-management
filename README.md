@@ -121,7 +121,7 @@ The plugin includes a dedicated rates management system with email notifications
 ## TODO
 
 - The basic checking account cards need to be added to this plugin.
-- The ACF field groups and post types and taxonomies are not saved in the plugin and should be at least loading as json.
+- The ACF field groups and post types and taxonomies are not saved in the plugin. It is expected they exist on the site. We should move them to the plugin.
 
 ## Support
 
