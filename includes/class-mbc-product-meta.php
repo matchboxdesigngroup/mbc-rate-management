@@ -287,8 +287,6 @@ class MBC_Product_Meta {
 			}
 		}
 
-		dd( $grouped_products );
-
 		// Remove any product types with no products.
 		foreach ( $grouped_products as $type_id => $type_data ) {
 			if ( empty( $type_data['products'] ) ) {
@@ -334,7 +332,6 @@ class MBC_Product_Meta {
 
 				<?php foreach ( $grouped_products as $type_id => $type_data ) : ?>
 					<div class="product-type-section">
-						<?php var_dump( $type_data['name'] ); ?>
 						<h2><?php echo esc_html( $type_data['name'] ); ?></h2>
 						<table class="wp-list-table widefat fixed striped">
 							<thead>
