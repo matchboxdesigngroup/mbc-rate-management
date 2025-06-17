@@ -1,6 +1,6 @@
 # MBC Product Table
 
-A WordPress plugin that provides a custom block for displaying product tables with customizable attributes.
+A WordPress plugin that provides custom blocks for displaying product tables and rate sliders with customizable attributes.
 
 ## Requirements
 
@@ -12,18 +12,84 @@ A WordPress plugin that provides a custom block for displaying product tables wi
 
 1. Clone or download this plugin into your WordPress plugins directory (`wp-content/plugins/`)
 2. Navigate to the plugin directory in your terminal:
+
    ```bash
    cd wp-content/plugins/mbc-product-table
    ```
+
 3. Install dependencies:
+
    ```bash
    npm install
    ```
+
 4. Build the plugin:
+
    ```bash
    npm run build
    ```
+
 5. Activate the plugin through the WordPress admin interface
+
+## How It Works
+
+### Post Types and Taxonomies
+
+The plugin creates two custom post types with ACF (Advanced Custom Fields):
+
+1. **Product**
+   - Has a custom taxonomy called "Product Types"
+   - Each product type has specific product attributes assigned to it
+   - Products can be assigned to one product type
+
+2. **Product Attributes**
+   - Represents columns in the product tables
+   - Each attribute has settings for:
+     - Footnote markers
+     - Display type (text or link)
+	 - Is it a managed rate?
+   - Attributes can be reordered via drag and drop
+
+### Creating Products
+
+1. Create a new product and assign it a product type
+2. Save as draft or publish
+3. Refresh the page to load the attribute fields
+4. Fill in the attribute values
+5. Publish the product
+
+### Available Blocks
+
+The plugin provides two blocks:
+
+1. **Product Tables Block**
+   - Choose a Product Type
+   - Select from two layouts:
+     - Standard table layout
+     - Alternative layout
+
+2. **Rates Slider Block**
+   - Displays selected CD rates in a slider format
+   - Automatically updates with current rates
+   - Includes footnote markers and APY information
+
+### Rates Management
+
+The plugin includes a dedicated rates management system with email notifications:
+
+#### User Roles
+
+- A custom "Rates Editor" role is created
+- Rates Editors can only access the Rates page in the editor
+- Administrators also have access to the Rates page
+
+#### Email Notifications
+
+- When rates are updated, email notifications are sent automatically
+- Email settings can be configured under Products > Settings:
+  - "To:" address should be set to no-reply@[domain]
+  - "From:" address(es) can be multiple, comma-separated email addresses
+- All rate updates trigger notifications to the configured recipients
 
 ## Development
 
@@ -36,9 +102,11 @@ A WordPress plugin that provides a custom block for displaying product tables wi
 ### Development Workflow
 
 1. Start the development server:
+
    ```bash
    npm run start
    ```
+
 2. Make your changes to the source files in the `src` directory
 3. The development server will automatically rebuild when files change
 4. When ready for production, run `npm run build`
@@ -49,6 +117,11 @@ A WordPress plugin that provides a custom block for displaying product tables wi
 - `build/` - Compiled files (generated after build)
 - `includes/` - PHP files for plugin functionality
 - `mbc-product-table.php` - Main plugin file
+
+## TODO
+
+- The basic checking account cards need to be added to this plugin.
+- The ACF field groups and post types and taxonomies are not saved in the plugin and should be at least loading as json.
 
 ## Support
 
