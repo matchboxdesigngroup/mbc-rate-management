@@ -115,13 +115,13 @@ class MBC_Product_Meta {
 	 */
 	public function add_rates_menu_page() {
 		add_menu_page(
-			'Manage Rates',       // Page title.
-			'Rates',              // Menu title.
-			'manage_rates',       // Capability required.
-			'rates',              // Menu slug.
-			array( $this, 'render_rates_page' ),  // Callback function.
-			'dashicons-chart-line',       // Icon.
-			25                            // Position.
+			'Manage Rates',               // Page title.
+			'Rates',                      // Menu title.
+			'manage_rates',               // Capability required.
+			'rates',                      // Menu slug.
+			array( $this, 'render_rates_page' ), // Callback function.
+			'dashicons-chart-line',       // Icon (placeholder, will be overridden with CSS).
+			25                            // Position (right after Products).
 		);
 	}
 
@@ -130,8 +130,8 @@ class MBC_Product_Meta {
 	 */
 	public function add_settings_submenu_page() {
 		add_submenu_page(
-			'edit.php?post_type=product', // Parent slug for Products.
-			'Product Table Settings',      // Page title.
+			'edit.php?post_type=product',  // Parent slug for Products.
+			'Settings',                    // Page title.
 			'Settings',                    // Menu title.
 			'manage_options',              // Capability.
 			'mbc-product-table-settings',  // Menu slug.
@@ -650,7 +650,7 @@ class MBC_Product_Meta {
 				$message .= "- {$attr_title}: Old: {$old_val} → New: {$new_val} [{$changed}]\n";
 			}
 			$to   = get_option( 'mbc_to_emails', '' );
-			$from = get_option( 'mbc_from_email', '' );
+			$from = $this->get_from_email_address();
 			if ( ! empty( $to ) && ! empty( $from ) ) {
 				$headers       = array( 'From: ' . $from );
 				$subject       = 'Product Rate Changed: ' . html_entity_decode( get_the_title( $post_id ), ENT_QUOTES | ENT_HTML5 );
@@ -665,35 +665,466 @@ class MBC_Product_Meta {
 	 * Render the settings page.
 	 */
 	public function render_settings_page() {
+		// Get current tab.
+		$current_tab = isset( $_GET['tab'] ) ? sanitize_text_field( wp_unslash( $_GET['tab'] ) ) : 'general';
+
 		// Handle form submission.
 		if ( isset( $_POST['mbc_product_table_settings_nonce'] ) && wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['mbc_product_table_settings_nonce'] ) ), 'mbc_product_table_settings' ) ) {
+			$this->save_settings( $current_tab );
+		}
+
+		// Get settings for current tab.
+		$settings = $this->get_settings_for_tab( $current_tab );
+
+		// Add custom CSS for WooCommerce-style settings.
+		$this->add_settings_styles();
+		?>
+		<div class="wrap mbc-settings">
+			<div class="mbc-settings-header">
+				<h1>Product Table Settings</h1>
+				
+				<nav class="mbc-nav-tab-wrapper">
+					<a href="<?php echo esc_url( admin_url( 'edit.php?post_type=product&page=mbc-product-table-settings&tab=general' ) ); ?>" class="mbc-nav-tab <?php echo ( 'general' === $current_tab ) ? 'mbc-nav-tab-active' : ''; ?>">
+						<?php esc_html_e( 'General', 'mbc-product-table' ); ?>
+					</a>
+					<a href="<?php echo esc_url( admin_url( 'edit.php?post_type=product&page=mbc-product-table-settings&tab=email' ) ); ?>" class="mbc-nav-tab <?php echo ( 'email' === $current_tab ) ? 'mbc-nav-tab-active' : ''; ?>">
+						<?php esc_html_e( 'Email Notifications', 'mbc-product-table' ); ?>
+					</a>
+				</nav>
+			</div>
+
+			<form method="post">
+				<?php wp_nonce_field( 'mbc_product_table_settings', 'mbc_product_table_settings_nonce' ); ?>
+				
+				<?php if ( 'general' === $current_tab ) : ?>
+					<?php $this->render_general_tab( $settings ); ?>
+				<?php elseif ( 'email' === $current_tab ) : ?>
+					<?php $this->render_email_tab( $settings ); ?>
+				<?php endif; ?>
+
+				<p class="mbc-submit"><input type="submit" class="button-primary" value="Save Changes" /></p>
+			</form>
+		</div>
+		<?php
+	}
+
+	/**
+	 * Save settings for the current tab.
+	 *
+	 * @param string $tab The current tab.
+	 */
+	private function save_settings( $tab ) {
+		// Verify nonce for security.
+		if ( ! isset( $_POST['mbc_product_table_settings_nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['mbc_product_table_settings_nonce'] ) ), 'mbc_product_table_settings' ) ) {
+			return;
+		}
+
+		if ( 'general' === $tab ) {
+			// Save general settings here when we add them.
+			echo '<div class="updated"><p>General settings saved.</p></div>';
+		} elseif ( 'email' === $tab ) {
 			$from_email = isset( $_POST['mbc_from_email'] ) ? sanitize_email( wp_unslash( $_POST['mbc_from_email'] ) ) : '';
 			$to_emails  = isset( $_POST['mbc_to_emails'] ) ? sanitize_text_field( wp_unslash( $_POST['mbc_to_emails'] ) ) : '';
 			update_option( 'mbc_from_email', $from_email );
 			update_option( 'mbc_to_emails', $to_emails );
-			echo '<div class="updated"><p>Settings saved.</p></div>';
+			echo '<div class="updated"><p>Email notification settings saved.</p></div>';
 		}
-		$from_email = get_option( 'mbc_from_email', 'noreply@yourdomain.com' );
-		$to_emails  = get_option( 'mbc_to_emails', 'sstruemph@matchboxdesigngroup.com' );
+	}
+
+	/**
+	 * Get settings for the current tab.
+	 *
+	 * @param string $tab The current tab.
+	 * @return array Settings for the tab.
+	 */
+	private function get_settings_for_tab( $tab ) {
+		if ( 'general' === $tab ) {
+			return array(
+				// Add general settings here when we add them.
+			);
+		} elseif ( 'email' === $tab ) {
+			// Check if Mailgun is active and get its from address.
+			$mailgun_from_email = '';
+			$mailgun_active     = false;
+			if ( class_exists( 'Mailgun' ) ) {
+				$mailgun_instance   = Mailgun::getInstance();
+				$mailgun_from_email = $mailgun_instance->get_option( 'from-address', null, '' );
+				if ( ! empty( $mailgun_from_email ) ) {
+					$mailgun_active = true;
+				}
+			}
+
+			return array(
+				'from_email'         => get_option( 'mbc_from_email', 'noreply@yourdomain.com' ),
+				'to_emails'          => get_option( 'mbc_to_emails', 'sstruemph@matchboxdesigngroup.com' ),
+				'mailgun_active'     => $mailgun_active,
+				'mailgun_from_email' => $mailgun_from_email,
+			);
+		}
+
+		return array();
+	}
+
+	/**
+	 * Render the general tab.
+	 *
+	 * @param array $settings Settings for the tab.
+	 */
+	private function render_general_tab( $settings ) {
 		?>
-		<div class="wrap">
-			<h1>Product Table Settings</h1>
-			<form method="post">
-				<?php wp_nonce_field( 'mbc_product_table_settings', 'mbc_product_table_settings_nonce' ); ?>
-				<table class="form-table">
-					<tr>
-						<th scope="row"><label for="mbc_from_email">From Email</label></th>
-						<td><input type="email" id="mbc_from_email" name="mbc_from_email" value="<?php echo esc_attr( $from_email ); ?>" class="regular-text" required /></td>
-					</tr>
-					<tr>
-						<th scope="row"><label for="mbc_to_emails">To Emails</label></th>
-						<td><input type="text" id="mbc_to_emails" name="mbc_to_emails" value="<?php echo esc_attr( $to_emails ); ?>" class="regular-text" placeholder="email1@example.com, email2@example.com" required /></td>
-					</tr>
-				</table>
-				<p class="submit"><input type="submit" class="button-primary" value="Save Changes" /></p>
-			</form>
+		<div class="mbc-settings">
+			<div class="mbc-notice mbc-notice-info">
+				<p><strong>General Settings</strong></p>
+				<p>Configure general settings for the Product Table plugin.</p>
+			</div>
+
+			<div class="mbc-settings-panel">
+				<div class="mbc-settings-panel__header">
+					<h2 class="mbc-settings-panel__title">Plugin Information</h2>
+				</div>
+				<div class="mbc-settings-panel__content">
+					<div class="mbc-settings-panel__field">
+						<div class="mbc-settings-panel__description">
+							<p><strong>Product Table Plugin</strong></p>
+							<p>This plugin manages product data and provides tools for displaying product information in tables and other formats.</p>
+						</div>
+					</div>
+					<div class="mbc-settings-panel__field">
+						<h3>Features</h3>
+						<ul class="mbc-settings-panel__list">
+							<li>Custom product post type with attributes</li>
+							<li>Product table display blocks</li>
+							<li>Rate change notifications</li>
+							<li>Product archiving system</li>
+							<li>Custom admin columns and filters</li>
+						</ul>
+					</div>
+				</div>
+			</div>
 		</div>
 		<?php
+	}
+
+	/**
+	 * Render the email notifications tab.
+	 *
+	 * @param array $settings Settings for the tab.
+	 */
+	private function render_email_tab( $settings ) {
+		?>
+		<div class="mbc-settings">
+			<div class="mbc-notice mbc-notice-info">
+				<p><strong>Email Notifications</strong></p>
+				<p>Configure email notifications for product rate changes. The system automatically detects your email configuration and uses the most appropriate settings.</p>
+			</div>
+
+			<div class="mbc-settings-panel">
+				<div class="mbc-settings-panel__header">
+					<h2 class="mbc-settings-panel__title">Email Configuration</h2>
+				</div>
+				<div class="mbc-settings-panel__content">
+					<div class="mbc-settings-panel__field">
+						<label for="mbc_from_email" class="mbc-settings-panel__label">From Email Address</label>
+						<div class="mbc-settings-panel__input">
+							<?php if ( $settings['mailgun_active'] ) : ?>
+								<div class="mbc-notice mbc-notice-success">
+									<p>
+										<strong>✅ Mailgun Integration Active</strong><br>
+										Using Mailgun's configured "From Address": <code><?php echo esc_html( $settings['mailgun_from_email'] ); ?></code>
+									</p>
+								</div>
+								<p class="mbc-settings-panel__description">
+									<strong>How it works:</strong> The system detected your Mailgun plugin and is automatically using your Mailgun "From Address" setting. 
+									This ensures emails are sent from your verified domain and have better deliverability.
+								</p>
+								<p class="mbc-settings-panel__description">
+									<strong>To change this:</strong> Update your Mailgun "From Address" in your Mailgun plugin settings, not here.
+								</p>
+								<input type="hidden" name="mbc_from_email" value="<?php echo esc_attr( $settings['mailgun_from_email'] ); ?>" />
+							<?php else : ?>
+								<div class="mbc-notice mbc-notice-warning">
+									<p>
+										<strong>⚠️ Manual Email Configuration</strong><br>
+										No Mailgun plugin detected. You'll need to configure the from email address manually.
+									</p>
+								</div>
+								<input type="email" id="mbc_from_email" name="mbc_from_email" value="<?php echo esc_attr( $settings['from_email'] ); ?>" class="mbc-settings-panel__input-field" required />
+								<p class="mbc-settings-panel__description">
+									<strong>Recommendation:</strong> Use an email address from your domain (e.g., noreply@yourdomain.com) for better deliverability.
+								</p>
+								<p class="mbc-settings-panel__description">
+									<strong>Note:</strong> If you have Mailgun installed, the system will automatically use your Mailgun "From Address" instead of this setting.
+								</p>
+							<?php endif; ?>
+						</div>
+					</div>
+
+					<div class="mbc-settings-panel__field">
+						<label for="mbc_to_emails" class="mbc-settings-panel__label">Notification Recipients</label>
+						<div class="mbc-settings-panel__input">
+							<input type="text" id="mbc_to_emails" name="mbc_to_emails" value="<?php echo esc_attr( $settings['to_emails'] ); ?>" class="mbc-settings-panel__input-field" placeholder="email1@example.com, email2@example.com" required />
+							<p class="mbc-settings-panel__description">
+								<strong>Who receives notifications:</strong> Enter the email address(es) that should be notified when product rates change. 
+								Multiple email addresses can be separated by commas.
+							</p>
+							<p class="mbc-settings-panel__description">
+								<strong>Example:</strong> <code>manager@company.com, admin@company.com</code>
+							</p>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<div class="mbc-settings-panel">
+				<div class="mbc-settings-panel__header">
+					<h2 class="mbc-settings-panel__title">How It Works</h2>
+				</div>
+				<div class="mbc-settings-panel__content">
+					<div class="mbc-settings-panel__field">
+						<h3>Rate Change Detection</h3>
+						<p>When someone edits a product and changes any attribute marked as a "Managed Rate", the system will:</p>
+						<ol class="mbc-settings-panel__list">
+							<li>Compare the old and new values for each managed rate attribute</li>
+							<li>Generate a detailed change report including:
+								<ul class="mbc-settings-panel__list">
+									<li>Product name and type</li>
+									<li>Date and time of change (Central Time)</li>
+									<li>User who made the change</li>
+									<li>Before and after values for each changed rate</li>
+								</ul>
+							</li>
+							<li>Send an email notification to all configured recipients</li>
+						</ol>
+					</div>
+					
+					<div class="mbc-settings-panel__field">
+						<h3>Email Delivery</h3>
+						<p><strong>From Address Priority:</strong></p>
+						<ol class="mbc-settings-panel__list">
+							<li><strong>Mailgun (if active):</strong> Uses your Mailgun "From Address" for best deliverability</li>
+							<li><strong>Manual Setting:</strong> Uses the email address configured above</li>
+						</ol>
+						
+						<p><strong>Subject Line:</strong> "Product Rate Changed: [Product Name]"</p>
+					</div>
+				</div>
+			</div>
+		</div>
+		<?php
+	}
+
+	/**
+	 * Add custom CSS for WooCommerce-style settings.
+	 */
+	private function add_settings_styles() {
+		?>
+		<style>
+		/* WooCommerce-style Settings */
+		.mbc-settings {
+			max-width: 960px;
+		}
+
+		/* Header section with white background */
+		.mbc-settings-header {
+			background: #fff;
+			border: none;
+			border-bottom: 1px solid #ebebeb;
+			border-radius: 0;
+			margin: -10px -20px 20px -20px;
+			padding: 20px 20px 0 20px;
+			box-shadow: none;
+		}
+
+		.mbc-settings-panel {
+			background: #fff;
+			border: 1px solid #ccd0d4;
+			border-radius: 4px;
+			margin-bottom: 20px;
+			box-shadow: 0 1px 1px rgba(0,0,0,.04);
+		}
+
+		.mbc-settings-panel__header {
+			background: #f8f9fa;
+			border-bottom: 1px solid #ccd0d4;
+			padding: 15px 20px;
+			border-radius: 4px 4px 0 0;
+		}
+
+		.mbc-settings-panel__title {
+			margin: 0;
+			font-size: 16px;
+			font-weight: 600;
+			color: #23282d;
+		}
+
+		.mbc-settings-panel__content {
+			padding: 20px;
+		}
+
+		.mbc-settings-panel__field {
+			margin-bottom: 25px;
+		}
+
+		.mbc-settings-panel__field:last-child {
+			margin-bottom: 0;
+		}
+
+		.mbc-settings-panel__label {
+			display: block;
+			font-weight: 600;
+			margin-bottom: 8px;
+			color: #23282d;
+			font-size: 14px;
+		}
+
+		.mbc-settings-panel__input {
+			margin-top: 5px;
+		}
+
+		.mbc-settings-panel__input-field {
+			width: 100%;
+			max-width: 400px;
+			padding: 8px 12px;
+			border: 1px solid #8c8f94;
+			border-radius: 4px;
+			font-size: 14px;
+			line-height: 1.4;
+		}
+
+		.mbc-settings-panel__input-field:focus {
+			border-color: #007cba;
+			box-shadow: 0 0 0 1px #007cba;
+			outline: 2px solid transparent;
+		}
+
+		.mbc-settings-panel__description {
+			margin-top: 8px;
+			color: #646970;
+			font-size: 13px;
+			line-height: 1.4;
+		}
+
+		.mbc-settings-panel__list {
+			margin: 10px 0;
+			padding-left: 20px;
+		}
+
+		.mbc-settings-panel__list li {
+			margin-bottom: 5px;
+			line-height: 1.4;
+		}
+
+		.mbc-settings-panel__list ul {
+			margin: 5px 0 5px 20px;
+		}
+
+		/* Tab Styling - WooCommerce Style */
+		.mbc-nav-tab-wrapper {
+			margin-bottom: 20px;
+			border-bottom: none;
+		}
+
+		.mbc-nav-tab {
+			display: inline-block;
+			padding: 12px 20px;
+			margin-right: 0;
+			text-decoration: none;
+			border: none;
+			background: transparent;
+			color: #50575e;
+			border-radius: 0;
+			font-size: 14px;
+			font-weight: 500;
+			line-height: 1.4;
+			position: relative;
+		}
+
+		.mbc-nav-tab:hover {
+			background: transparent;
+			color: #135e96;
+		}
+
+		.mbc-nav-tab-active {
+			background: transparent;
+			color: #135e96;
+			font-weight: 600;
+		}
+
+		.mbc-nav-tab-active::after {
+			content: '';
+			position: absolute;
+			bottom: 0;
+			left: 20px;
+			right: 20px;
+			height: 3px;
+			background: #135e96;
+		}
+
+		/* Notice Styling */
+		.mbc-notice {
+			background: #fff;
+			border-left: 4px solid #00a32a;
+			box-shadow: 0 1px 1px rgba(0,0,0,.04);
+			margin: 5px 0 15px 0;
+			padding: 12px;
+			border-radius: 0 4px 4px 0;
+		}
+
+		.mbc-notice.mbc-notice-warning {
+			border-left-color: #dba617;
+		}
+
+		.mbc-notice.mbc-notice-info {
+			border-left-color: #72aee6;
+		}
+
+		.mbc-notice p {
+			margin: 0;
+			font-size: 13px;
+			line-height: 1.4;
+		}
+
+		.mbc-notice strong {
+			color: #23282d;
+		}
+
+		/* Code styling */
+		.mbc-settings-panel__description code {
+			background: #f6f7f7;
+			border: 1px solid #c3c4c7;
+			border-radius: 3px;
+			padding: 2px 4px;
+			font-size: 12px;
+			font-family: Consolas, Monaco, monospace;
+		}
+
+		/* Submit button styling */
+		.mbc-submit {
+			margin-top: 20px;
+			padding-top: 20px;
+			border-top: 1px solid #c3c4c7;
+		}
+		</style>
+		<?php
+	}
+
+	/**
+	 * Get the from email address, prioritizing Mailgun if available.
+	 *
+	 * @return string The from email address.
+	 */
+	private function get_from_email_address() {
+		// Check if Mailgun is active and get its from address.
+		if ( class_exists( 'Mailgun' ) ) {
+			$mailgun_instance   = Mailgun::getInstance();
+			$mailgun_from_email = $mailgun_instance->get_option( 'from-address', null, '' );
+			if ( ! empty( $mailgun_from_email ) ) {
+				return $mailgun_from_email;
+			}
+		}
+
+		// Fallback to our custom setting.
+		return get_option( 'mbc_from_email', '' );
 	}
 }
 

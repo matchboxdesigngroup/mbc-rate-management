@@ -27,17 +27,6 @@ function mbc_render_product_tables_block( $attributes ) {
 		return '<p>' . esc_html__( 'Invalid product type selected.', 'mbc-product-table' ) . '</p>';
 	}
 
-	// Get the selected attributes for this product type.
-	$selected_attributes = get_field( 'choose_attributes', 'product-type_' . $product_type_id );
-	if ( empty( $selected_attributes ) ) {
-		return '<p>' . esc_html__( 'No attributes selected for this product type.', 'mbc-product-table' ) . '</p>';
-	}
-
-	// Ensure we have an array of attributes.
-	if ( ! is_array( $selected_attributes ) ) {
-		$selected_attributes = array( $selected_attributes );
-	}
-
 	// Query products of this type.
 	$args     = array(
 		'post_type'      => 'product',
@@ -71,6 +60,50 @@ function mbc_render_product_tables_block( $attributes ) {
 		return '<p>' . esc_html__( 'No products found for this type.', 'mbc-product-table' ) . '</p>';
 	}
 
+	// Collect all unique attribute IDs from all products.
+	$all_attribute_ids = array();
+	$product_data_map  = array();
+
+	foreach ( $products as $product ) {
+		$product_data = get_post_meta( $product->ID, 'product_attributes_data', true );
+		$rows         = isset( $product_data['rows'] ) ? $product_data['rows'] : array();
+
+		// Store product data for later use.
+		$product_data_map[ $product->ID ] = $rows;
+
+		// Collect all attribute IDs from all rows.
+		foreach ( $rows as $row_data ) {
+			if ( is_array( $row_data ) ) {
+				foreach ( array_keys( $row_data ) as $attr_id ) {
+					if ( ! in_array( $attr_id, $all_attribute_ids ) ) {
+						$all_attribute_ids[] = $attr_id;
+					}
+				}
+			}
+		}
+	}
+
+	// Get attribute details for all found attributes.
+	$attribute_details = array();
+	foreach ( $all_attribute_ids as $attr_id ) {
+		$attr_post = get_post( $attr_id );
+		if ( $attr_post ) {
+			$attribute_details[ $attr_id ] = array(
+				'title'            => $attr_post->post_title,
+				'data_type'        => get_field( 'data_type', $attr_id ),
+				'footnote_markers' => get_field( 'footnote_markers', $attr_id ),
+			);
+		}
+	}
+
+	// Sort attributes by title for consistent column order.
+	uasort(
+		$attribute_details,
+		function ( $a, $b ) {
+			return strcmp( $a['title'], $b['title'] );
+		}
+	);
+
 	ob_start();
 	?>
 	<div <?php echo wp_kses_data( get_block_wrapper_attributes( array( 'class' => 'product-table-wrapper has-table-layout-' . ( isset( $attributes['tableLayout'] ) ? $attributes['tableLayout'] : '1' ) ) ) ); ?>>
@@ -79,14 +112,12 @@ function mbc_render_product_tables_block( $attributes ) {
 		<tr class="table-row-labels">
 			<th><?php echo esc_html( isset( $attributes['titleColumnLabel'] ) && ! empty( $attributes['titleColumnLabel'] ) ? $attributes['titleColumnLabel'] : __( 'Term', 'mbc-product-table' ) ); ?></th>
 			<?php
-			foreach ( $selected_attributes as $attribute ) :
-				$data_type        = get_field( 'data_type', $attribute->ID );
-				$footnote_markers = get_field( 'footnote_markers', $attribute->ID );
-				if ( 'button' === $data_type ) :
+			foreach ( $attribute_details as $attr_id => $attr_detail ) :
+				if ( 'button' === $attr_detail['data_type'] ) :
 					?>
 					<th></th>
 				<?php else : ?>
-					<th><?php echo esc_html( $attribute->post_title ) . ( wp_kses_post( $footnote_markers ? '<sup>' . $footnote_markers . '</sup>' : '' ) ); ?></th>
+					<th><?php echo esc_html( $attr_detail['title'] ) . ( wp_kses_post( $attr_detail['footnote_markers'] ? '<sup>' . $attr_detail['footnote_markers'] . '</sup>' : '' ) ); ?></th>
 				<?php endif; ?>
 			<?php endforeach; ?>
 		</tr>
@@ -94,16 +125,15 @@ function mbc_render_product_tables_block( $attributes ) {
 		<tbody>
 		<?php
 		foreach ( $products as $product ) :
-			$product_data = get_post_meta( $product->ID, 'product_attributes_data', true );
-			$rows         = isset( $product_data['rows'] ) ? $product_data['rows'] : array();
-			$row_count    = count( $rows );
+			$rows = isset( $product_data_map[ $product->ID ] ) ? $product_data_map[ $product->ID ] : array();
+			$row_count = count( $rows );
 
 			// If no rows, create a single empty row.
 			if ( 0 === $row_count ) {
 				?>
 				<tr>
 					<td><?php echo esc_html( $product->post_title ); ?></td>
-					<?php foreach ( $selected_attributes as $attribute ) : ?>
+					<?php foreach ( $attribute_details as $attr_id => $attr_detail ) : ?>
 						<td></td>
 					<?php endforeach; ?>
 				</tr>
@@ -121,16 +151,16 @@ function mbc_render_product_tables_block( $attributes ) {
 							if ( isset( $attributes['tableLayout'] ) && '2' === $attributes['tableLayout'] ) {
 								// Find first button attribute.
 								$first_button_attr = null;
-								foreach ( $selected_attributes as $attr ) {
-									if ( 'button' === get_field( 'data_type', $attr->ID ) ) {
-										$first_button_attr = $attr;
+								foreach ( $attribute_details as $attr_id => $attr_detail ) {
+									if ( 'button' === $attr_detail['data_type'] ) {
+										$first_button_attr = $attr_id;
 										break;
 									}
 								}
 
 								// If we found a button attribute and have row data.
-								if ( $first_button_attr && isset( $row_data[ $first_button_attr->ID ] ) ) {
-									$button_data = $row_data[ $first_button_attr->ID ];
+								if ( $first_button_attr && isset( $row_data[ $first_button_attr ] ) ) {
+									$button_data = $row_data[ $first_button_attr ];
 									if ( is_array( $button_data ) && ! empty( $button_data['url'] ) ) {
 										?>
 										<div class="wp-block-button is-style-btn-tertiary">
@@ -152,15 +182,13 @@ function mbc_render_product_tables_block( $attributes ) {
 						</td>
 					<?php endif; ?>
 					<?php
-					foreach ( $selected_attributes as $attribute ) :
-						$attr_id    = $attribute->ID;
-						$data_type  = get_field( 'data_type', $attr_id );
+					foreach ( $attribute_details as $attr_id => $attr_detail ) :
 						$cell_value = isset( $row_data[ $attr_id ] ) ? $row_data[ $attr_id ] : '';
 						?>
 
 						<td>
 						<?php
-						if ( 'button' === $data_type && is_array( $cell_value ) ) :
+						if ( 'button' === $attr_detail['data_type'] && is_array( $cell_value ) ) :
 							$btn_text   = isset( $cell_value['text'] ) ? $cell_value['text'] : '';
 							$btn_url    = isset( $cell_value['url'] ) ? $cell_value['url'] : '#';
 							$new_window = ! empty( $cell_value['newWindow'] );

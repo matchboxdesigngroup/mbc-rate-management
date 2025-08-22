@@ -25,6 +25,8 @@ define( 'MBC_PRODUCT_TABLE_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 // Include required files.
 require_once MBC_PRODUCT_TABLE_PLUGIN_DIR . 'includes/class-mbc-product-meta.php';
 require_once MBC_PRODUCT_TABLE_PLUGIN_DIR . 'includes/class-mbc-product-meta-ui.php';
+require_once MBC_PRODUCT_TABLE_PLUGIN_DIR . 'includes/class-mbc-product-admin-columns.php';
+require_once MBC_PRODUCT_TABLE_PLUGIN_DIR . 'includes/class-mbc-product-archive-status.php';
 require_once MBC_PRODUCT_TABLE_PLUGIN_DIR . 'includes/register-meta.php';
 require_once MBC_PRODUCT_TABLE_PLUGIN_DIR . 'includes/admin-ui.php';
 
@@ -143,5 +145,7 @@ add_action(
 	function () {
 		MBC_Product_Table::get_instance();
 		MBC_Product_Meta::get_instance();
+		MBC_Product_Admin_Columns::get_instance();
+		MBC_Product_Archive_Status::get_instance();
 	}
 );

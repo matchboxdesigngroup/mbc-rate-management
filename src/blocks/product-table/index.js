@@ -84,11 +84,24 @@ registerBlockType(name, {
       [productType],
     );
 
-    // Get the attributes for the selected product type
-    const productAttributes = useSelect(
+    // Get all unique attributes from all products
+    const allProductAttributes = useSelect(
       (select) => {
-        if (!selectedProductType?.acf?.choose_attributes) return [];
-        return selectedProductType.acf.choose_attributes
+        if (!products || products.length === 0) return [];
+        
+        // Collect all unique attribute IDs from all products
+        const allAttributeIds = new Set();
+        products.forEach((product) => {
+          const attributesData = product.meta?.product_attributes_data;
+          if (attributesData?.rows?.[0]) {
+            Object.keys(attributesData.rows[0]).forEach((attrId) => {
+              allAttributeIds.add(parseInt(attrId));
+            });
+          }
+        });
+        
+        // Get attribute details for all found attributes
+        return Array.from(allAttributeIds)
           .map((attrId) =>
             select('core').getEntityRecord(
               'postType',
@@ -96,9 +109,10 @@ registerBlockType(name, {
               attrId,
             ),
           )
-          .filter(Boolean);
+          .filter(Boolean)
+          .sort((a, b) => a.title.rendered.localeCompare(b.title.rendered));
       },
-      [selectedProductType],
+      [products],
     );
 
     const productTypeOptions = [
@@ -171,11 +185,11 @@ registerBlockType(name, {
                 {__('No products found for this type.', 'mbc-product-table')}
               </p>
             </div>
-          ) : !productAttributes || productAttributes.length === 0 ? (
+          ) : !allProductAttributes || allProductAttributes.length === 0 ? (
             <div className="product-table-placeholder">
               <p>
                 {__(
-                  'No attributes selected for this product type. Please select attributes in the product type settings.',
+                  'No product attributes found. Please add attributes to your products.',
                   'mbc-product-table',
                 )}
               </p>
@@ -188,7 +202,7 @@ registerBlockType(name, {
                     <th>
                       {titleColumnLabel || __('Term', 'mbc-product-table')}
                     </th>
-                    {productAttributes.map((attr) => (
+                    {allProductAttributes.map((attr) => (
                       <th key={attr.id}>
                         {attr.acf?.data_type !== 'button' && (
                           <>
@@ -206,7 +220,7 @@ registerBlockType(name, {
                   {sortedProducts.map((product) => (
                     <tr key={product.id}>
                       <td>{decodeHTMLEntities(product.title.rendered)}</td>
-                      {productAttributes.map((attr) => (
+                      {allProductAttributes.map((attr) => (
                         <td key={attr.id}>
                           {(() => {
                             const attributesData =
