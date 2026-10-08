@@ -97,15 +97,7 @@ function mbc_render_product_tables_block( $attributes ) {
 	}
 
 	// Order columns as chosen on the product type; any others follow alphabetically.
-	$type_attributes = get_field( 'choose_attributes', 'product-type_' . $product_type_id );
-	$type_order      = array();
-	foreach ( (array) $type_attributes as $type_attr ) {
-		$type_attr_id = is_object( $type_attr ) ? $type_attr->ID : intval( $type_attr );
-		if ( $type_attr_id ) {
-			$type_order[] = $type_attr_id;
-		}
-	}
-	$type_order = array_flip( $type_order );
+	$type_order = array_flip( mbc_get_type_attribute_ids( $product_type_id ) );
 
 	uksort(
 		$attribute_details,

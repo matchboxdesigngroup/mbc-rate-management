@@ -435,22 +435,10 @@ class MBC_Product_Meta {
 			return;
 		}
 
-		// Get selected attributes.
+		// Get the product type's attributes, in column order.
 		$attribute_ids = array();
 		foreach ( $product_types as $type ) {
-			$selected = get_field( 'choose_attributes', 'product-type_' . $type->term_id );
-
-			if ( is_array( $selected ) ) {
-				foreach ( $selected as $attr ) {
-					// Since return_format is 'object', we should always get an object.
-					if ( is_object( $attr ) && isset( $attr->ID ) ) {
-						$attribute_ids[] = $attr->ID;
-					}
-				}
-			} elseif ( is_object( $selected ) && isset( $selected->ID ) ) {
-				// Handle single selection.
-				$attribute_ids[] = $selected->ID;
-			}
+			$attribute_ids = array_merge( $attribute_ids, mbc_get_type_attribute_ids( $type->term_id ) );
 		}
 		$attribute_ids = array_unique( $attribute_ids );
 
@@ -563,22 +551,10 @@ class MBC_Product_Meta {
 			return;
 		}
 
-		// Get selected attributes.
+		// Get the product type's attributes, in column order.
 		$attribute_ids = array();
 		foreach ( $product_types as $type ) {
-			$selected = get_field( 'choose_attributes', 'product-type_' . $type->term_id );
-
-			if ( is_array( $selected ) ) {
-				foreach ( $selected as $attr ) {
-					// Since return_format is 'object', we should always get an object.
-					if ( is_object( $attr ) && isset( $attr->ID ) ) {
-						$attribute_ids[] = $attr->ID;
-					}
-				}
-			} elseif ( is_object( $selected ) && isset( $selected->ID ) ) {
-				// Handle single selection.
-				$attribute_ids[] = $selected->ID;
-			}
+			$attribute_ids = array_merge( $attribute_ids, mbc_get_type_attribute_ids( $type->term_id ) );
 		}
 		$attribute_ids = array_unique( $attribute_ids );
 

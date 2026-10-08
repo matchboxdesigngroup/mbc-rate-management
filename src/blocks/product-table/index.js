@@ -101,8 +101,8 @@ registerBlockType(name, {
         });
         
         // Order columns as chosen on the product type; any others follow alphabetically
-        const typeOrder = (selectedProductType?.acf?.choose_attributes || []).map(
-          (attr) => parseInt(attr?.ID ?? attr),
+        const typeOrder = (selectedProductType?.mbc_table?.columns || []).map(
+          (column) => column.id,
         );
         const position = (id) => {
           const index = typeOrder.indexOf(id);
