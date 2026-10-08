@@ -140,18 +140,11 @@ class MBC_Product_Meta {
 	}
 
 	/**
-	 * Render the rates management page.
+	 * Get all product attributes that are marked as managed rates.
 	 *
-	 * This function outputs the HTML for the rates management page,
-	 * allowing users to view and update rates for products.
+	 * @return array Map of attribute ID => attribute title.
 	 */
-	public function render_rates_page() {
-		// Verify capability.
-		if ( ! current_user_can( 'manage_rates' ) && ! current_user_can( 'manage_options' ) ) {
-			wp_die( 'You do not have sufficient permissions to access this page.' );
-		}
-
-		// Get all product attributes that are marked as managed rates.
+	private function get_managed_attribute_ids() {
 		$managed_attributes = get_posts(
 			array(
 				'post_type'      => 'product-attribute',
@@ -166,11 +159,27 @@ class MBC_Product_Meta {
 			)
 		);
 
-		// Create a map of managed attribute IDs for quick lookup.
 		$managed_attribute_ids = array();
 		foreach ( $managed_attributes as $attr ) {
 			$managed_attribute_ids[ $attr->ID ] = $attr->post_title;
 		}
+
+		return $managed_attribute_ids;
+	}
+
+	/**
+	 * Render the rates management page.
+	 *
+	 * This function outputs the HTML for the rates management page,
+	 * allowing users to view and update rates for products.
+	 */
+	public function render_rates_page() {
+		// Verify capability.
+		if ( ! current_user_can( 'manage_rates' ) && ! current_user_can( 'manage_options' ) ) {
+			wp_die( 'You do not have sufficient permissions to access this page.' );
+		}
+
+		$managed_attribute_ids = $this->get_managed_attribute_ids();
 
 		// Process form submission.
 		if ( isset( $_POST['update_rates'] ) && check_admin_referer( 'update_rates', 'rates_nonce' ) ) {
@@ -324,6 +333,8 @@ class MBC_Product_Meta {
 				}
 			);
 		}
+		// Break the reference so later loops over $type_data don't overwrite the last group.
+		unset( $type_data );
 		?>
 		<div class="wrap">
 			<h1>Manage Rates</h1>
@@ -643,7 +654,7 @@ class MBC_Product_Meta {
 			$message       .= "Date Modified: {$date_formatted} at {$time_formatted} (Central Time)\n";
 			$message       .= "Updated by: {$user_email}\n\n";
 			$message       .= "Rates:\n";
-			foreach ( $managed_attribute_ids as $attr_id => $attr_title ) {
+			foreach ( $this->get_managed_attribute_ids() as $attr_id => $attr_title ) {
 				$old_val  = isset( $old_data['rows'][0][ $attr_id ] ) ? $old_data['rows'][0][ $attr_id ] : '';
 				$new_val  = isset( $data['rows'][0][ $attr_id ] ) ? $data['rows'][0][ $attr_id ] : '';
 				$changed  = ( $old_val !== $new_val ) ? 'Changed' : 'No change';

@@ -100,6 +100,15 @@ registerBlockType(name, {
           }
         });
         
+        // Order columns as chosen on the product type; any others follow alphabetically
+        const typeOrder = (selectedProductType?.acf?.choose_attributes || []).map(
+          (attr) => parseInt(attr?.ID ?? attr),
+        );
+        const position = (id) => {
+          const index = typeOrder.indexOf(id);
+          return index === -1 ? Infinity : index;
+        };
+
         // Get attribute details for all found attributes
         return Array.from(allAttributeIds)
           .map((attrId) =>
@@ -110,9 +119,13 @@ registerBlockType(name, {
             ),
           )
           .filter(Boolean)
-          .sort((a, b) => a.title.rendered.localeCompare(b.title.rendered));
+          .sort(
+            (a, b) =>
+              position(a.id) - position(b.id) ||
+              a.title.rendered.localeCompare(b.title.rendered),
+          );
       },
-      [products],
+      [products, selectedProductType],
     );
 
     const productTypeOptions = [

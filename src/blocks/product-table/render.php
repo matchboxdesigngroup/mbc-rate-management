@@ -96,11 +96,28 @@ function mbc_render_product_tables_block( $attributes ) {
 		}
 	}
 
-	// Sort attributes by title for consistent column order.
-	uasort(
+	// Order columns as chosen on the product type; any others follow alphabetically.
+	$type_attributes = get_field( 'choose_attributes', 'product-type_' . $product_type_id );
+	$type_order      = array();
+	foreach ( (array) $type_attributes as $type_attr ) {
+		$type_attr_id = is_object( $type_attr ) ? $type_attr->ID : intval( $type_attr );
+		if ( $type_attr_id ) {
+			$type_order[] = $type_attr_id;
+		}
+	}
+	$type_order = array_flip( $type_order );
+
+	uksort(
 		$attribute_details,
-		function ( $a, $b ) {
-			return strcmp( $a['title'], $b['title'] );
+		function ( $a, $b ) use ( $attribute_details, $type_order ) {
+			$a_pos = isset( $type_order[ $a ] ) ? $type_order[ $a ] : PHP_INT_MAX;
+			$b_pos = isset( $type_order[ $b ] ) ? $type_order[ $b ] : PHP_INT_MAX;
+
+			if ( $a_pos !== $b_pos ) {
+				return $a_pos < $b_pos ? -1 : 1;
+			}
+
+			return strcmp( $attribute_details[ $a ]['title'], $attribute_details[ $b ]['title'] );
 		}
 	);
 
