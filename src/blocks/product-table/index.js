@@ -28,6 +28,7 @@ registerBlockType(name, {
     const productTypes = useSelect((select) => {
       return select('core').getEntityRecords('taxonomy', 'product-type', {
         per_page: -1,
+        _fields: 'id,name',
       });
     }, []);
 
