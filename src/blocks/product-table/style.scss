@@ -91,24 +91,6 @@ body.wp-admin.post-type-product {
 		font-weight: 700;
 		text-align: left;
 	}
-
-	.mbc-pt__cell--lead {
-		color: var(--mbc-pt-ink);
-		font-size: 1.75rem;
-		font-weight: 800;
-		line-height: 1.1;
-		white-space: nowrap;
-
-		.mbc-pt__tier {
-			font-size: 1.375rem;
-			line-height: 1.75rem;
-		}
-	}
-
-	thead .mbc-pt__cell--lead {
-		font-size: inherit;
-		line-height: inherit;
-	}
 }
 
 .mbc-pt__col-name {
