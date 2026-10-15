@@ -55,15 +55,6 @@ function mbc_render_product_tables_block( $attributes ) {
 	$columns     = $is_minimal ? $value_columns : array_merge( $value_columns, $button_columns );
 	$link_column = $is_minimal && $button_columns ? $button_columns[0] : null;
 
-	// The first percent column (usually APY) is the lead number.
-	$lead_id = 0;
-	foreach ( $value_columns as $column ) {
-		if ( 'percent' === $column['format'] ) {
-			$lead_id = $column['id'];
-			break;
-		}
-	}
-
 	$items = mbc_product_table_items( $product_type_id, $value_columns, $is_preview );
 
 	if ( ! $items ) {
@@ -93,7 +84,6 @@ function mbc_render_product_tables_block( $attributes ) {
 		'columns'     => $columns,
 		'footnotes'   => $footnotes,
 		'is_minimal'  => $is_minimal,
-		'lead_id'     => $lead_id,
 		'link_column' => $link_column,
 	);
 
@@ -121,7 +111,7 @@ function mbc_render_product_tables_block( $attributes ) {
 							<?php if ( 'button' === $column['data_type'] ) : ?>
 								<th scope="col" class="mbc-pt__col-action"><span class="mbc-pt__sr-only"><?php esc_html_e( 'Action', 'mbc-product-table' ); ?></span></th>
 							<?php else : ?>
-								<th scope="col" class="<?php echo esc_attr( mbc_product_table_cell_class( $column, $lead_id ) ); ?>"><?php mbc_product_table_label( $column, $footnotes ); ?></th>
+								<th scope="col" class="<?php echo esc_attr( mbc_product_table_cell_class( $column ) ); ?>"><?php mbc_product_table_label( $column, $footnotes ); ?></th>
 							<?php endif; ?>
 						<?php endforeach; ?>
 					</tr>
@@ -133,7 +123,7 @@ function mbc_render_product_tables_block( $attributes ) {
 								<?php mbc_product_table_name( $item, $context ); ?>
 							</th>
 							<?php foreach ( $columns as $column ) : ?>
-								<td class="<?php echo esc_attr( mbc_product_table_cell_class( $column, $lead_id ) ); ?>">
+								<td class="<?php echo esc_attr( mbc_product_table_cell_class( $column ) ); ?>">
 									<?php
 									if ( 'button' === $column['data_type'] ) {
 										mbc_product_table_button( $item, $column );
@@ -306,17 +296,11 @@ function mbc_product_table_link( $item, $column ) {
 /**
  * Get the class for a value or button cell.
  *
- * @param array $column  Column.
- * @param int   $lead_id Lead column attribute ID.
+ * @param array $column Column.
  * @return string Class names.
  */
-function mbc_product_table_cell_class( $column, $lead_id ) {
-	$classes = array( 'mbc-pt__cell', 'mbc-pt__cell--' . $column['format'] );
-	if ( $column['id'] === $lead_id ) {
-		$classes[] = 'mbc-pt__cell--lead';
-	}
-
-	return implode( ' ', $classes );
+function mbc_product_table_cell_class( $column ) {
+	return 'mbc-pt__cell mbc-pt__cell--' . $column['format'];
 }
 
 /**
@@ -474,8 +458,8 @@ function mbc_product_table_button( $item, $column, $class = '' ) {
 /**
  * Output one product as a phone card.
  *
- * Shows only columns marked to show on phones. Single-tier products lead
- * with the lead number; tiered products list each tier.
+ * Shows only columns marked to show on phones. Tiered products list each
+ * tier.
  *
  * @param array $item    Item from mbc_product_table_items().
  * @param array $context Render context.
@@ -490,7 +474,6 @@ function mbc_product_table_card( $item, $context ) {
 		)
 	);
 
-	$lead         = null;
 	$values       = array();
 	$buttons      = array();
 	$is_tiered    = count( $item['rows'] ) > 1;
@@ -499,29 +482,13 @@ function mbc_product_table_card( $item, $context ) {
 	foreach ( $columns as $column ) {
 		if ( 'button' === $column['data_type'] ) {
 			$buttons[] = $column;
-		} elseif ( $column['id'] === $context['lead_id'] ) {
-			$lead = $column;
 		} else {
 			$values[] = $column;
 		}
 	}
-
-	// Tiered products show the lead number first in each tier instead of up top.
-	if ( $is_tiered && $lead ) {
-		array_unshift( $values, $lead );
-		$lead = null;
-	}
 	?>
 	<li class="<?php echo esc_attr( $card_classes ); ?>">
-		<div class="mbc-pt__card-head">
-			<h3 class="mbc-pt__card-title"><?php mbc_product_table_name( $item, $context ); ?></h3>
-			<?php if ( $lead ) : ?>
-				<p class="mbc-pt__card-lead">
-					<span class="mbc-pt__card-lead-value"><?php echo esc_html( mbc_product_table_text( $item['rows'][0], $lead['id'] ) ); ?></span>
-					<span class="mbc-pt__card-lead-label"><?php mbc_product_table_label( $lead, $context['footnotes'] ); ?></span>
-				</p>
-			<?php endif; ?>
-		</div>
+		<h3 class="mbc-pt__card-title"><?php mbc_product_table_name( $item, $context ); ?></h3>
 
 		<?php if ( $is_tiered ) : ?>
 			<ol class="mbc-pt__card-tiers">
@@ -557,8 +524,7 @@ function mbc_product_table_card_values( $item, $columns, $context ) {
 			continue;
 		}
 
-		$class = $column['id'] === $context['lead_id'] ? ' class="mbc-pt__card-value--lead"' : '';
-		echo '<div' . $class . '><dt>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static string.
+		echo '<div><dt>';
 		mbc_product_table_label( $column, $context['footnotes'] );
 		echo '</dt><dd>' . esc_html( $value ) . '</dd></div>';
 	}
