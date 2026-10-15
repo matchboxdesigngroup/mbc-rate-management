@@ -63,14 +63,16 @@ function mbc_render_product_tables_block( $attributes ) {
 
 	$uid = wp_unique_id( 'mbc-product-table-' );
 
-	// Footnotes: only columns with both a marker and text get a list entry.
+	// Footnotes: only value columns with both a marker and text get a list entry.
+	// Button headings show no label, so their footnotes would have nothing pointing at them.
 	$footnotes = array();
-	foreach ( $columns as $column ) {
+	foreach ( $value_columns as $column ) {
 		if ( '' !== $column['footnote_marker'] && '' !== $column['footnote_text'] ) {
 			$footnotes[ $column['id'] ] = array(
 				'id'     => $uid . '-fn-' . $column['id'],
 				'marker' => $column['footnote_marker'],
 				'text'   => $column['footnote_text'],
+				'phone'  => $column['phone'],
 			);
 		}
 	}
@@ -83,7 +85,6 @@ function mbc_render_product_tables_block( $attributes ) {
 	$context = array(
 		'columns'     => $columns,
 		'footnotes'   => $footnotes,
-		'is_minimal'  => $is_minimal,
 		'link_column' => $link_column,
 	);
 
@@ -96,9 +97,10 @@ function mbc_render_product_tables_block( $attributes ) {
 	ob_start();
 	?>
 	<div <?php echo $wrapper_attributes; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped by get_block_wrapper_attributes(). ?>>
-		<div class="mbc-pt__table-wrap">
+		<?php // Focusable so keyboard users can scroll a table wider than its container. ?>
+		<div class="mbc-pt__table-wrap" role="region" tabindex="0" aria-labelledby="<?php echo esc_attr( $uid . '-caption' ); ?>">
 			<table class="mbc-pt__table">
-				<caption class="mbc-pt__sr-only">
+				<caption id="<?php echo esc_attr( $uid . '-caption' ); ?>" class="mbc-pt__sr-only">
 					<?php
 					/* translators: %s: product type name. */
 					echo esc_html( sprintf( __( '%s rates', 'mbc-product-table' ), $product_type->name ) );
@@ -148,7 +150,7 @@ function mbc_render_product_tables_block( $attributes ) {
 		<?php if ( $footnotes ) : ?>
 			<ul class="mbc-pt__footnotes" role="list">
 				<?php foreach ( $footnotes as $footnote ) : ?>
-					<li id="<?php echo esc_attr( $footnote['id'] ); ?>" tabindex="-1">
+					<li id="<?php echo esc_attr( $footnote['id'] ); ?>" tabindex="-1"<?php echo $footnote['phone'] ? '' : ' class="mbc-pt__footnote--no-phone"'; ?>>
 						<span class="mbc-pt__footnote-marker"><?php echo esc_html( $footnote['marker'] ); ?></span>
 						<span class="mbc-pt__footnote-text"><?php echo wp_kses( $footnote['text'], mbc_footnote_allowed_html() ); ?></span>
 					</li>
@@ -279,11 +281,12 @@ function mbc_product_table_text( $row, $attr_id ) {
 function mbc_product_table_link( $item, $column ) {
 	foreach ( $item['rows'] as $row ) {
 		$value = isset( $row[ $column['id'] ] ) ? $row[ $column['id'] ] : null;
-		if ( is_array( $value ) && ! empty( $value['url'] ) ) {
+		$url   = is_array( $value ) && isset( $value['url'] ) ? esc_url_raw( $value['url'] ) : '';
+		if ( '' !== $url ) {
 			$text = isset( $value['text'] ) ? trim( (string) $value['text'] ) : '';
 
 			return array(
-				'url'        => $value['url'],
+				'url'        => $url,
 				'text'       => '' !== $text ? $text : $column['label'],
 				'new_window' => ! empty( $value['newWindow'] ),
 			);

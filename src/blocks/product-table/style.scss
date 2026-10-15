@@ -60,6 +60,11 @@ body.wp-admin.post-type-product {
 // Table.
 .mbc-pt__table-wrap {
 	overflow-x: auto;
+
+	&:focus-visible {
+		outline: 2px solid var(--mbc-pt-navy);
+		outline-offset: 2px;
+	}
 }
 
 .mbc-pt__table {
@@ -97,8 +102,7 @@ body.wp-admin.post-type-product {
 	min-width: 10rem;
 }
 
-.mbc-pt__name,
-.mbc-pt__name-link {
+.mbc-pt__name {
 	color: var(--mbc-pt-ink);
 }
 
@@ -246,7 +250,7 @@ body.wp-admin.post-type-product {
 	}
 }
 
-.mbc-pt__card-button {
+.mbc-pt .mbc-pt__card-button {
 	display: flex;
 	width: 100%;
 	min-height: 48px;
@@ -425,6 +429,11 @@ body.wp-admin.post-type-product {
 
 	.mbc-pt__cards {
 		display: block;
+	}
+
+	// Footnotes for columns that cards don't show.
+	.mbc-pt__footnote--no-phone {
+		display: none !important;
 	}
 }
 

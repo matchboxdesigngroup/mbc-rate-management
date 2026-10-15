@@ -45,12 +45,16 @@ registerBlockType(name, {
         <InspectorControls>
           <PanelBody title={__('Product Table Settings', 'mbc-product-table')}>
             <SelectControl
+              __nextHasNoMarginBottom
+              __next40pxDefaultSize
               label={__('Product Type', 'mbc-product-table')}
               value={productType || ''}
               options={productTypeOptions}
               onChange={(value) => setAttributes({ productType: value })}
             />
             <TextControl
+              __nextHasNoMarginBottom
+              __next40pxDefaultSize
               label={__('Title Column Label', 'mbc-product-table')}
               value={titleColumnLabel || ''}
               onChange={(value) => setAttributes({ titleColumnLabel: value })}
@@ -60,6 +64,8 @@ registerBlockType(name, {
               )}
             />
             <SelectControl
+              __nextHasNoMarginBottom
+              __next40pxDefaultSize
               label={__('Table Layout', 'mbc-product-table')}
               value={tableLayout}
               options={[
