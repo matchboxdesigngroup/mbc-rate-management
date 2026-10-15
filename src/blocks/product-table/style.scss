@@ -4,136 +4,497 @@ body.wp-admin.post-type-product {
 	}
 }
 
-.wp-block-matchbox-product-table {
+// Product Table block.
+//
+// The wrapper is a size container. Wide containers show the table, narrow
+// ones show the card list. The hidden one is display: none so screen
+// readers only get one.
+.mbc-pt {
+	--mbc-pt-navy: var(--wp--preset--color--med-blue, #074188);
+	--mbc-pt-ink: var(--wp--preset--color--dark-blue, #022C5F);
+	--mbc-pt-red: var(--wp--preset--color--mbc-red, #E01526);
+	--mbc-pt-red-dark: var(--wp--preset--color--burgundy, #892432);
+	--mbc-pt-text: var(--wp--preset--color--neutral-80, #404040);
+	--mbc-pt-muted: var(--wp--preset--color--neutral-70, #6D6D6D);
+	--mbc-pt-line: var(--wp--preset--color--neutral-25, #E4E3E3);
+	--mbc-pt-rule: var(--wp--preset--color--neutral-50, #D9D9D9);
+	--mbc-pt-stripe: var(--wp--preset--color--neutral-5, #F8F8F8);
 
-	.product-table-button {
-		background-color: #E31E24; // mbc-red
-		color: #FFFFFF;
-		border: 1px solid #E31E24;
-		border-radius: 0.5rem;
-		font-size: 13px;
-		font-weight: 500;
-		line-height: 1;
-		letter-spacing: 0.36px;
-		display: inline-flex;
-		align-items: center;
-		padding: .75rem .9rem;
-		text-decoration: none;
-		text-transform: capitalize;
-		transition: all 0.3s ease;
+	container-type: inline-size;
+	color: var(--mbc-pt-text);
+	font-family: inherit;
+	font-variant-numeric: tabular-nums;
+
+	*,
+	*::before,
+	*::after {
+		box-sizing: border-box;
+	}
+
+	a:focus-visible {
+		outline: 2px solid var(--mbc-pt-navy);
+		outline-offset: 2px;
+	}
+}
+
+.mbc-pt__sr-only {
+	position: absolute !important;
+	width: 1px;
+	height: 1px;
+	padding: 0;
+	margin: -1px;
+	overflow: hidden;
+	clip: rect(0, 0, 0, 0);
+	white-space: nowrap;
+	border: 0;
+}
+
+.mbc-pt__notice {
+	margin: 0;
+	padding: 1.5rem;
+	border: 1px dashed var(--mbc-pt-rule);
+	border-radius: 8px;
+	text-align: center;
+}
+
+// Table.
+.mbc-pt__table-wrap {
+	overflow-x: auto;
+}
+
+.mbc-pt__table {
+	width: 100%;
+	margin: 0;
+	border-collapse: collapse;
+	border: 0;
+	font-size: 1rem;
+	line-height: 1.35;
+	text-align: left;
+
+	th,
+	td {
+		border: 0;
+		vertical-align: middle;
+	}
+
+	thead th {
+		text-align: left;
+	}
+
+	.mbc-pt__cell--percent,
+	.mbc-pt__cell--currency,
+	.mbc-pt__col-action {
+		text-align: right;
+	}
+
+	tbody th {
+		font-weight: 700;
+		text-align: left;
+	}
+
+	.mbc-pt__cell--lead {
+		color: var(--mbc-pt-ink);
+		font-size: 1.75rem;
+		font-weight: 800;
+		line-height: 1.1;
 		white-space: nowrap;
 
-		&:hover,
-		&:active,
-		&:focus {
-			color: #FFFFFF;
-			background-color: #8B0000; // burgundy
-			border-color: #8B0000;
+		.mbc-pt__tier {
+			font-size: 1.375rem;
+			line-height: 1.75rem;
+		}
+	}
+
+	thead .mbc-pt__cell--lead {
+		font-size: inherit;
+		line-height: inherit;
+	}
+}
+
+.mbc-pt__col-name {
+	min-width: 10rem;
+}
+
+.mbc-pt__name,
+.mbc-pt__name-link {
+	color: var(--mbc-pt-ink);
+}
+
+.mbc-pt__name-note,
+.mbc-pt__editor-note {
+	display: block;
+	margin-top: 4px;
+	font-size: 0.8125rem;
+	font-weight: 500;
+	color: var(--mbc-pt-muted);
+}
+
+.mbc-pt__tier {
+	display: block;
+	line-height: 1.75rem;
+
+	& + & {
+		margin-top: 0.5rem;
+	}
+}
+
+.mbc-pt__fn-ref {
+	margin-left: 1px;
+	font-size: 0.7em;
+	line-height: 0;
+
+	a {
+		color: inherit;
+		text-decoration: underline;
+		text-underline-offset: 2px;
+	}
+}
+
+// Doubled class beats the theme's `:root :where(.wp-element-button)`.
+.mbc-pt .mbc-pt__button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 44px;
+	padding: 0 1.25rem;
+	border: 0;
+	border-radius: 8px;
+	background: var(--mbc-pt-red);
+	color: #FFFFFF;
+	font-size: 0.9375rem;
+	font-weight: 600;
+	line-height: 1.2;
+	text-decoration: none;
+	white-space: nowrap;
+	transition: background-color 0.2s ease;
+
+	&:hover,
+	&:focus {
+		background: var(--mbc-pt-red-dark);
+		color: #FFFFFF;
+	}
+
+	&:focus-visible {
+		outline-color: var(--mbc-pt-ink);
+	}
+}
+
+.mbc-pt .mbc-pt__name-link {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	min-height: 44px;
+	color: var(--mbc-pt-red);
+	font-size: 1.125rem;
+	font-weight: 700;
+	text-decoration: none;
+
+	&:hover,
+	&:focus {
+		color: var(--mbc-pt-red-dark);
+		text-decoration: underline;
+		text-underline-offset: 3px;
+	}
+}
+
+.mbc-pt__chevron {
+	flex: none;
+}
+
+// Cards (narrow containers).
+.mbc-pt__cards {
+	display: none;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.mbc-pt__card {
+	display: flex;
+	flex-direction: column;
+	gap: 1rem;
+	margin: 0;
+}
+
+.mbc-pt__card-head {
+	display: flex;
+	justify-content: space-between;
+	align-items: flex-start;
+	gap: 0.75rem;
+}
+
+.mbc-pt__card-title {
+	margin: 0;
+	color: var(--mbc-pt-ink);
+	font-family: inherit;
+	font-size: 1.125rem;
+	font-weight: 700;
+	line-height: 1.3;
+}
+
+.mbc-pt__card-lead {
+	flex: none;
+	margin: 0;
+	text-align: right;
+}
+
+.mbc-pt__card-lead-value {
+	display: block;
+	color: var(--mbc-pt-ink);
+	font-size: 2rem;
+	font-weight: 800;
+	line-height: 1;
+}
+
+.mbc-pt__card-lead-label {
+	display: block;
+	margin-top: 4px;
+	color: var(--mbc-pt-muted);
+	font-size: 0.75rem;
+	font-weight: 600;
+}
+
+.mbc-pt__card-values {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 0.75rem 1rem;
+	margin: 0;
+	font-size: 0.875rem;
+
+	dt {
+		color: var(--mbc-pt-muted);
+		font-weight: 400;
+	}
+
+	dd {
+		margin: 2px 0 0;
+		color: var(--mbc-pt-text);
+		font-weight: 600;
+	}
+
+	.mbc-pt__card-value--lead dd {
+		color: var(--mbc-pt-ink);
+		font-size: 1.375rem;
+		font-weight: 800;
+		line-height: 1.1;
+	}
+}
+
+.mbc-pt__card-tiers {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+
+	> li {
+		margin: 0;
+		padding: 0.875rem 0;
+		border-top: 1px solid var(--mbc-pt-line);
+
+		&:first-child {
+			padding-top: 0;
+			border-top: 0;
+		}
+
+		&:last-child {
+			padding-bottom: 0;
+		}
+	}
+}
+
+.mbc-pt__card-button {
+	display: flex;
+	width: 100%;
+	min-height: 48px;
+	font-size: 1rem;
+}
+
+// Footnotes.
+.mbc-pt__footnotes {
+	margin: 1rem 0 0;
+	padding: 0;
+	list-style: none;
+	font-size: 0.8125rem;
+	line-height: 1.6;
+	color: var(--mbc-pt-text);
+
+	li {
+		display: flex;
+		gap: 0.375rem;
+		margin: 0;
+
+		&:target {
+			background: var(--wp--preset--color--lt-blue-10, #EAF9FF);
 		}
 
 		&:focus {
 			outline: none;
-			box-shadow: 0 0 0 2px #0066CC, 0 0 0 4px #FFFFFF; // med-blue with offset
+		}
+	}
+}
+
+.mbc-pt__footnote-marker {
+	flex: none;
+	min-width: 0.75em;
+	font-weight: 700;
+}
+
+// Editor preview: products hidden on the site.
+.mbc-pt__hidden-row {
+	td,
+	.mbc-pt__name,
+	.mbc-pt__name-link,
+	.mbc-pt__name-note,
+	.mbc-pt__card-lead,
+	.mbc-pt__card-values,
+	.mbc-pt__card-tiers,
+	.mbc-pt__button {
+		opacity: 0.45;
+	}
+
+	.mbc-pt__editor-note {
+		color: var(--mbc-pt-red-dark);
+		font-style: italic;
+	}
+}
+
+// Standard (navy header).
+.mbc-pt--standard {
+	.mbc-pt__table-wrap {
+		border: 1px solid var(--mbc-pt-line);
+		border-radius: 16px;
+	}
+
+	.mbc-pt__table {
+		thead tr {
+			background: var(--mbc-pt-navy);
+			color: #FFFFFF;
+		}
+
+		thead th {
+			padding: 1.125rem 1.5rem;
+			background: transparent;
+			color: inherit;
+			font-size: 0.875rem;
+			font-weight: 600;
+		}
+
+		tbody tr {
+			border-top: 1px solid var(--mbc-pt-line);
+
+			&:nth-child(even) {
+				background: var(--mbc-pt-stripe);
+			}
+		}
+
+		tbody th,
+		tbody td {
+			padding: 1.375rem 1.5rem;
+		}
+
+		tbody th {
+			font-size: 1.0625rem;
 		}
 	}
 
-	&.has-table-layout-1 {
-		.product-table-wrapper {
-			overflow-x: auto;
-			margin: 2rem 0;
+	.mbc-pt__card {
+		padding: 1.25rem;
+		border: 1px solid var(--mbc-pt-line);
+		border-radius: 14px;
+		background: #FFFFFF;
+
+		& + .mbc-pt__card {
+			margin-top: 1rem;
+		}
+	}
+}
+
+// Minimal (linked names).
+.mbc-pt--minimal {
+	.mbc-pt__table {
+		thead tr {
+			border-bottom: 2px solid var(--mbc-pt-navy);
 		}
 
-		.product-table-placeholder {
-			background-color: #f8f9fa;
-			border: 1px solid #e9ecef;
-			border-radius: 0.5rem;
-			padding: 1.5rem;
-			margin: 2rem 0;
-			text-align: center;
-			box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
-
-			p {
-				color: #495057;
-				margin: 0;
-				font-size: 1rem;
-				line-height: 1.5;
-			}
+		thead th {
+			padding: 0 1rem 0.75rem;
+			background: transparent;
+			color: var(--mbc-pt-navy);
+			font-size: 0.75rem;
+			font-weight: 600;
+			letter-spacing: 0.08em;
+			text-transform: uppercase;
 		}
 
-		.product-table {
-			color: #404040;
-			font-size: 1rem;
-			border-collapse: collapse;
-			border-left: 1px solid #dee2e6 !important;
-			border-right: 1px solid #dee2e6 !important;
-			border-bottom: 1px solid #dee2e6 !important;
-			border-top: 0;
-			padding: 0 !important;
-			margin: 0 !important;
-			text-align: left;
-			width: 100%;
+		tbody tr {
+			border-bottom: 1px solid var(--mbc-pt-rule);
+		}
 
-			td {
-				vertical-align: middle;
-				line-height: 1.35;
-				padding: 1.875rem 1.25rem;
-				border-top: 1px solid #dee2e6;
+		tbody th,
+		tbody td {
+			padding: 1.125rem 1rem;
+		}
 
-				&.has-multiple-rows {
-					border-right: 1px solid #dee2e6;
-				}
-			}
+		td {
+			color: var(--mbc-pt-navy);
+			font-weight: 500;
+		}
 
-			th {
-				background: #074188;
-				font-weight: 600;
-				padding: 1rem;
-				text-align: left;
-				border-bottom: 1px solid #e5e5e5;
-			}
+		th:first-child {
+			padding-left: 0;
+		}
 
-			tr.table-row-labels {
-				color: #FFFFFF;
-				text-align: left;
-				letter-spacing: 0.025em;
-			}
-
-			tr:last-child td {
-				border-bottom: none;
-			}
+		th:last-child,
+		td:last-child {
+			padding-right: 0;
 		}
 	}
 
-	&.has-table-layout-2 {
-		.product-table {
-			border-collapse: collapse;
-			text-align: center;
-			width: 100%;
+	.mbc-pt__cards {
+		border-top: 2px solid var(--mbc-pt-navy);
+	}
 
-			td,
-			th {
-				padding: 1rem .75rem;
-			}
+	.mbc-pt__card {
+		gap: 0.875rem;
+		padding: 1.25rem 0;
+		border-bottom: 1px solid var(--mbc-pt-rule);
+	}
 
-			tbody tr:not(:last-child) {
-				border-bottom: 1px solid var(--wp--preset--color--neutral-50);
-			}
+	.mbc-pt__card-head {
+		align-items: center;
+	}
 
-			td.product-table-title-cell,
-			td {
-				color: var(--wp--preset--color--med-blue);
-				font-weight: 500;
-			}
+	.mbc-pt__card-lead-value {
+		font-size: 1.75rem;
+	}
 
-			.table-row-labels {
-				th {
-					color: var(--wp--preset--color--med-blue);
-					font-size: var(--wp--preset--font-size--x-small);
-					font-weight: 400;
-					text-transform: uppercase;
-				}
-			}
+	.mbc-pt__card-lead-label,
+	.mbc-pt__card-values dt {
+		font-size: 0.6875rem;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+	}
+
+	.mbc-pt__card-lead-label {
+		color: var(--mbc-pt-navy);
+	}
+
+	.mbc-pt__card-values {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 0.5rem 0.75rem;
+
+		dd {
+			color: var(--mbc-pt-navy);
 		}
+	}
+}
+
+@container (max-width: 639px) {
+	.mbc-pt__table-wrap {
+		display: none;
+	}
+
+	.mbc-pt__cards {
+		display: block;
 	}
 }
 

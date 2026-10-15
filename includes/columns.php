@@ -30,6 +30,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * - data_type       (string) 'text' or 'button'.
  * - format          (string) 'percent', 'currency', 'text' or 'button'.
  * - footnote_marker (string) Footnote marker set on the attribute.
+ * - footnote_text   (string) Footnote text set on the attribute (limited HTML).
  * - managed         (bool)   Whether the attribute is a managed rate.
  * - visible         (bool)   Whether the column shows in the table.
  * - phone           (bool)   Whether the column shows on phones.
@@ -152,7 +153,8 @@ function mbc_build_column( $setting ) {
 		'label'           => '' !== $label ? $label : $attr->post_title,
 		'data_type'       => $data_type,
 		'format'          => mbc_get_attribute_format( $attr, $data_type ),
-		'footnote_marker' => function_exists( 'get_field' ) ? (string) get_field( 'footnote_markers', $attr->ID ) : '',
+		'footnote_marker' => function_exists( 'get_field' ) ? trim( (string) get_field( 'footnote_markers', $attr->ID ) ) : '',
+		'footnote_text'   => mbc_get_attribute_footnote_text( $attr->ID ),
 		'managed'         => function_exists( 'get_field' ) ? (bool) get_field( 'managed_rate', $attr->ID ) : false,
 		'visible'         => isset( $setting['visible'] ) ? rest_sanitize_boolean( $setting['visible'] ) : true,
 		'phone'           => isset( $setting['phone'] ) ? rest_sanitize_boolean( $setting['phone'] ) : true,
