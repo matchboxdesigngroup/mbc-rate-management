@@ -376,10 +376,6 @@ function mbc_product_table_name( $item, $context ) {
 		echo '<span class="mbc-pt__name">' . esc_html( $item['title'] ) . '</span>';
 	}
 
-	if ( count( $item['rows'] ) > 1 ) {
-		echo '<span class="mbc-pt__name-note">' . esc_html__( 'Tiered by balance', 'mbc-product-table' ) . '</span>';
-	}
-
 	if ( $item['missing'] ) {
 		echo '<span class="mbc-pt__editor-note">' . esc_html(
 			sprintf(
