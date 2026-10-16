@@ -30,6 +30,10 @@
     "titleColumnLabel": {
       "type": "string",
       "default": ""
+    },
+    "cardHeadingLevel": {
+      "type": "number",
+      "default": 3
     }
   }
 }

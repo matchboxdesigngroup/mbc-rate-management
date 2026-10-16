@@ -19,7 +19,8 @@ import './style.scss';
 registerBlockType(name, {
   ...metadata,
   edit: function Edit({ attributes, setAttributes }) {
-    const { productType, tableLayout, titleColumnLabel } = attributes;
+    const { productType, tableLayout, titleColumnLabel, cardHeadingLevel } =
+      attributes;
     const blockProps = useBlockProps();
 
     // Get all product types (taxonomy terms)
@@ -80,13 +81,35 @@ registerBlockType(name, {
               ]}
               onChange={(value) => setAttributes({ tableLayout: value })}
             />
+            <SelectControl
+              __nextHasNoMarginBottom
+              __next40pxDefaultSize
+              label={__('Card Heading Level', 'mbc-product-table')}
+              value={String(cardHeadingLevel || 3)}
+              options={[2, 3, 4, 5, 6].map((level) => ({
+                label: `H${level}`,
+                value: String(level),
+              }))}
+              onChange={(value) =>
+                setAttributes({ cardHeadingLevel: parseInt(value, 10) })
+              }
+              help={__(
+                'Heading level for product names on phone cards. Use one level below the heading above this block.',
+                'mbc-product-table',
+              )}
+            />
           </PanelBody>
         </InspectorControls>
         <div {...blockProps}>
           <Disabled>
             <ServerSideRender
               block={name}
-              attributes={{ productType, tableLayout, titleColumnLabel }}
+              attributes={{
+                productType,
+                tableLayout,
+                titleColumnLabel,
+                cardHeadingLevel,
+              }}
             />
           </Disabled>
         </div>

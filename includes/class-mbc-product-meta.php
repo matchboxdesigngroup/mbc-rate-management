@@ -335,9 +335,40 @@ class MBC_Product_Meta {
 		}
 		// Break the reference so later loops over $type_data don't overwrite the last group.
 		unset( $type_data );
+
+		// Products missing values are left out of rate tables on the site; warn about each one.
+		$hidden_products = array();
+		$hidden_ids      = array();
+		foreach ( $grouped_products as $type_id => $type_data ) {
+			foreach ( $type_data['products'] as $product ) {
+				$missing = mbc_get_missing_columns( mbc_get_product_rows( $product->ID ), $type_id );
+				if ( $missing ) {
+					$hidden_products[ $type_id ][ $product->ID ] = $missing;
+					$hidden_ids[ $product->ID ]                  = true;
+				}
+			}
+		}
+		$hidden_count = count( $hidden_ids );
 		?>
 		<div class="wrap">
 			<h1>Manage Rates</h1>
+			<style>
+				.mbc-hidden-warning { margin: 4px 0 0; color: #b32d2e; font-size: 12px; }
+				.mbc-hidden-warning .dashicons { font-size: 16px; width: 16px; height: 16px; vertical-align: text-bottom; }
+			</style>
+			<?php if ( $hidden_count ) : ?>
+				<div class="notice notice-warning inline">
+					<p>
+						<strong>
+							<?php
+							/* translators: %d: number of products. */
+							echo esc_html( sprintf( _n( '%d product is hidden from rate tables on the site', '%d products are hidden from rate tables on the site', $hidden_count, 'mbc-product-table' ), $hidden_count ) );
+							?>
+						</strong>
+						<?php esc_html_e( 'because values are missing. Each one is marked below.', 'mbc-product-table' ); ?>
+					</p>
+				</div>
+			<?php endif; ?>
 			<form method="post">
 				<?php wp_nonce_field( 'update_rates', 'rates_nonce' ); ?>
 
@@ -379,7 +410,15 @@ class MBC_Product_Meta {
 									$last_updated = get_the_modified_date( '', $product->ID );
 									?>
 									<tr>
-										<td><?php echo esc_html( $product->post_title ); ?></td>
+										<td>
+											<?php echo esc_html( $product->post_title ); ?>
+											<?php if ( isset( $hidden_products[ $type_id ][ $product->ID ] ) ) : ?>
+												<p class="mbc-hidden-warning">
+													<span class="dashicons dashicons-warning" aria-hidden="true"></span>
+													<?php echo esc_html( mbc_get_hidden_product_message( $hidden_products[ $type_id ][ $product->ID ] ) ); ?>
+												</p>
+											<?php endif; ?>
+										</td>
 										<?php
 										foreach ( $managed_attribute_ids as $attr_id => $attr_title ) :
 											$value = isset( $row[ $attr_id ] ) ? $row[ $attr_id ] : '';
@@ -433,6 +472,12 @@ class MBC_Product_Meta {
 		if ( empty( $product_types ) || is_wp_error( $product_types ) ) {
 			echo '<p>Please select a product type to see available attributes.</p>';
 			return;
+		}
+
+		// Warn when missing values keep this product out of rate tables on the site.
+		$missing = mbc_get_product_missing_columns( $post->ID );
+		if ( $missing ) {
+			echo '<div class="notice notice-warning inline"><p>' . esc_html( mbc_get_hidden_product_message( $missing ) ) . '</p></div>';
 		}
 
 		// Get the product type's attributes, in column order.

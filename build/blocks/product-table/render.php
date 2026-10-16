@@ -55,7 +55,7 @@ function mbc_render_product_tables_block( $attributes ) {
 	$columns     = $is_minimal ? $value_columns : array_merge( $value_columns, $button_columns );
 	$link_column = $is_minimal && $button_columns ? $button_columns[0] : null;
 
-	$items = mbc_product_table_items( $product_type_id, $value_columns, $is_preview );
+	$items = mbc_product_table_items( $product_type_id, $is_preview );
 
 	if ( ! $items ) {
 		return mbc_product_table_notice( __( 'No products found for this type.', 'mbc-product-table' ), $is_preview );
@@ -86,6 +86,7 @@ function mbc_render_product_tables_block( $attributes ) {
 		'columns'     => $columns,
 		'footnotes'   => $footnotes,
 		'link_column' => $link_column,
+		'heading'     => 'h' . mbc_product_table_heading_level( $attributes ),
 	);
 
 	$wrapper = array( 'class' => 'mbc-pt mbc-pt--' . ( $is_minimal ? 'minimal' : 'standard' ) );
@@ -178,6 +179,18 @@ function mbc_product_table_is_editor_preview() {
 }
 
 /**
+ * Get the heading level for card titles.
+ *
+ * @param array $attributes Block attributes.
+ * @return int Level from 2 to 6, 3 by default.
+ */
+function mbc_product_table_heading_level( $attributes ) {
+	$level = isset( $attributes['cardHeadingLevel'] ) ? absint( $attributes['cardHeadingLevel'] ) : 3;
+
+	return $level >= 2 && $level <= 6 ? $level : 3;
+}
+
+/**
  * Render a notice. Visitors see nothing; editors see the message.
  *
  * @param string $message    Message.
@@ -195,15 +208,15 @@ function mbc_product_table_notice( $message, $is_preview ) {
 /**
  * Get the products to show, sorted by the number in their title.
  *
- * Products missing a value in their first row are left out on the site. In
- * the editor preview they stay, flagged with what is missing.
+ * Products missing a value in their first row are left out on the site
+ * (see mbc_get_missing_columns()). In the editor preview they stay, flagged
+ * with what is missing.
  *
- * @param int     $product_type_id Product type term ID.
- * @param array[] $value_columns   Visible non-button columns.
- * @param bool    $is_preview      Whether this is the editor preview.
+ * @param int  $product_type_id Product type term ID.
+ * @param bool $is_preview      Whether this is the editor preview.
  * @return array[] Items with keys title, rows and missing (labels).
  */
-function mbc_product_table_items( $product_type_id, $value_columns, $is_preview ) {
+function mbc_product_table_items( $product_type_id, $is_preview ) {
 	$products = get_posts(
 		array(
 			'post_type'      => 'product',
@@ -234,15 +247,8 @@ function mbc_product_table_items( $product_type_id, $value_columns, $is_preview 
 
 	$items = array();
 	foreach ( $products as $product ) {
-		$data = get_post_meta( $product->ID, 'product_attributes_data', true );
-		$rows = isset( $data['rows'] ) && is_array( $data['rows'] ) ? array_values( array_filter( $data['rows'], 'is_array' ) ) : array();
-
-		$missing = array();
-		foreach ( $value_columns as $column ) {
-			if ( ! $rows || '' === mbc_product_table_text( $rows[0], $column['id'] ) ) {
-				$missing[] = $column['label'];
-			}
-		}
+		$rows    = mbc_get_product_rows( $product->ID );
+		$missing = mbc_get_missing_columns( $rows, $product_type_id );
 
 		if ( $missing && ! $is_preview ) {
 			continue;
@@ -367,8 +373,8 @@ function mbc_product_table_name( $item, $context ) {
 
 	if ( $link ) {
 		echo '<a class="mbc-pt__name-link" ';
-		/* translators: %s: product name. */
-		mbc_product_table_link_attributes( $link, sprintf( __( 'Apply for the %s', 'mbc-product-table' ), $item['title'] ) );
+		/* translators: 1: button text, 2: product name. */
+		mbc_product_table_link_attributes( $link, sprintf( __( '%1$s for the %2$s', 'mbc-product-table' ), $link['text'], $item['title'] ) );
 		echo '>' . esc_html( $item['title'] );
 		echo '<svg class="mbc-pt__chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg>';
 		if ( $link['new_window'] ) {
@@ -403,10 +409,10 @@ function mbc_product_table_tier_values( $item, $column ) {
 		$values[] = mbc_product_table_text( $row, $column['id'] );
 	}
 
-	// One value for every tier (e.g. minimum to open) shows once.
-	$filled = array_unique( array_filter( $values, 'strlen' ) );
-	if ( count( $filled ) <= 1 ) {
-		return array( $filled ? reset( $filled ) : '' );
+	// The same value for every tier (e.g. minimum to open) shows once. A value
+	// in only some tiers stays per tier so it isn't read as applying to all.
+	if ( 1 === count( array_unique( $values ) ) ) {
+		return array( $values[0] );
 	}
 
 	return $values;
@@ -487,7 +493,7 @@ function mbc_product_table_card( $item, $context ) {
 	}
 	?>
 	<li class="<?php echo esc_attr( $card_classes ); ?>">
-		<h3 class="mbc-pt__card-title"><?php mbc_product_table_name( $item, $context ); ?></h3>
+		<<?php echo esc_attr( $context['heading'] ); ?> class="mbc-pt__card-title"><?php mbc_product_table_name( $item, $context ); ?></<?php echo esc_attr( $context['heading'] ); ?>>
 
 		<?php if ( $is_tiered ) : ?>
 			<ol class="mbc-pt__card-tiers">
