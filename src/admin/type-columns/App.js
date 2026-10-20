@@ -547,75 +547,78 @@ export default function App({ boot }) {
         )}
       </div>
 
-      <div className="mbc-type-columns__preview">
-        <h3>{__('Header preview', 'mbc-product-table')}</h3>
-        {!compact && (
-          <div className="mbc-preview">
-            <div className="mbc-pt mbc-pt--standard" aria-hidden="true">
-              <div className="mbc-pt__table-wrap">
-                <table className="mbc-pt__table">
-                  <thead>
-                    <tr>
-                      <th scope="col" className="mbc-pt__col-name">
-                        {titleText}
-                      </th>
-                      {ordered.map((column) => (
-                        <th
-                          scope="col"
-                          key={column.id}
-                          className={
-                            column.attr.format === 'button'
-                              ? 'mbc-pt__col-action'
-                              : `mbc-pt__cell mbc-pt__cell--${column.attr.format}`
-                          }
-                        >
-                          {column.attr.format === 'button' ? null : (
-                            <>
-                              {headingOf(column)}
-                              {column.attr.footnote_marker && (
-                                <sup className="mbc-pt__fn-ref">
-                                  {column.attr.footnote_marker}
-                                </sup>
-                              )}
-                            </>
-                          )}
+      {/* The add form's column is too narrow for a preview; it's on the edit screen. */}
+      {boot.termId > 0 && (
+        <div className="mbc-type-columns__preview">
+          <h3>{__('Header preview', 'mbc-product-table')}</h3>
+          {!compact && (
+            <div className="mbc-preview">
+              <div className="mbc-pt mbc-pt--standard" aria-hidden="true">
+                <div className="mbc-pt__table-wrap">
+                  <table className="mbc-pt__table">
+                    <thead>
+                      <tr>
+                        <th scope="col" className="mbc-pt__col-name">
+                          {titleText}
                         </th>
-                      ))}
-                    </tr>
-                  </thead>
-                </table>
+                        {ordered.map((column) => (
+                          <th
+                            scope="col"
+                            key={column.id}
+                            className={
+                              column.attr.format === 'button'
+                                ? 'mbc-pt__col-action'
+                                : `mbc-pt__cell mbc-pt__cell--${column.attr.format}`
+                            }
+                          >
+                            {column.attr.format === 'button' ? null : (
+                              <>
+                                {headingOf(column)}
+                                {column.attr.footnote_marker && (
+                                  <sup className="mbc-pt__fn-ref">
+                                    {column.attr.footnote_marker}
+                                  </sup>
+                                )}
+                              </>
+                            )}
+                          </th>
+                        ))}
+                      </tr>
+                    </thead>
+                  </table>
+                </div>
               </div>
             </div>
-          </div>
-        )}
-        <p className="mbc-muted">
-          {[
-            sprintf(
-              /* translators: %s: column headings. */
-              __('Table headings: %s.', 'mbc-product-table'),
-              [
-                titleText,
-                ...ordered
-                  .filter((c) => c.attr.format !== 'button')
-                  .map(headingOf),
-              ].join(', '),
-            ),
-            phoneList.length
-              ? sprintf(
-                  /* translators: %s: list of columns. */
-                  __(
-                    'On a phone, each product becomes a card showing %s.',
+          )}
+          <p className="mbc-muted">
+            {[
+              sprintf(
+                /* translators: %s: column headings. */
+                __('Table headings: %s.', 'mbc-product-table'),
+                [
+                  titleText,
+                  ...ordered
+                    .filter((c) => c.attr.format !== 'button')
+                    .map(headingOf),
+                ].join(', '),
+              ),
+              phoneList.length
+                ? sprintf(
+                    /* translators: %s: list of columns. */
+                    __(
+                      'On a phone, each product becomes a card showing %s.',
+                      'mbc-product-table',
+                    ),
+                    phoneList.join(', '),
+                  )
+                : __(
+                    'On a phone, each product becomes a card showing only its name.',
                     'mbc-product-table',
                   ),
-                  phoneList.join(', '),
-                )
-              : __(
-                  'On a phone, each product becomes a card showing only its name.',
-                  'mbc-product-table',
-                ),
-          ].join(' ')}
-        </p>
-      </div>
+            ].join(' ')}
+          </p>
+        </div>
+      )}
     </div>
   );
 }
