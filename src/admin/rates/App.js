@@ -645,21 +645,15 @@ function RatesTable({ type, valueOf, cells, errors, setValue, disabled }) {
     );
   }
 
-  // Visible columns the product's first row must have to show on the site,
-  // split into the ones editable here and the ones on the product page.
-  const missingFor = (product) => {
-    const here = [];
-    const elsewhere = [];
-    type.checked.forEach((column) => {
+  // Whether the product's first row lacks a visible column, which hides it
+  // on the site.
+  const isMissingRates = (product) =>
+    type.checked.some((column) => {
       const value = editable.has(column.id)
         ? valueOf(cellKey(product.id, 0, column.id))
         : product.rows[0]?.[column.id] ?? '';
-      if (String(value).trim() === '') {
-        (editable.has(column.id) ? here : elsewhere).push(column.label);
-      }
+      return String(value).trim() === '';
     });
-    return { here, elsewhere };
-  };
 
   // Rates left empty in a tier show as blanks in that tier on the site.
   const emptyInTier = (product, rowIndex) =>
@@ -671,15 +665,6 @@ function RatesTable({ type, valueOf, cells, errors, setValue, disabled }) {
           '',
       )
       .map((column) => column.label);
-
-  const productPage = (product) =>
-    product.edit_url ? (
-      <a href={product.edit_url}>
-        {__('On the product page:', 'mbc-product-table')}
-      </a>
-    ) : (
-      __('On the product page:', 'mbc-product-table')
-    );
 
   return (
     <div
@@ -712,8 +697,7 @@ function RatesTable({ type, valueOf, cells, errors, setValue, disabled }) {
           </tr>
         </thead>
         {type.products.map((product) => {
-          const missing = missingFor(product);
-          const isMissing = missing.here.length + missing.elsewhere.length > 0;
+          const isMissing = isMissingRates(product);
           return (
             <tbody key={product.id} className="mbc-rates__product">
               {product.rows.map((row, rowIndex) => {
@@ -741,29 +725,12 @@ function RatesTable({ type, valueOf, cells, errors, setValue, disabled }) {
                             <Badge tone="info">{product.status}</Badge>
                           )}
                           {isMissing && (
-                            <span className="mbc-rates__missing">
-                              <Badge tone="warning">
-                                {__(
-                                  'Missing rates · hidden on site',
-                                  'mbc-product-table',
-                                )}
-                              </Badge>
-                              {missing.here.length > 0 && (
-                                <FieldNote>
-                                  {sprintf(
-                                    /* translators: %s: column names. */
-                                    __('Fill in here: %s', 'mbc-product-table'),
-                                    missing.here.join(', '),
-                                  )}
-                                </FieldNote>
+                            <Badge tone="warning">
+                              {__(
+                                'Missing rates · hidden on site',
+                                'mbc-product-table',
                               )}
-                              {missing.elsewhere.length > 0 && (
-                                <FieldNote>
-                                  {productPage(product)}{' '}
-                                  {missing.elsewhere.join(', ')}
-                                </FieldNote>
-                              )}
-                            </span>
+                            </Badge>
                           )}
                         </div>
                       ) : (
