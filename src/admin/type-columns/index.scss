@@ -1,0 +1,181 @@
+@use "../shared/shared" as *;
+
+// The edit screen puts the builder in a form-table cell; let it use the width.
+.form-table .mbc-type-columns-field > td {
+	max-width: none;
+	min-width: 0;
+}
+
+// WP's form-table styles (and its phone rules, which turn cells into blocks)
+// would otherwise reach the builder's own tables.
+.form-table .mbc-type-columns table {
+	tr {
+		display: table-row;
+	}
+
+	th,
+	td {
+		display: table-cell;
+		width: auto;
+		margin: 0;
+	}
+}
+
+@media (max-width: 782px) {
+	.form-table .mbc-type-columns-field > td {
+		max-width: calc(100vw - 20px);
+		box-sizing: border-box;
+	}
+}
+
+.mbc-type-columns {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	max-width: 1100px;
+}
+
+.mbc-type-columns__intro {
+	margin: 0;
+	color: $mbc-muted;
+}
+
+.mbc-type-columns__scroll {
+	overflow-x: auto;
+	background: #fff;
+	border: 1px solid $mbc-line;
+
+	&:focus-visible {
+		outline: 2px solid $mbc-blue;
+		outline-offset: 2px;
+	}
+}
+
+.mbc-type-columns__table.widefat {
+	min-width: 760px;
+	border: 0;
+	border-collapse: collapse;
+
+	th,
+	td {
+		padding: 8px 12px;
+		vertical-align: middle;
+	}
+
+	thead th {
+		font-size: 12px;
+		font-weight: 600;
+		letter-spacing: 0.04em;
+		text-transform: uppercase;
+		color: $mbc-muted;
+		border-bottom: 1px solid $mbc-line;
+	}
+
+	tbody tr + tr {
+		border-top: 1px solid #f0f0f1;
+	}
+
+	tbody th {
+		font-weight: 600;
+	}
+
+	.components-text-control__input {
+		min-width: 160px;
+	}
+
+	.components-base-control__help {
+		margin: 4px 0 0;
+		font-size: 12px;
+	}
+}
+
+.mbc-type-columns__fixed {
+	background: #f6f7f7;
+	color: $mbc-muted;
+
+	th {
+		color: $mbc-ink;
+	}
+}
+
+.mbc-type-columns__order {
+	width: 80px;
+}
+
+.mbc-type-columns__format {
+	width: 90px;
+}
+
+.mbc-type-columns__toggle {
+	width: 90px;
+}
+
+.mbc-type-columns__remove {
+	width: 40px;
+}
+
+.mbc-type-columns__move {
+	display: flex;
+	gap: 4px;
+
+	.components-button {
+		border: 1px solid $mbc-line;
+		background: #fff;
+	}
+}
+
+.mbc-type-columns__name {
+	display: block;
+	margin-bottom: 2px;
+}
+
+.mbc-type-columns__empty {
+	color: $mbc-muted;
+}
+
+.mbc-type-columns__add {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	gap: 10px;
+
+	.components-base-control {
+		min-width: 240px;
+	}
+
+	.components-base-control__label,
+	.components-input-control__label {
+		font-weight: 600;
+	}
+}
+
+.mbc-type-columns__new {
+	align-self: center;
+}
+
+.mbc-type-columns__preview {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+
+	h3 {
+		margin: 0;
+		font-size: 14px;
+	}
+
+	.mbc-pt__table {
+		min-width: 600px;
+	}
+}
+
+.mbc-muted {
+	margin: 0;
+	color: $mbc-muted;
+}
+
+// Header-only preview: keep the table in narrow containers too (the block
+// swaps to cards there), and let it scroll.
+.mbc-type-columns__preview .mbc-pt__table-wrap {
+	display: block !important;
+	overflow-x: auto;
+}
