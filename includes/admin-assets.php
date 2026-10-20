@@ -76,7 +76,6 @@ function mbc_enqueue_admin_apps( $hook_suffix ) {
 				'types'         => mbc_get_rates_data(),
 				'email'         => mbc_get_rate_email_status_for_client(),
 				'attributesUrl' => current_user_can( 'edit_posts' ) ? admin_url( 'edit.php?post_type=product-attribute' ) : '',
-				'pages'         => (object) mbc_get_product_type_pages(),
 			)
 		);
 		return;

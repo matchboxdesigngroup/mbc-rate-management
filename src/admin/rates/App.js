@@ -227,29 +227,10 @@ export default function App({ boot }) {
     });
   };
 
-  // Published pages showing the product types of the changed products.
-  const pagesFor = (changed) => {
-    const seen = new Set();
-    const pages = [];
-    types.forEach((type) => {
-      if (!type.products.some((product) => changed.has(product.id))) {
-        return;
-      }
-      (boot.pages?.[type.id] || []).forEach((page) => {
-        if (!seen.has(page.url)) {
-          seen.add(page.url);
-          pages.push(page);
-        }
-      });
-    });
-    return pages;
-  };
-
   const publish = async () => {
     setConfirming(false);
     setBusy(true);
     setNotice(null);
-    const changed = new Set(changes.map((change) => change.product));
     try {
       const response = await apiFetch({
         path: '/mbc/v1/rates',
@@ -296,7 +277,6 @@ export default function App({ boot }) {
           response.email.sent || !response.changed ? 'success' : 'warning',
         message,
         detail: response.email.sent ? '' : response.email.message,
-        pages: pagesFor(changed),
       });
     } catch (error) {
       const found = {};
@@ -392,23 +372,6 @@ export default function App({ boot }) {
           >
             <strong>{notice.message}</strong>
             {notice.detail && <> {notice.detail}</>}
-            {notice.pages?.length > 0 && (
-              <span className="mbc-rates__view">
-                {__('Check it on the site:', 'mbc-product-table')}{' '}
-                {notice.pages.map((page, i) => (
-                  <span key={page.url}>
-                    {i > 0 && ', '}
-                    <a href={page.url} target="_blank" rel="noreferrer">
-                      {page.title}
-                      <span className="mbc-sr-only">
-                        {' '}
-                        {__('(opens in a new tab)', 'mbc-product-table')}
-                      </span>
-                    </a>
-                  </span>
-                ))}
-              </span>
-            )}
           </Notice>
         )}
       </div>
