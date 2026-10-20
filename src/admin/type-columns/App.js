@@ -381,11 +381,7 @@ export default function App({ boot }) {
       </h2>
       <p className="mbc-type-columns__intro">
         {__(
-          'These columns drive the product edit form, the Rates page and every Product Table block set to this type. They show on the site in this order, except buttons, which always come last.',
-          'mbc-product-table',
-        )}{' '}
-        {__(
-          'A column that isn’t visible stays editable on products but doesn’t show in tables, and products aren’t hidden for leaving it empty.',
+          'Columns show on the site in this order; buttons always come last. Hidden columns stay editable on products.',
           'mbc-product-table',
         )}
       </p>
