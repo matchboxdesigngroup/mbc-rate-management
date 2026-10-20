@@ -292,7 +292,7 @@ export default function App({ boot }) {
             {sprintf(
               /* translators: %s: column names. */
               __(
-                'Hidden from rate tables on the site until these are filled in: %s.',
+                'Fill out all rates to show on site: %s.',
                 'mbc-product-table',
               ),
               missing.join(', '),

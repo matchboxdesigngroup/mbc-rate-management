@@ -727,7 +727,7 @@ function RatesTable({ type, valueOf, cells, errors, setValue, disabled }) {
                           {isMissing && (
                             <Badge tone="warning">
                               {__(
-                                'Missing rates · hidden on site',
+                                'Fill out all rates to show on site',
                                 'mbc-product-table',
                               )}
                             </Badge>
