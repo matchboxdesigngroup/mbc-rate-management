@@ -1,4 +1,4 @@
-import { __, sprintf } from '@wordpress/i18n';
+import { __ } from '@wordpress/i18n';
 import { buttonValue, storedValue } from './rows';
 
 /**
@@ -60,20 +60,8 @@ export default function Preview({ type, title, rows, missing }) {
   const name = title.trim() || __('(no name)', 'mbc-product-table');
   const hidden = missing.length > 0;
 
-  const nameCell = (
-    <>
-      <span className="mbc-pt__name">{name}</span>
-      {hidden && (
-        <span className="mbc-pt__editor-note">
-          {sprintf(
-            /* translators: %s: column names. */
-            __('Hidden on site: missing %s', 'mbc-product-table'),
-            missing.join(', '),
-          )}
-        </span>
-      )}
-    </>
-  );
+  // What's missing is already in the notice above the fields.
+  const nameCell = <span className="mbc-pt__name">{name}</span>;
 
   const button = (column, className = '') => {
     const text = buttonText(rows, column);
