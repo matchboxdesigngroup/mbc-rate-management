@@ -10,7 +10,6 @@ $mbc-blue-dark: #135e96;
 $mbc-blue-tint: #f0f6fc;
 $mbc-error: #b32d2e;
 $mbc-warning-ink: #8a4b08;
-$mbc-warning-tint: #fcf0e3;
 
 // "%" after, or "$" before, a TextControl input.
 .mbc-affix {
@@ -110,10 +109,6 @@ $mbc-warning-tint: #fcf0e3;
 		color: $mbc-blue-dark;
 	}
 
-	&--warning {
-		background: $mbc-warning-tint;
-		color: $mbc-warning-ink;
-	}
 }
 
 .mbc-sr-only {

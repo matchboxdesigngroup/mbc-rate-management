@@ -725,12 +725,12 @@ function RatesTable({ type, valueOf, cells, errors, setValue, disabled }) {
                             <Badge tone="info">{product.status}</Badge>
                           )}
                           {isMissing && (
-                            <Badge tone="warning">
+                            <FieldNote tone="warning">
                               {__(
                                 'Fill out all rates to show on site',
                                 'mbc-product-table',
                               )}
-                            </Badge>
+                            </FieldNote>
                           )}
                         </div>
                       ) : (

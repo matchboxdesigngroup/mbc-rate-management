@@ -2,7 +2,7 @@
  * A small status pill.
  *
  * @param {Object} props          Props.
- * @param {string} props.tone     'info' or 'warning'.
+ * @param {string} props.tone     'info'.
  * @param {*}      props.children Text.
  * @return {Element} Badge.
  */
