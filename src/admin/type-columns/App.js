@@ -19,6 +19,9 @@ const FORMAT_NAMES = {
 
 const ADD_SELECT_ID = 'mbc-type-columns-add';
 
+// Below this width the builder switches from a table to a stacked list.
+const COMPACT_WIDTH = 640;
+
 export default function App({ boot }) {
   const attributes = new Map(boot.attributes.map((attr) => [attr.id, attr]));
   const [columns, setColumns] = useState(() =>
@@ -28,6 +31,22 @@ export default function App({ boot }) {
   const [addId, setAddId] = useState('');
   const [focus, setFocus] = useState(null);
   const buttons = useRef({});
+  const rootRef = useRef();
+  const [compact, setCompact] = useState(false);
+
+  // Narrow spaces (the add form's column, phones) get a stacked list
+  // instead of the wide table.
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root || !window.ResizeObserver) {
+      return undefined;
+    }
+    const observer = new window.ResizeObserver(([entry]) =>
+      setCompact(entry.contentRect.width < COMPACT_WIDTH),
+    );
+    observer.observe(root);
+    return () => observer.disconnect();
+  }, []);
   const saved = useRef(null);
   const submitting = useRef(false);
 
@@ -172,7 +191,7 @@ export default function App({ boot }) {
     ...shown.filter((column) => column.attr.format === 'button'),
   ];
   const headingOf = (column) => column.label.trim() || column.attr.title;
-  const phoneList = shown
+  const phoneList = ordered
     .filter((column) => column.phone)
     .map((column) =>
       column.attr.format === 'button'
@@ -180,8 +199,152 @@ export default function App({ boot }) {
         : headingOf(column),
     );
 
+  // Controls shared by the wide table and the compact list.
+  const moveButtons = (column, i, attr) => (
+    <div className="mbc-type-columns__move">
+      <Button
+        size="small"
+        icon={chevronUp}
+        label={sprintf(
+          /* translators: %s: attribute name. */
+          __('Move %s up', 'mbc-product-table'),
+          attr.title,
+        )}
+        onClick={() => move(i, -1)}
+        disabled={i === 0}
+        accessibleWhenDisabled
+        ref={(el) => (buttons.current[`${column.id}-up`] = el)}
+      />
+      <Button
+        size="small"
+        icon={chevronDown}
+        label={sprintf(
+          /* translators: %s: attribute name. */
+          __('Move %s down', 'mbc-product-table'),
+          attr.title,
+        )}
+        onClick={() => move(i, 1)}
+        disabled={i === columns.length - 1}
+        accessibleWhenDisabled
+        ref={(el) => (buttons.current[`${column.id}-down`] = el)}
+      />
+    </div>
+  );
+
+  const removeButton = (column, i, attr) => (
+    <Button
+      variant="link"
+      isDestructive
+      className="mbc-type-columns__remove"
+      aria-label={sprintf(
+        /* translators: %s: attribute name. */
+        __('Remove %s', 'mbc-product-table'),
+        attr.title,
+      )}
+      onClick={() => remove(i)}
+      ref={(el) => (buttons.current[`${column.id}-remove`] = el)}
+    >
+      {__('Remove', 'mbc-product-table')}
+    </Button>
+  );
+
+  const headingField = (column, i, attr, visibleLabel) => (
+    <TextControl
+      __next40pxDefaultSize
+      __nextHasNoMarginBottom
+      label={
+        visibleLabel ? (
+          <>
+            {__('Column heading on site', 'mbc-product-table')}
+            <span className="mbc-sr-only">
+              {sprintf(
+                /* translators: %s: attribute name. */
+                __(' for %s', 'mbc-product-table'),
+                attr.title,
+              )}
+            </span>
+          </>
+        ) : (
+          sprintf(
+            /* translators: %s: attribute name. */
+            __('Heading for %s', 'mbc-product-table'),
+            attr.title,
+          )
+        )
+      }
+      hideLabelFromVision={!visibleLabel}
+      value={column.label}
+      onChange={(label) => update(i, { label })}
+      help={
+        attr.format === 'button'
+          ? __(
+              'Not shown on the site. Used as the button text when a product has none.',
+              'mbc-product-table',
+            )
+          : sprintf(
+              /* translators: %s: attribute name. */
+              __('Leave blank to use “%s”.', 'mbc-product-table'),
+              attr.title,
+            )
+      }
+    />
+  );
+
+  const toggle = (kind, column, i, attr, visibleLabel) => {
+    const isPhone = kind === 'phone';
+    const full = sprintf(
+      isPhone
+        ? /* translators: %s: attribute name. */
+          __('Show %s on phone', 'mbc-product-table')
+        : /* translators: %s: attribute name. */
+          __('Show %s in the table', 'mbc-product-table'),
+      attr.title,
+    );
+    return (
+      <ToggleControl
+        __nextHasNoMarginBottom
+        label={
+          visibleLabel ? (
+            <>
+              {isPhone
+                ? __('Show on phone', 'mbc-product-table')
+                : __('Visible', 'mbc-product-table')}
+              <span className="mbc-sr-only"> ({attr.title})</span>
+            </>
+          ) : (
+            <span className="mbc-sr-only">{full}</span>
+          )
+        }
+        checked={isPhone ? column.phone : column.visible}
+        disabled={isPhone && !column.visible}
+        onChange={(value) => update(i, { [kind]: value })}
+      />
+    );
+  };
+
+  const titleField = (visibleLabel) => (
+    <TextControl
+      __next40pxDefaultSize
+      __nextHasNoMarginBottom
+      name="mbc_title_label"
+      label={__('Product name column heading', 'mbc-product-table')}
+      hideLabelFromVision={!visibleLabel}
+      value={titleLabel}
+      onChange={setTitleLabel}
+      help={sprintf(
+        /* translators: %s: default heading. */
+        __('Leave blank to use “%s”.', 'mbc-product-table'),
+        boot.defaultTitleText,
+      )}
+    />
+  );
+
+  const empty = (
+    <>{__('No columns yet. Add an attribute below.', 'mbc-product-table')}</>
+  );
+
   return (
-    <div className="mbc-type-columns">
+    <div className="mbc-type-columns" ref={rootRef}>
       <input type="hidden" name="mbc_columns_loaded" value="1" />
       {columns.map((column, i) => (
         <span key={column.id} hidden>
@@ -227,195 +390,120 @@ export default function App({ boot }) {
         )}
       </p>
 
-      <div
-        className="mbc-type-columns__scroll"
-        role="region"
-        tabIndex={0}
-        aria-label={__('Table columns', 'mbc-product-table')}
-      >
-        <table className="widefat mbc-type-columns__table">
-          <thead>
-            <tr>
-              <th scope="col" className="mbc-type-columns__order">
-                {__('Order', 'mbc-product-table')}
-              </th>
-              <th scope="col">{__('Attribute', 'mbc-product-table')}</th>
-              <th scope="col">
-                {__('Column heading on site', 'mbc-product-table')}
-              </th>
-              <th scope="col" className="mbc-type-columns__format">
-                {__('Format', 'mbc-product-table')}
-              </th>
-              <th scope="col" className="mbc-type-columns__toggle">
-                {__('Visible', 'mbc-product-table')}
-              </th>
-              <th scope="col" className="mbc-type-columns__toggle">
-                {__('Show on phone', 'mbc-product-table')}
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr className="mbc-type-columns__fixed">
-              <td>{__('Fixed', 'mbc-product-table')}</td>
-              <th scope="row">{__('Product name', 'mbc-product-table')}</th>
-              <td>
-                <TextControl
-                  __next40pxDefaultSize
-                  __nextHasNoMarginBottom
-                  name="mbc_title_label"
-                  label={__('Product name column heading', 'mbc-product-table')}
-                  hideLabelFromVision
-                  value={titleLabel}
-                  onChange={setTitleLabel}
-                  help={sprintf(
-                    /* translators: %s: default heading. */
-                    __('Leave blank to use “%s”.', 'mbc-product-table'),
-                    boot.defaultTitleText,
-                  )}
-                />
-              </td>
-              <td>{FORMAT_NAMES.text}</td>
-              <td>{__('Always', 'mbc-product-table')}</td>
-              <td>{__('Always', 'mbc-product-table')}</td>
-            </tr>
-            {columns.map((column, i) => {
-              const attr = attributes.get(column.id);
-              const isButton = attr.format === 'button';
-              return (
-                <tr key={column.id}>
-                  <td>
-                    <div className="mbc-type-columns__move">
-                      <Button
-                        size="small"
-                        icon={chevronUp}
-                        label={sprintf(
-                          /* translators: %s: attribute name. */
-                          __('Move %s up', 'mbc-product-table'),
-                          attr.title,
+      {compact ? (
+        <>
+          <div className="mbc-type-columns__title-field">
+            {titleField(true)}
+          </div>
+          {columns.length ? (
+            <ul className="mbc-type-columns__list">
+              {columns.map((column, i) => {
+                const attr = attributes.get(column.id);
+                return (
+                  <li key={column.id} className="mbc-type-columns__item">
+                    <div className="mbc-type-columns__item-head">
+                      <div>
+                        <strong className="mbc-type-columns__name">
+                          {attr.title}
+                        </strong>
+                        {attr.managed && (
+                          <Badge>
+                            {__('Managed rate', 'mbc-product-table')}
+                          </Badge>
                         )}
-                        onClick={() => move(i, -1)}
-                        disabled={i === 0}
-                        accessibleWhenDisabled
-                        ref={(el) => (buttons.current[`${column.id}-up`] = el)}
-                      />
-                      <Button
-                        size="small"
-                        icon={chevronDown}
-                        label={sprintf(
-                          /* translators: %s: attribute name. */
-                          __('Move %s down', 'mbc-product-table'),
-                          attr.title,
-                        )}
-                        onClick={() => move(i, 1)}
-                        disabled={i === columns.length - 1}
-                        accessibleWhenDisabled
-                        ref={(el) =>
-                          (buttons.current[`${column.id}-down`] = el)
-                        }
-                      />
+                        <span className="mbc-type-columns__format-note">
+                          {FORMAT_NAMES[attr.format] || attr.format}
+                        </span>
+                      </div>
+                      {moveButtons(column, i, attr)}
                     </div>
-                  </td>
-                  <th scope="row">
-                    <span className="mbc-type-columns__name">{attr.title}</span>
-                    {attr.managed && (
-                      <Badge>{__('Managed rate', 'mbc-product-table')}</Badge>
-                    )}
-                    <Button
-                      variant="link"
-                      isDestructive
-                      className="mbc-type-columns__remove"
-                      aria-label={sprintf(
-                        /* translators: %s: attribute name. */
-                        __('Remove %s', 'mbc-product-table'),
-                        attr.title,
+                    {headingField(column, i, attr, true)}
+                    <div className="mbc-type-columns__item-foot">
+                      <div className="mbc-type-columns__toggles">
+                        {toggle('visible', column, i, attr, true)}
+                        {toggle('phone', column, i, attr, true)}
+                      </div>
+                      {removeButton(column, i, attr)}
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <p className="mbc-type-columns__empty mbc-type-columns__empty--list">
+              {empty}
+            </p>
+          )}
+        </>
+      ) : (
+        <div
+          className="mbc-type-columns__scroll"
+          role="region"
+          tabIndex={0}
+          aria-label={__('Table columns', 'mbc-product-table')}
+        >
+          <table className="widefat mbc-type-columns__table">
+            <thead>
+              <tr>
+                <th scope="col" className="mbc-type-columns__order">
+                  {__('Order', 'mbc-product-table')}
+                </th>
+                <th scope="col">{__('Attribute', 'mbc-product-table')}</th>
+                <th scope="col">
+                  {__('Column heading on site', 'mbc-product-table')}
+                </th>
+                <th scope="col" className="mbc-type-columns__format">
+                  {__('Format', 'mbc-product-table')}
+                </th>
+                <th scope="col" className="mbc-type-columns__toggle">
+                  {__('Visible', 'mbc-product-table')}
+                </th>
+                <th scope="col" className="mbc-type-columns__toggle">
+                  {__('Show on phone', 'mbc-product-table')}
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr className="mbc-type-columns__fixed">
+                <td>{__('Fixed', 'mbc-product-table')}</td>
+                <th scope="row">{__('Product name', 'mbc-product-table')}</th>
+                <td>{titleField(false)}</td>
+                <td>{FORMAT_NAMES.text}</td>
+                <td>{__('Always', 'mbc-product-table')}</td>
+                <td>{__('Always', 'mbc-product-table')}</td>
+              </tr>
+              {columns.map((column, i) => {
+                const attr = attributes.get(column.id);
+                return (
+                  <tr key={column.id}>
+                    <td>{moveButtons(column, i, attr)}</td>
+                    <th scope="row">
+                      <span className="mbc-type-columns__name">
+                        {attr.title}
+                      </span>
+                      {attr.managed && (
+                        <Badge>{__('Managed rate', 'mbc-product-table')}</Badge>
                       )}
-                      onClick={() => remove(i)}
-                      ref={(el) =>
-                        (buttons.current[`${column.id}-remove`] = el)
-                      }
-                    >
-                      {__('Remove', 'mbc-product-table')}
-                    </Button>
-                  </th>
-                  <td>
-                    <TextControl
-                      __next40pxDefaultSize
-                      __nextHasNoMarginBottom
-                      label={sprintf(
-                        /* translators: %s: attribute name. */
-                        __('Heading for %s', 'mbc-product-table'),
-                        attr.title,
-                      )}
-                      hideLabelFromVision
-                      value={column.label}
-                      onChange={(label) => update(i, { label })}
-                      help={
-                        isButton
-                          ? __(
-                              'Not shown on the site. Used as the button text when a product has none.',
-                              'mbc-product-table',
-                            )
-                          : sprintf(
-                              /* translators: %s: attribute name. */
-                              __(
-                                'Leave blank to use “%s”.',
-                                'mbc-product-table',
-                              ),
-                              attr.title,
-                            )
-                      }
-                    />
-                  </td>
-                  <td>{FORMAT_NAMES[attr.format] || attr.format}</td>
-                  <td>
-                    <ToggleControl
-                      __nextHasNoMarginBottom
-                      label={
-                        <span className="mbc-sr-only">
-                          {sprintf(
-                            /* translators: %s: attribute name. */
-                            __('Show %s in the table', 'mbc-product-table'),
-                            attr.title,
-                          )}
-                        </span>
-                      }
-                      checked={column.visible}
-                      onChange={(visible) => update(i, { visible })}
-                    />
-                  </td>
-                  <td>
-                    <ToggleControl
-                      __nextHasNoMarginBottom
-                      label={
-                        <span className="mbc-sr-only">
-                          {sprintf(
-                            /* translators: %s: attribute name. */
-                            __('Show %s on phone', 'mbc-product-table'),
-                            attr.title,
-                          )}
-                        </span>
-                      }
-                      checked={column.phone}
-                      disabled={!column.visible}
-                      onChange={(phone) => update(i, { phone })}
-                    />
+                      {removeButton(column, i, attr)}
+                    </th>
+                    <td>{headingField(column, i, attr, false)}</td>
+                    <td>{FORMAT_NAMES[attr.format] || attr.format}</td>
+                    <td>{toggle('visible', column, i, attr, false)}</td>
+                    <td>{toggle('phone', column, i, attr, false)}</td>
+                  </tr>
+                );
+              })}
+              {!columns.length && (
+                <tr>
+                  <td colSpan={6} className="mbc-type-columns__empty">
+                    {empty}
                   </td>
                 </tr>
-              );
-            })}
-            {!columns.length && (
-              <tr>
-                <td colSpan={6} className="mbc-type-columns__empty">
-                  {__(
-                    'No columns yet. Add an attribute below.',
-                    'mbc-product-table',
-                  )}
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
-      </div>
+              )}
+            </tbody>
+          </table>
+        </div>
+      )}
 
       <div className="mbc-type-columns__add">
         {unused.length ? (
@@ -465,43 +553,45 @@ export default function App({ boot }) {
 
       <div className="mbc-type-columns__preview">
         <h3>{__('Header preview', 'mbc-product-table')}</h3>
-        <div className="mbc-preview">
-          <div className="mbc-pt mbc-pt--standard" aria-hidden="true">
-            <div className="mbc-pt__table-wrap">
-              <table className="mbc-pt__table">
-                <thead>
-                  <tr>
-                    <th scope="col" className="mbc-pt__col-name">
-                      {titleText}
-                    </th>
-                    {ordered.map((column) => (
-                      <th
-                        scope="col"
-                        key={column.id}
-                        className={
-                          column.attr.format === 'button'
-                            ? 'mbc-pt__col-action'
-                            : `mbc-pt__cell mbc-pt__cell--${column.attr.format}`
-                        }
-                      >
-                        {column.attr.format === 'button' ? null : (
-                          <>
-                            {headingOf(column)}
-                            {column.attr.footnote_marker && (
-                              <sup className="mbc-pt__fn-ref">
-                                {column.attr.footnote_marker}
-                              </sup>
-                            )}
-                          </>
-                        )}
+        {!compact && (
+          <div className="mbc-preview">
+            <div className="mbc-pt mbc-pt--standard" aria-hidden="true">
+              <div className="mbc-pt__table-wrap">
+                <table className="mbc-pt__table">
+                  <thead>
+                    <tr>
+                      <th scope="col" className="mbc-pt__col-name">
+                        {titleText}
                       </th>
-                    ))}
-                  </tr>
-                </thead>
-              </table>
+                      {ordered.map((column) => (
+                        <th
+                          scope="col"
+                          key={column.id}
+                          className={
+                            column.attr.format === 'button'
+                              ? 'mbc-pt__col-action'
+                              : `mbc-pt__cell mbc-pt__cell--${column.attr.format}`
+                          }
+                        >
+                          {column.attr.format === 'button' ? null : (
+                            <>
+                              {headingOf(column)}
+                              {column.attr.footnote_marker && (
+                                <sup className="mbc-pt__fn-ref">
+                                  {column.attr.footnote_marker}
+                                </sup>
+                              )}
+                            </>
+                          )}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                </table>
+              </div>
             </div>
           </div>
-        </div>
+        )}
         <p className="mbc-muted">
           {[
             sprintf(

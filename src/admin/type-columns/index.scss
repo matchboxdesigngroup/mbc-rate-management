@@ -192,3 +192,99 @@
 	display: block !important;
 	overflow-x: auto;
 }
+
+// Compact layout: one bordered row per column, like a list table on phones.
+.mbc-type-columns__list {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	background: #fff;
+	border: 1px solid $mbc-line;
+}
+
+.mbc-type-columns__item {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	margin: 0;
+	padding: 12px;
+
+	& + & {
+		border-top: 1px solid $mbc-soft-line;
+	}
+
+	.components-base-control__label {
+		font-size: 12px;
+		font-weight: 400;
+		text-transform: none;
+		color: $mbc-muted;
+	}
+
+	.components-base-control__help {
+		margin: 4px 0 0;
+		font-size: 12px;
+	}
+}
+
+.mbc-type-columns__item-head,
+.mbc-type-columns__item-foot {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 8px;
+}
+
+.mbc-type-columns__item-foot {
+	flex-wrap: wrap;
+	align-items: center;
+
+	.mbc-type-columns__remove {
+		margin: 0;
+	}
+}
+
+.mbc-type-columns__item .mbc-type-columns__name {
+	display: inline;
+	margin: 0 6px 0 0;
+}
+
+.mbc-type-columns__format-note {
+	display: block;
+	font-size: 12px;
+	color: $mbc-muted;
+}
+
+.mbc-type-columns__toggles {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px 20px;
+
+	.components-toggle-control .components-base-control__field {
+		margin: 0;
+	}
+
+	.components-toggle-control__label,
+	.components-toggle-control label {
+		font-size: 13px;
+		color: $mbc-ink;
+	}
+}
+
+.mbc-type-columns__title-field .components-base-control__label {
+	font-weight: 600;
+	text-transform: none;
+	font-size: 13px;
+}
+
+.mbc-type-columns__empty--list {
+	margin: 0;
+	padding: 12px;
+	background: #fff;
+	border: 1px solid $mbc-line;
+	color: $mbc-muted;
+}
+
+// The add form puts the select and button on one line, full width.
+.mbc-type-columns__add .components-base-control {
+	flex: 1 1 200px;
+}
