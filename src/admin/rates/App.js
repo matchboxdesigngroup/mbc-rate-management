@@ -15,7 +15,6 @@ import {
   apyBelowRate,
   cleanInput,
   findApyPair,
-  plausibility,
   toDisplay,
   validate,
 } from '../shared/values';
@@ -489,7 +488,7 @@ export default function App({ boot }) {
 }
 
 /**
- * Lists every change before publishing, with any typo warnings.
+ * Lists every change before publishing.
  *
  * @param {Object}   props           Props.
  * @param {Object[]} props.changes    Changes.
@@ -499,9 +498,6 @@ export default function App({ boot }) {
  * @return {Element} Modal.
  */
 function ConfirmModal({ changes, emailReady, onConfirm, onCancel }) {
-  const warnings = changes.filter((change) =>
-    plausibility(change.value, change.original, change.column.format),
-  ).length;
   return (
     <Modal
       title={__('Publish these rates?', 'mbc-product-table')}
@@ -519,20 +515,6 @@ function ConfirmModal({ changes, emailReady, onConfirm, onCancel }) {
               'mbc-product-table',
             )}
       </p>
-      {warnings > 0 && (
-        <Notice status="warning" isDismissible={false}>
-          {sprintf(
-            /* translators: %d: number of rates. */
-            _n(
-              '%d rate looks unusual. Check it before publishing.',
-              '%d rates look unusual. Check them before publishing.',
-              warnings,
-              'mbc-product-table',
-            ),
-            warnings,
-          )}
-        </Notice>
-      )}
       <table className="widefat striped mbc-rates__confirm-table">
         <thead>
           <tr>
@@ -542,25 +524,17 @@ function ConfirmModal({ changes, emailReady, onConfirm, onCancel }) {
           </tr>
         </thead>
         <tbody>
-          {changes.map((change) => {
-            const warning = plausibility(
-              change.value,
-              change.original,
-              change.column.format,
-            );
-            return (
-              <tr key={change.key}>
-                <th scope="row">{changeName(change)}</th>
-                <td>{summaryValue(change.original, change.column.format)}</td>
-                <td>
-                  <strong>
-                    {summaryValue(change.value, change.column.format)}
-                  </strong>
-                  {warning && <FieldNote tone="warning">{warning}</FieldNote>}
-                </td>
-              </tr>
-            );
-          })}
+          {changes.map((change) => (
+            <tr key={change.key}>
+              <th scope="row">{changeName(change)}</th>
+              <td>{summaryValue(change.original, change.column.format)}</td>
+              <td>
+                <strong>
+                  {summaryValue(change.value, change.column.format)}
+                </strong>
+              </td>
+            </tr>
+          ))}
         </tbody>
       </table>
       <div className="mbc-rates__confirm-actions">
@@ -799,8 +773,6 @@ function RateCell({ cell, value, error, lowApy, setValue, disabled }) {
     .filter(Boolean)
     .join(', ');
   const noteId = `mbc-note-${cell.key.replace(/:/g, '-')}`;
-  const unusual =
-    changed && !error ? plausibility(value, cell.original, column.format) : '';
   const hasNote = changed || error || lowApy;
 
   return (
@@ -829,7 +801,6 @@ function RateCell({ cell, value, error, lowApy, setValue, disabled }) {
           </FieldNote>
         )}
         {error && <FieldNote tone="error">{error}</FieldNote>}
-        {unusual && <FieldNote tone="warning">{unusual}</FieldNote>}
         {lowApy && !error && (
           <FieldNote tone="warning">
             {__('APY is usually ≥ the interest rate', 'mbc-product-table')}

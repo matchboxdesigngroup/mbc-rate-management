@@ -134,29 +134,3 @@ export function padDecimals(number) {
   const [whole, decimals = ''] = number.split('.');
   return `${whole}.${decimals.padEnd(2, '0')}`;
 }
-
-/**
- * Warning for a rate that looks like a typo, e.g. 41.5 for 4.15, or ''.
- * Doesn't block publishing.
- *
- * @param {string} value    Displayed value.
- * @param {string} original Displayed value before editing.
- * @param {string} format   Column format.
- * @return {string} Message.
- */
-export function plausibility(value, original, format) {
-  if (format !== 'percent' || !RATE_PATTERN.test(value.trim())) {
-    return '';
-  }
-  const next = parseFloat(value);
-  if (next > 15) {
-    return 'Over 15%. Check the decimal point.';
-  }
-  if (RATE_PATTERN.test(original.trim())) {
-    const before = parseFloat(original);
-    if (Math.abs(next - before) > 1) {
-      return `Big change from ${original}%. Check before publishing.`;
-    }
-  }
-  return '';
-}

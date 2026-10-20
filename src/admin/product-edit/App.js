@@ -12,7 +12,7 @@ import { Icon, check } from '@wordpress/icons';
 import AffixField from '../shared/AffixField';
 import Badge from '../shared/Badge';
 import FieldNote from '../shared/FieldNote';
-import { cleanInput, plausibility, validate } from '../shared/values';
+import { cleanInput, validate } from '../shared/values';
 import Preview from './Preview';
 import { buttonValue, displayValue, missingLabels, storedValue } from './rows';
 
@@ -215,10 +215,6 @@ export default function App({ boot }) {
     addTierRef.current?.focus();
   };
 
-  // The value a field had when the page loaded, for "big change" warnings.
-  const originalValue = (rowIndex, column) =>
-    boot.rows[rowIndex] ? displayValue(boot.rows[rowIndex], column) : '';
-
   // Visible value columns left empty in a tier.
   const tierEmpty = (row) =>
     valueColumns
@@ -354,7 +350,6 @@ export default function App({ boot }) {
               key={column.id}
               column={column}
               value={displayValue(rows[0], column)}
-              original={originalValue(0, column)}
               onChange={(value) => setText(0, column, value)}
             />
           ))}
@@ -434,7 +429,6 @@ export default function App({ boot }) {
                       key={column.id}
                       column={column}
                       value={displayValue(row, column)}
-                      original={originalValue(rowIndex, column)}
                       onChange={(value) => setText(rowIndex, column, value)}
                       labelSuffix={name}
                     />
@@ -534,17 +528,12 @@ export default function App({ boot }) {
  * @param {Object}   props             Props.
  * @param {Object}   props.column      Column.
  * @param {string}   props.value       Displayed value.
- * @param {string}   props.original    Value when the page loaded.
  * @param {Function} props.onChange    Change the value.
  * @param {string}   props.labelSuffix Tier name, for screen readers.
  * @return {Element} Field.
  */
-function ValueField({ column, value, original, onChange, labelSuffix = '' }) {
+function ValueField({ column, value, onChange, labelSuffix = '' }) {
   const message = validate(value, column.format);
-  const unusual =
-    !message && value !== original
-      ? plausibility(value, original, column.format)
-      : '';
   const noteId = `mbc-field-${column.id}-${labelSuffix.replace(/\W+/g, '')}`;
   return (
     <div className="mbc-rate-details__field">
@@ -568,11 +557,11 @@ function ValueField({ column, value, original, onChange, labelSuffix = '' }) {
         value={value}
         onChange={onChange}
         aria-invalid={message ? true : undefined}
-        aria-describedby={message || unusual ? noteId : undefined}
+        aria-describedby={message ? noteId : undefined}
       />
-      {(message || unusual) && (
-        <FieldNote id={noteId} tone={message ? 'error' : 'warning'}>
-          {message || unusual}
+      {message && (
+        <FieldNote id={noteId} tone="error">
+          {message}
         </FieldNote>
       )}
     </div>
