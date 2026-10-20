@@ -46,6 +46,7 @@ class MBC_Product_Meta {
 	private function init_hooks() {
 		add_action( 'add_meta_boxes', array( $this, 'add_meta_boxes' ) );
 		add_action( 'save_post_product', array( $this, 'save_meta_box_data' ) );
+		add_action( 'admin_notices', array( $this, 'render_save_errors' ) );
 		add_action( 'init', array( $this, 'add_manage_rates_to_admin' ) );
 		add_action( 'init', array( $this, 'create_rates_editor_role' ) );
 		add_action( 'init', array( $this, 'update_existing_roles' ) );
@@ -140,34 +141,6 @@ class MBC_Product_Meta {
 	}
 
 	/**
-	 * Get all product attributes that are marked as managed rates.
-	 *
-	 * @return array Map of attribute ID => attribute title.
-	 */
-	private function get_managed_attribute_ids() {
-		$managed_attributes = get_posts(
-			array(
-				'post_type'      => 'product-attribute',
-				'posts_per_page' => -1,
-				'meta_query'     => array(
-					array(
-						'key'     => 'managed_rate',
-						'value'   => '1',
-						'compare' => '=',
-					),
-				),
-			)
-		);
-
-		$managed_attribute_ids = array();
-		foreach ( $managed_attributes as $attr ) {
-			$managed_attribute_ids[ $attr->ID ] = $attr->post_title;
-		}
-
-		return $managed_attribute_ids;
-	}
-
-	/**
 	 * Render the rates management page.
 	 *
 	 * The page is a React app (src/admin/rates) that reads and publishes rates
@@ -254,23 +227,6 @@ class MBC_Product_Meta {
 	}
 
 	/**
-	 * Get the managed values of a product's rows, for change detection.
-	 *
-	 * @param mixed $data Saved `product_attributes_data`.
-	 * @return array[] Managed values per row.
-	 */
-	private function get_managed_values( $data ) {
-		$rows    = isset( $data['rows'] ) && is_array( $data['rows'] ) ? array_values( array_filter( $data['rows'], 'is_array' ) ) : array();
-		$managed = array_keys( $this->get_managed_attribute_ids() );
-		$values  = array();
-		foreach ( $rows as $row ) {
-			$values[] = array_intersect_key( $row, array_flip( $managed ) );
-		}
-
-		return $values;
-	}
-
-	/**
 	 * Save meta box data.
 	 *
 	 * @param int $post_id The post ID.
@@ -315,14 +271,15 @@ class MBC_Product_Meta {
 			$type_ids = wp_list_pluck( $product_types, 'term_id' );
 		}
 
-		// Get the product type's attributes, in column order.
-		$attribute_ids = array();
+		// Get the product type's columns, in column order.
+		$columns = array();
 		foreach ( $type_ids as $type_id ) {
-			$attribute_ids = array_merge( $attribute_ids, mbc_get_type_attribute_ids( $type_id ) );
+			foreach ( mbc_get_type_columns( $type_id ) as $column ) {
+				$columns[ $column['id'] ] = $column;
+			}
 		}
-		$attribute_ids = array_unique( $attribute_ids );
 
-		if ( empty( $attribute_ids ) ) {
+		if ( empty( $columns ) ) {
 			return;
 		}
 
@@ -341,33 +298,57 @@ class MBC_Product_Meta {
 			'enable_repeater' => false,
 		);
 
-		// Get the submitted attributes data.
-		if ( isset( $_POST['product_attributes_data'] ) && is_array( $_POST['product_attributes_data'] ) && isset( $_POST['product_attributes_data']['rows'] ) ) {
-			$product_attributes = wp_unslash( $_POST['product_attributes_data']['rows'] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Sanitized per field below.
+		// Managed rates go through the same checks as the Rates page. An invalid
+		// one keeps its previous value and is reported after the save.
+		$errors = array();
 
-			foreach ( $product_attributes as $row_index => $row_data ) {
-				// Start with the existing row data if it exists, otherwise empty array.
-				$existing_row = isset( $existing_meta['rows'][ $row_index ] ) ? $existing_meta['rows'][ $row_index ] : array();
-				$row          = $existing_row;
-				foreach ( $attribute_ids as $attr_id ) {
-					if ( isset( $row_data[ $attr_id ] ) ) {
-						$data_type = get_field( 'data_type', $attr_id );
-						if ( 'button' === $data_type ) {
-							$row[ $attr_id ] = array(
-								'text'      => isset( $row_data[ $attr_id ]['text'] ) ? sanitize_text_field( $row_data[ $attr_id ]['text'] ) : '',
-								'url'       => isset( $row_data[ $attr_id ]['url'] ) ? esc_url_raw( $row_data[ $attr_id ]['url'] ) : '',
-								'newWindow' => isset( $row_data[ $attr_id ]['newWindow'] ),
-							);
-						} else {
-							$row[ $attr_id ] = sanitize_text_field( $row_data[ $attr_id ] );
-						}
-					}
+		$product_attributes = wp_unslash( $_POST['product_attributes_data']['rows'] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Sanitized per field below.
+		foreach ( $product_attributes as $row_index => $row_data ) {
+			// Start with the existing row data if it exists, otherwise empty array.
+			$existing_row = isset( $existing_meta['rows'][ $row_index ] ) && is_array( $existing_meta['rows'][ $row_index ] ) ? $existing_meta['rows'][ $row_index ] : array();
+			$row          = $existing_row;
+			foreach ( $columns as $attr_id => $column ) {
+				if ( ! isset( $row_data[ $attr_id ] ) ) {
 					// If not set, leave the existing value untouched.
+					continue;
 				}
-				if ( ! empty( $row ) ) {
-					$data['rows'][ $row_index ] = $row;
+
+				if ( 'button' === $column['data_type'] ) {
+					$row[ $attr_id ] = array(
+						'text'      => isset( $row_data[ $attr_id ]['text'] ) ? sanitize_text_field( $row_data[ $attr_id ]['text'] ) : '',
+						'url'       => isset( $row_data[ $attr_id ]['url'] ) ? esc_url_raw( $row_data[ $attr_id ]['url'] ) : '',
+						'newWindow' => isset( $row_data[ $attr_id ]['newWindow'] ),
+					);
+					continue;
 				}
+
+				$value = is_scalar( $row_data[ $attr_id ] ) ? (string) $row_data[ $attr_id ] : '';
+				if ( ! $column['managed'] ) {
+					$row[ $attr_id ] = sanitize_text_field( $value );
+					continue;
+				}
+
+				$old       = mbc_get_row_text( $existing_row, $attr_id );
+				$formatted = mbc_format_rate_value( $value, $column['format'] );
+				if ( is_wp_error( $formatted ) ) {
+					$errors[] = sprintf(
+						/* translators: 1: attribute name, 2: entered value, 3: kept value. */
+						__( '%1$s: “%2$s” isn’t a valid rate, so %3$s was kept.', 'mbc-product-table' ),
+						$column['title'] . ( $row_index > 0 ? ' ' . sprintf( /* translators: %d: tier number. */ __( '(tier %d)', 'mbc-product-table' ), $row_index + 1 ) : '' ),
+						sanitize_text_field( $value ),
+						'' !== $old ? $old : __( 'the empty value', 'mbc-product-table' )
+					);
+					if ( '' !== $old ) {
+						$row[ $attr_id ] = $old;
+					} else {
+						unset( $row[ $attr_id ] );
+					}
+					continue;
+				}
+				// Unchanged numbers keep their stored form ("3%" stays "3%").
+				$row[ $attr_id ] = mbc_format_rate_value( $old, $column['format'] ) === $formatted ? $old : $formatted;
 			}
+			$data['rows'][] = $row;
 		}
 
 		// If no rows were added, add an empty row.
@@ -376,7 +357,6 @@ class MBC_Product_Meta {
 		}
 
 		// Rows beyond the first are balance tiers.
-		$data['rows']            = array_values( $data['rows'] );
 		$data['enable_repeater'] = count( $data['rows'] ) > 1;
 
 		// Store a copy of old data for comparison.
@@ -385,40 +365,86 @@ class MBC_Product_Meta {
 		// Update the meta field.
 		update_post_meta( $post_id, 'product_attributes_data', $data );
 
-		// Record who changed the rates, for the Rates page.
-		if ( $this->get_managed_values( $data ) !== $this->get_managed_values( $old_data ) ) {
-			mbc_record_rate_change( $post_id );
+		if ( $errors ) {
+			set_transient( 'mbc_rate_save_errors_' . get_current_user_id(), $errors, MINUTE_IN_SECONDS * 5 );
 		}
 
-		// Compare old and new data.
-		if ( serialize( $data ) !== serialize( $old_data ) ) {
-			$user           = wp_get_current_user();
-			$user_email     = $user && $user->exists() ? $user->user_email : 'Unknown';
-			$dt             = new DateTime( 'now', new DateTimeZone( 'America/Chicago' ) );
-			$date_formatted = $dt->format( 'F j, Y' );
-			$time_formatted = $dt->format( 'g:i a' );
-			$product_title  = html_entity_decode( get_the_title( $post_id ), ENT_QUOTES | ENT_HTML5 );
-			$message        = "Change Notification\n\n";
-			$message       .= "Product: {$product_title}\n";
-			$message       .= "Date Modified: {$date_formatted} at {$time_formatted} (Central Time)\n";
-			$message       .= "Updated by: {$user_email}\n\n";
-			$message       .= "Rates:\n";
-			foreach ( $this->get_managed_attribute_ids() as $attr_id => $attr_title ) {
-				$old_val  = isset( $old_data['rows'][0][ $attr_id ] ) ? $old_data['rows'][0][ $attr_id ] : '';
-				$new_val  = isset( $data['rows'][0][ $attr_id ] ) ? $data['rows'][0][ $attr_id ] : '';
-				$changed  = ( $old_val !== $new_val ) ? 'Changed' : 'No change';
-				$message .= "- {$attr_title}: Old: {$old_val} → New: {$new_val} [{$changed}]\n";
+		// Only rate changes are recorded and emailed.
+		$managed = array_filter(
+			$columns,
+			function ( $column ) {
+				return $column['managed'] && 'button' !== $column['data_type'];
 			}
-			$to   = get_option( 'mbc_to_emails', '' );
-			$from = $this->get_from_email_address();
-			if ( ! empty( $to ) && ! empty( $from ) ) {
-				$headers       = array( 'From: ' . $from );
-				$subject       = 'Product Rate Changed: ' . html_entity_decode( get_the_title( $post_id ), ENT_QUOTES | ENT_HTML5 );
-				$product_types = get_the_terms( $post_id, 'product-type' );
-				$type_name     = $product_types && ! is_wp_error( $product_types ) ? $product_types[0]->name : 'Unknown Type';
-				wp_mail( $to, $subject, $message, $headers );
+		);
+		$old_rows = isset( $old_data['rows'] ) && is_array( $old_data['rows'] ) ? array_values( array_filter( $old_data['rows'], 'is_array' ) ) : array();
+		$lines    = array();
+		$changed  = false;
+		$count    = max( count( $old_rows ), count( $data['rows'] ) );
+		for ( $i = 0; $i < $count; $i++ ) {
+			foreach ( $managed as $attr_id => $column ) {
+				$old_val = isset( $old_rows[ $i ] ) ? mbc_get_row_text( $old_rows[ $i ], $attr_id ) : '';
+				$new_val = isset( $data['rows'][ $i ] ) ? mbc_get_row_text( $data['rows'][ $i ], $attr_id ) : '';
+				if ( $old_val !== $new_val ) {
+					$changed = true;
+				}
+				$name    = $column['title'] . ( $i > 0 ? ' (tier ' . ( $i + 1 ) . ')' : '' );
+				$lines[] = "- {$name}: Old: {$old_val} → New: {$new_val} [" . ( $old_val !== $new_val ? 'Changed' : 'No change' ) . ']';
 			}
 		}
+
+		if ( ! $changed ) {
+			return;
+		}
+
+		// Record who changed the rates, for the Rates page.
+		mbc_record_rate_change( $post_id );
+
+		$user           = wp_get_current_user();
+		$user_email     = $user && $user->exists() ? $user->user_email : 'Unknown';
+		$dt             = new DateTime( 'now', new DateTimeZone( 'America/Chicago' ) );
+		$date_formatted = $dt->format( 'F j, Y' );
+		$time_formatted = $dt->format( 'g:i a' );
+		$product_title  = html_entity_decode( get_the_title( $post_id ), ENT_QUOTES | ENT_HTML5 );
+		$message        = "Change Notification\n\n";
+		$message       .= "Product: {$product_title}\n";
+		$message       .= "Date Modified: {$date_formatted} at {$time_formatted} (Central Time)\n";
+		$message       .= "Updated by: {$user_email}\n\n";
+		$message       .= "Rates:\n";
+		$message       .= implode( "\n", $lines ) . "\n";
+		$to             = get_option( 'mbc_to_emails', '' );
+		$from           = $this->get_from_email_address();
+		if ( ! empty( $to ) && ! empty( $from ) ) {
+			$headers = array( 'From: ' . $from );
+			$subject = 'Product Rate Changed: ' . $product_title;
+			wp_mail( $to, $subject, $message, $headers );
+		}
+	}
+
+	/**
+	 * Show the rates that a product save couldn't store.
+	 */
+	public function render_save_errors() {
+		$screen = get_current_screen();
+		if ( ! $screen || 'product' !== $screen->post_type || 'post' !== $screen->base ) {
+			return;
+		}
+
+		$key    = 'mbc_rate_save_errors_' . get_current_user_id();
+		$errors = get_transient( $key );
+		if ( ! $errors ) {
+			return;
+		}
+		delete_transient( $key );
+		?>
+		<div class="notice notice-error">
+			<p><strong><?php esc_html_e( 'Some rates were not saved.', 'mbc-product-table' ); ?></strong></p>
+			<ul>
+				<?php foreach ( (array) $errors as $error ) : ?>
+					<li><?php echo esc_html( $error ); ?></li>
+				<?php endforeach; ?>
+			</ul>
+		</div>
+		<?php
 	}
 
 	/**

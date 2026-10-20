@@ -38,6 +38,38 @@ function mbc_hide_choose_attributes_field( $field ) {
 add_filter( 'acf/prepare_field/name=choose_attributes', 'mbc_hide_choose_attributes_field' );
 
 /**
+ * Drop the heading of ACF field groups on product type screens whose only
+ * field is "Choose Attributes", which the column builder replaces.
+ * Otherwise an empty "Product Options" heading is left behind.
+ *
+ * @param array[] $groups ACF field groups.
+ * @return array[] Field groups.
+ */
+function mbc_hide_empty_attributes_group( $groups ) {
+	if ( ! is_admin() || ! function_exists( 'get_current_screen' ) || ! function_exists( 'acf_get_fields' ) ) {
+		return $groups;
+	}
+
+	$screen = get_current_screen();
+	if ( ! $screen || 'product-type' !== $screen->taxonomy ) {
+		return $groups;
+	}
+
+	foreach ( $groups as $i => $group ) {
+		if ( empty( $group['key'] ) ) {
+			continue;
+		}
+		$names = wp_list_pluck( (array) acf_get_fields( $group['key'] ), 'name' );
+		if ( array( 'choose_attributes' ) === array_values( $names ) ) {
+			$groups[ $i ]['style'] = 'seamless';
+		}
+	}
+
+	return $groups;
+}
+add_filter( 'acf/load_field_groups', 'mbc_hide_empty_attributes_group', 30 );
+
+/**
  * Get the boot data for the column builder.
  *
  * @param int $term_id Product type term ID, 0 on the add screen.
@@ -94,6 +126,7 @@ function mbc_get_type_columns_data( $term_id ) {
 		'columns'          => $columns,
 		'titleLabel'       => $term_id ? (string) get_term_meta( $term_id, 'mbc_title_label', true ) : '',
 		'newAttributeUrl'  => current_user_can( 'edit_posts' ) ? admin_url( 'post-new.php?post_type=product-attribute' ) : '',
+		'typesUrl'         => admin_url( 'edit-tags.php?taxonomy=product-type&post_type=product' ),
 		'defaultTitleText' => __( 'Term', 'mbc-product-table' ),
 	);
 }

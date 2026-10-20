@@ -110,8 +110,21 @@
 	width: 90px;
 }
 
-.mbc-type-columns__remove {
-	width: 40px;
+.mbc-type-columns .mbc-type-columns__remove {
+	display: block;
+	margin-top: 4px;
+	font-size: 12px;
+	font-weight: 400;
+}
+
+.mbc-type-columns__back {
+	align-self: flex-start;
+	text-decoration: none;
+}
+
+.mbc-type-columns__title {
+	margin: 0;
+	font-size: 14px;
 }
 
 .mbc-type-columns__move {

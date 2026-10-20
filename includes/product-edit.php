@@ -29,6 +29,29 @@ function mbc_product_attributes_box_label( $labels ) {
 add_filter( 'post_type_labels_product', 'mbc_product_attributes_box_label' );
 
 /**
+ * Tidy the Template list for products: leave out templates made for other
+ * post types ("single-wpsl_stores") and give untitled ones a readable name.
+ *
+ * @param string[] $templates Template names keyed by slug or file.
+ * @return string[] Templates.
+ */
+function mbc_product_templates( $templates ) {
+	foreach ( $templates as $slug => $name ) {
+		$base = preg_replace( '/\.php$/', '', basename( (string) $slug ) );
+		if ( 0 === strpos( $base, 'single-' ) && 0 !== strpos( $base, 'single-product' ) ) {
+			unset( $templates[ $slug ] );
+			continue;
+		}
+		if ( $name === $slug || $name === $base ) {
+			$templates[ $slug ] = ucwords( str_replace( array( '-', '_' ), ' ', $base ) );
+		}
+	}
+
+	return $templates;
+}
+add_filter( 'theme_product_templates', 'mbc_product_templates' );
+
+/**
  * Get a product type in the shape of the `wp/v2/product-type` REST response
  * (`id`, `name`, `mbc_table`), which the app loads when the type changes.
  *
@@ -126,5 +149,7 @@ function mbc_get_product_edit_data( $post ) {
 		'pages'        => (object) mbc_get_product_type_pages(),
 		'emailMessage' => $email['message'],
 		'typeEditUrl'  => current_user_can( 'manage_categories' ) ? admin_url( 'term.php?taxonomy=product-type&tag_ID=' ) : '',
+		'ratesUrl'     => current_user_can( 'manage_rates' ) ? admin_url( 'admin.php?page=rates' ) : '',
+		'lastChanged'  => $rows ? mbc_get_rate_last_changed( $post->ID )['label'] : '',
 	);
 }

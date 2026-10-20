@@ -8,9 +8,11 @@ import {
   TextControl,
 } from '@wordpress/components';
 import apiFetch from '@wordpress/api-fetch';
+import { Icon, check } from '@wordpress/icons';
 import AffixField from '../shared/AffixField';
 import Badge from '../shared/Badge';
-import { cleanInput, validate } from '../shared/values';
+import FieldNote from '../shared/FieldNote';
+import { cleanInput, plausibility, validate } from '../shared/values';
 import Preview from './Preview';
 import { buttonValue, displayValue, missingLabels, storedValue } from './rows';
 
@@ -41,8 +43,12 @@ export default function App({ boot }) {
     () => document.getElementById('title')?.value || '',
   );
   const [focusTier, setFocusTier] = useState(null);
+  const [blocked, setBlocked] = useState(false);
   const addTierRef = useRef();
   const tiersRef = useRef();
+  const rootRef = useRef();
+  const initial = useRef(JSON.stringify(initialRows(boot.rows)));
+  const submitting = useRef(false);
 
   // Follow the sidebar Product Type radio.
   useEffect(() => {
@@ -97,6 +103,24 @@ export default function App({ boot }) {
     };
   }, [typeId, types]);
 
+  // Warn before leaving with unsaved rate details. WP's own check only
+  // covers the title and content.
+  const dirty = JSON.stringify(rows) !== initial.current;
+  useEffect(() => {
+    if (!dirty) {
+      return undefined;
+    }
+    const warn = (event) => {
+      if (submitting.current) {
+        return;
+      }
+      event.preventDefault();
+      event.returnValue = '';
+    };
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [dirty]);
+
   // Move focus into a tier that was just added.
   useEffect(() => {
     if (focusTier === null) {
@@ -117,6 +141,48 @@ export default function App({ boot }) {
     (column) => column.data_type === 'button',
   );
   const hasManaged = columns.some((column) => column.managed);
+
+  // Managed rates that can't be saved as entered. The save keeps their old
+  // value, so stop the form instead of losing the edit quietly.
+  const invalid = [];
+  rows.forEach((row, rowIndex) =>
+    valueColumns.forEach((column) => {
+      if (
+        column.managed &&
+        validate(displayValue(row, column), column.format)
+      ) {
+        invalid.push({ rowIndex, column });
+      }
+    }),
+  );
+  const invalidRef = useRef(invalid);
+  invalidRef.current = invalid;
+
+  useEffect(() => {
+    const form = document.getElementById('post');
+    if (!form) {
+      return undefined;
+    }
+    // Capture phase, so this runs before WP disables the buttons.
+    const onSubmit = (event) => {
+      if (invalidRef.current.length) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        setBlocked(true);
+        rootRef.current?.querySelector('[aria-invalid="true"]')?.focus();
+        return;
+      }
+      submitting.current = true;
+    };
+    form.addEventListener('submit', onSubmit, true);
+    return () => form.removeEventListener('submit', onSubmit, true);
+  }, []);
+
+  useEffect(() => {
+    if (!invalid.length) {
+      setBlocked(false);
+    }
+  }, [invalid.length]);
 
   const setText = (rowIndex, column, value) =>
     setRows((current) =>
@@ -148,6 +214,18 @@ export default function App({ boot }) {
     setRows((current) => current.filter((row, i) => i !== rowIndex));
     addTierRef.current?.focus();
   };
+
+  // The value a field had when the page loaded, for "big change" warnings.
+  const originalValue = (rowIndex, column) =>
+    boot.rows[rowIndex] ? displayValue(boot.rows[rowIndex], column) : '';
+
+  // Visible value columns left empty in a tier.
+  const tierEmpty = (row) =>
+    valueColumns
+      .filter(
+        (column) => column.visible && storedValue(row, column).trim() === '',
+      )
+      .map((column) => column.title);
 
   const slot = (id) =>
     document.querySelector(`.mbc-app-slot[data-slot="${id}"]`);
@@ -188,7 +266,28 @@ export default function App({ boot }) {
   } else {
     body = (
       <>
-        {missing.length > 0 && (
+        {blocked && invalid.length > 0 && (
+          <Notice status="error" isDismissible={false}>
+            {sprintf(
+              /* translators: %s: field names. */
+              __('Not saved. Fix these rates first: %s.', 'mbc-product-table'),
+              invalid
+                .map(
+                  ({ rowIndex, column }) =>
+                    column.title +
+                    (rowIndex
+                      ? ` ${sprintf(
+                          /* translators: %d: tier number. */
+                          __('(tier %d)', 'mbc-product-table'),
+                          rowIndex + 1,
+                        )}`
+                      : ''),
+                )
+                .join(', '),
+            )}
+          </Notice>
+        )}
+        {missing.length > 0 ? (
           <Notice status="warning" isDismissible={false}>
             {sprintf(
               /* translators: %s: column names. */
@@ -199,9 +298,22 @@ export default function App({ boot }) {
               missing.join(', '),
             )}
           </Notice>
+        ) : (
+          <p className="mbc-rate-details__status">
+            <Icon icon={check} size={20} />
+            <span>
+              {__('All columns filled', 'mbc-product-table')}
+              {boot.lastChanged &&
+                ` · ${sprintf(
+                  /* translators: %s: date and user, e.g. "Oct 7, 2026 · matchbox". */
+                  __('Rates last changed %s', 'mbc-product-table'),
+                  boot.lastChanged,
+                )}`}
+            </span>
+          </p>
         )}
         {hasManaged && boot.emailMessage && (
-          <Notice status="info" isDismissible={false}>
+          <Notice status="warning" isDismissible={false}>
             {boot.emailMessage}
           </Notice>
         )}
@@ -217,6 +329,23 @@ export default function App({ boot }) {
             'columns and change as soon as you pick another type.',
             'mbc-product-table',
           )}
+          {hasManaged && (
+            <>
+              {' '}
+              {__(
+                'Fields marked “Managed rate” are usually updated on the',
+                'mbc-product-table',
+              )}{' '}
+              {boot.ratesUrl ? (
+                <a href={boot.ratesUrl}>
+                  {__('Rates page', 'mbc-product-table')}
+                </a>
+              ) : (
+                __('Rates page', 'mbc-product-table')
+              )}
+              .
+            </>
+          )}
         </p>
 
         <div className="mbc-rate-details__grid">
@@ -225,6 +354,7 @@ export default function App({ boot }) {
               key={column.id}
               column={column}
               value={displayValue(rows[0], column)}
+              original={originalValue(0, column)}
               onChange={(value) => setText(0, column, value)}
             />
           ))}
@@ -304,11 +434,24 @@ export default function App({ boot }) {
                       key={column.id}
                       column={column}
                       value={displayValue(row, column)}
+                      original={originalValue(rowIndex, column)}
                       onChange={(value) => setText(rowIndex, column, value)}
                       labelSuffix={name}
                     />
                   ))}
                 </div>
+                {tierEmpty(row).length > 0 && (
+                  <FieldNote tone="warning">
+                    {sprintf(
+                      /* translators: %s: column names. */
+                      __(
+                        'Empty in this tier, so blank on the site: %s',
+                        'mbc-product-table',
+                      ),
+                      tierEmpty(row).join(', '),
+                    )}
+                  </FieldNote>
+                )}
                 <Button
                   variant="link"
                   isDestructive
@@ -332,7 +475,7 @@ export default function App({ boot }) {
   }
 
   return (
-    <div className="mbc-rate-details">
+    <div className="mbc-rate-details" ref={rootRef}>
       {body}
 
       {previewSlot &&
@@ -388,11 +531,21 @@ export default function App({ boot }) {
 /**
  * A text, percent or currency field.
  *
- * @param {Object} props Props.
+ * @param {Object}   props             Props.
+ * @param {Object}   props.column      Column.
+ * @param {string}   props.value       Displayed value.
+ * @param {string}   props.original    Value when the page loaded.
+ * @param {Function} props.onChange    Change the value.
+ * @param {string}   props.labelSuffix Tier name, for screen readers.
  * @return {Element} Field.
  */
-function ValueField({ column, value, onChange, labelSuffix = '' }) {
+function ValueField({ column, value, original, onChange, labelSuffix = '' }) {
   const message = validate(value, column.format);
+  const unusual =
+    !message && value !== original
+      ? plausibility(value, original, column.format)
+      : '';
+  const noteId = `mbc-field-${column.id}-${labelSuffix.replace(/\W+/g, '')}`;
   return (
     <div className="mbc-rate-details__field">
       <AffixField
@@ -414,8 +567,14 @@ function ValueField({ column, value, onChange, labelSuffix = '' }) {
         }
         value={value}
         onChange={onChange}
-        help={message || undefined}
+        aria-invalid={message ? true : undefined}
+        aria-describedby={message || unusual ? noteId : undefined}
       />
+      {(message || unusual) && (
+        <FieldNote id={noteId} tone={message ? 'error' : 'warning'}>
+          {message || unusual}
+        </FieldNote>
+      )}
     </div>
   );
 }

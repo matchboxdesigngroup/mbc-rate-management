@@ -70,17 +70,28 @@ $mbc-warning-tint: #fcf0e3;
 	}
 }
 
-.mbc-field-note {
+// Doubled class: WP core's `.widefat p` and help text colours would win otherwise.
+.mbc-field-note.mbc-field-note {
+	display: flex;
+	align-items: flex-start;
+	gap: 4px;
 	margin: 4px 0 0;
 	font-size: 12px;
 	line-height: 1.4;
 	color: $mbc-muted;
 
-	&--error {
-		color: $mbc-error;
+	svg {
+		flex: none;
+		margin-top: 0;
+		fill: currentColor;
 	}
 
-	&--warning {
+	&.mbc-field-note--error {
+		color: $mbc-error;
+		font-weight: 600;
+	}
+
+	&.mbc-field-note--warning {
 		color: $mbc-warning-ink;
 	}
 }

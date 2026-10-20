@@ -18,6 +18,16 @@
 	flex-wrap: wrap;
 	border-bottom: 1px solid $mbc-line;
 	margin-bottom: 16px;
+
+	@media (max-width: 782px) {
+		flex-wrap: nowrap;
+		overflow-x: auto;
+
+		.components-tab-panel__tabs-item {
+			flex: none;
+			white-space: nowrap;
+		}
+	}
 }
 
 .mbc-rates__scroll {
@@ -101,10 +111,58 @@
 }
 
 .mbc-rates__tier-name {
-	display: block;
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
 	padding: 10px 0 0 16px;
 	font-weight: 400;
 	color: $mbc-muted;
+}
+
+.mbc-rates__tier-detail {
+	font-size: 12px;
+}
+
+.mbc-rates__result:focus {
+	outline: none;
+}
+
+.mbc-rates__result:focus-visible .components-notice {
+	outline: 2px solid $mbc-blue;
+	outline-offset: 2px;
+}
+
+.mbc-rates__view {
+	display: block;
+	margin-top: 4px;
+}
+
+.mbc-rates__confirm {
+	max-width: 640px;
+
+	.components-notice {
+		margin: 0 0 12px;
+	}
+}
+
+.mbc-rates__confirm-table.widefat {
+	margin-bottom: 16px;
+
+	th,
+	td {
+		padding: 8px 10px;
+		vertical-align: top;
+	}
+
+	tbody th {
+		font-weight: 400;
+	}
+}
+
+.mbc-rates__confirm-actions {
+	display: flex;
+	justify-content: flex-end;
+	gap: 8px;
 }
 
 .mbc-rates__changed {
@@ -188,5 +246,61 @@
 			flex: 1;
 			justify-content: center;
 		}
+	}
+}
+
+// Phones: each product becomes a stack of labelled fields, so no rate is
+// hidden behind a horizontal scroll.
+@media (max-width: 600px) {
+	.mbc-rates__scroll {
+		overflow-x: visible;
+	}
+
+	.mbc-rates__table.widefat {
+		min-width: 0;
+
+		thead {
+			position: absolute;
+			width: 1px;
+			height: 1px;
+			overflow: hidden;
+			clip: rect(0, 0, 0, 0);
+		}
+
+		&,
+		tbody,
+		tr,
+		th,
+		td {
+			display: block;
+			width: auto;
+		}
+
+		tr {
+			padding: 8px 12px 12px;
+		}
+
+		th,
+		td {
+			padding: 4px 0;
+		}
+
+		td[data-label]::before {
+			content: attr(data-label);
+			display: block;
+			margin-bottom: 4px;
+			font-size: 12px;
+			font-weight: 600;
+			color: $mbc-muted;
+		}
+
+		.mbc-rates__changed {
+			padding-top: 4px !important;
+		}
+	}
+
+	.mbc-rates__name,
+	.mbc-rates__tier-name {
+		padding: 0;
 	}
 }

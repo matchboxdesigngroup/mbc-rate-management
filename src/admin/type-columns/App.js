@@ -6,7 +6,8 @@ import {
   TextControl,
   ToggleControl,
 } from '@wordpress/components';
-import { chevronDown, chevronUp, closeSmall } from '@wordpress/icons';
+import { speak } from '@wordpress/a11y';
+import { chevronDown, chevronUp } from '@wordpress/icons';
 import Badge from '../shared/Badge';
 
 const FORMAT_NAMES = {
@@ -27,6 +28,40 @@ export default function App({ boot }) {
   const [addId, setAddId] = useState('');
   const [focus, setFocus] = useState(null);
   const buttons = useRef({});
+  const saved = useRef(null);
+  const submitting = useRef(false);
+
+  // What was loaded, to tell whether there are unsaved changes.
+  const snapshot = JSON.stringify({ columns, titleLabel });
+  if (saved.current === null) {
+    saved.current = snapshot;
+  }
+  const dirty = snapshot !== saved.current;
+
+  // Warn before leaving the edit screen with unsaved column changes.
+  useEffect(() => {
+    const form = document.getElementById('edittag');
+    const onSubmit = () => {
+      submitting.current = true;
+    };
+    form?.addEventListener('submit', onSubmit);
+    return () => form?.removeEventListener('submit', onSubmit);
+  }, []);
+
+  useEffect(() => {
+    if (!dirty || !boot.termId) {
+      return undefined;
+    }
+    const warn = (event) => {
+      if (submitting.current) {
+        return;
+      }
+      event.preventDefault();
+      event.returnValue = '';
+    };
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [dirty, boot.termId]);
 
   // On the add screen the form is sent over AJAX and stays on the page:
   // start the next type empty.
@@ -42,6 +77,7 @@ export default function App({ boot }) {
       ) {
         setColumns([]);
         setTitleLabel('');
+        saved.current = JSON.stringify({ columns: [], titleLabel: '' });
       }
     };
     $(document).on('ajaxSuccess', onAdded);
@@ -69,8 +105,19 @@ export default function App({ boot }) {
       ),
     );
 
+  const titleOf = (id) => attributes.get(id)?.title || '';
+
   const move = (index, step) => {
     const id = columns[index].id;
+    speak(
+      sprintf(
+        /* translators: 1: attribute name, 2: new position, 3: number of columns. */
+        __('%1$s moved to position %2$d of %3$d.', 'mbc-product-table'),
+        titleOf(id),
+        index + step + 1,
+        columns.length,
+      ),
+    );
     setColumns((current) => {
       const next = [...current];
       [next[index], next[index + step]] = [next[index + step], next[index]];
@@ -81,6 +128,13 @@ export default function App({ boot }) {
 
   const remove = (index) => {
     const next = columns[index + 1] || columns[index - 1];
+    speak(
+      sprintf(
+        /* translators: %s: attribute name. */
+        __('%s removed. Save to apply.', 'mbc-product-table'),
+        titleOf(columns[index].id),
+      ),
+    );
     setColumns((current) => current.filter((column, i) => i !== index));
     setFocus({ keys: next ? [`${next.id}-remove`] : [] });
   };
@@ -100,6 +154,13 @@ export default function App({ boot }) {
     ]);
     setAddId('');
     setFocus({ keys: [`${id}-remove`] });
+    speak(
+      sprintf(
+        /* translators: %s: attribute name. */
+        __('%s added as the last column.', 'mbc-product-table'),
+        titleOf(id),
+      ),
+    );
   };
 
   const titleText = titleLabel.trim() || boot.defaultTitleText;
@@ -147,9 +208,21 @@ export default function App({ boot }) {
         </span>
       ))}
 
+      {boot.termId > 0 && (
+        <a href={boot.typesUrl} className="mbc-type-columns__back">
+          {__('← Product types', 'mbc-product-table')}
+        </a>
+      )}
+      <h2 className={boot.termId ? 'mbc-sr-only' : 'mbc-type-columns__title'}>
+        {__('Table columns', 'mbc-product-table')}
+      </h2>
       <p className="mbc-type-columns__intro">
         {__(
-          'These columns drive the product edit form, the Rates page and every Product Table block set to this type. Order here is the order on the site.',
+          'These columns drive the product edit form, the Rates page and every Product Table block set to this type. They show on the site in this order, except buttons, which always come last.',
+          'mbc-product-table',
+        )}{' '}
+        {__(
+          'A column that isn’t visible stays editable on products but doesn’t show in tables, and products aren’t hidden for leaving it empty.',
           'mbc-product-table',
         )}
       </p>
@@ -179,11 +252,6 @@ export default function App({ boot }) {
               <th scope="col" className="mbc-type-columns__toggle">
                 {__('Show on phone', 'mbc-product-table')}
               </th>
-              <th scope="col" className="mbc-type-columns__remove">
-                <span className="mbc-sr-only">
-                  {__('Remove', 'mbc-product-table')}
-                </span>
-              </th>
             </tr>
           </thead>
           <tbody>
@@ -198,14 +266,17 @@ export default function App({ boot }) {
                   label={__('Product name column heading', 'mbc-product-table')}
                   hideLabelFromVision
                   value={titleLabel}
-                  placeholder={boot.defaultTitleText}
                   onChange={setTitleLabel}
+                  help={sprintf(
+                    /* translators: %s: default heading. */
+                    __('Leave blank to use “%s”.', 'mbc-product-table'),
+                    boot.defaultTitleText,
+                  )}
                 />
               </td>
               <td>{FORMAT_NAMES.text}</td>
               <td>{__('Always', 'mbc-product-table')}</td>
               <td>{__('Always', 'mbc-product-table')}</td>
-              <td />
             </tr>
             {columns.map((column, i) => {
               const attr = attributes.get(column.id);
@@ -249,6 +320,22 @@ export default function App({ boot }) {
                     {attr.managed && (
                       <Badge>{__('Managed rate', 'mbc-product-table')}</Badge>
                     )}
+                    <Button
+                      variant="link"
+                      isDestructive
+                      className="mbc-type-columns__remove"
+                      aria-label={sprintf(
+                        /* translators: %s: attribute name. */
+                        __('Remove %s', 'mbc-product-table'),
+                        attr.title,
+                      )}
+                      onClick={() => remove(i)}
+                      ref={(el) =>
+                        (buttons.current[`${column.id}-remove`] = el)
+                      }
+                    >
+                      {__('Remove', 'mbc-product-table')}
+                    </Button>
                   </th>
                   <td>
                     <TextControl
@@ -261,15 +348,21 @@ export default function App({ boot }) {
                       )}
                       hideLabelFromVision
                       value={column.label}
-                      placeholder={attr.title}
                       onChange={(label) => update(i, { label })}
                       help={
                         isButton
                           ? __(
-                              'Not shown; used as the button text when a product has none.',
+                              'Not shown on the site. Used as the button text when a product has none.',
                               'mbc-product-table',
                             )
-                          : undefined
+                          : sprintf(
+                              /* translators: %s: attribute name. */
+                              __(
+                                'Leave blank to use “%s”.',
+                                'mbc-product-table',
+                              ),
+                              attr.title,
+                            )
                       }
                     />
                   </td>
@@ -307,28 +400,12 @@ export default function App({ boot }) {
                       onChange={(phone) => update(i, { phone })}
                     />
                   </td>
-                  <td>
-                    <Button
-                      size="small"
-                      icon={closeSmall}
-                      isDestructive
-                      label={sprintf(
-                        /* translators: %s: attribute name. */
-                        __('Remove %s', 'mbc-product-table'),
-                        attr.title,
-                      )}
-                      onClick={() => remove(i)}
-                      ref={(el) =>
-                        (buttons.current[`${column.id}-remove`] = el)
-                      }
-                    />
-                  </td>
                 </tr>
               );
             })}
             {!columns.length && (
               <tr>
-                <td colSpan={7} className="mbc-type-columns__empty">
+                <td colSpan={6} className="mbc-type-columns__empty">
                   {__(
                     'No columns yet. Add an attribute below.',
                     'mbc-product-table',
@@ -371,8 +448,17 @@ export default function App({ boot }) {
           </p>
         )}
         {boot.newAttributeUrl && (
-          <a href={boot.newAttributeUrl} className="mbc-type-columns__new">
+          <a
+            href={boot.newAttributeUrl}
+            className="mbc-type-columns__new"
+            target="_blank"
+            rel="noreferrer"
+          >
             {__('New attribute', 'mbc-product-table')}
+            <span className="mbc-sr-only">
+              {' '}
+              {__('(opens in a new tab)', 'mbc-product-table')}
+            </span>
           </a>
         )}
       </div>

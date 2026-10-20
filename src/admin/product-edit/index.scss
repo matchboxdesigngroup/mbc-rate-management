@@ -40,6 +40,26 @@
 	}
 }
 
+.mbc-rate-details__status {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	margin: 0;
+	color: $mbc-ink;
+
+	svg {
+		fill: #00a32a;
+	}
+}
+
+// Sentence-case labels everywhere in the box (components default to uppercase).
+.mbc-rate-details .components-base-control__label,
+.mbc-rate-details .components-input-control__label {
+	font-size: 13px;
+	font-weight: 600;
+	text-transform: none;
+}
+
 .mbc-rate-details__field .components-base-control__label {
 	font-size: 13px;
 	font-weight: 600;

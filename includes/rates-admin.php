@@ -51,12 +51,14 @@ function mbc_get_rate_email_status() {
 	}
 
 	$message = '';
-	if ( $missing ) {
+	if ( $missing && current_user_can( 'manage_options' ) ) {
 		$message = sprintf(
 			/* translators: %s: missing settings, e.g. "notification recipients and a From address". */
 			__( 'Rate change emails are off: add %s in Products › Settings › Email Notifications.', 'mbc-product-table' ),
 			implode( __( ' and ', 'mbc-product-table' ), $missing )
 		);
+	} elseif ( $missing ) {
+		$message = __( 'Rate change emails are off, so nobody is notified when rates change. Ask an administrator to set them up.', 'mbc-product-table' );
 	}
 
 	return array(
@@ -249,6 +251,20 @@ function mbc_get_rates_data() {
 			continue;
 		}
 
+		// The column that tells balance tiers apart, e.g. "Minimum Balance to Earn APY".
+		$tier_column = null;
+		foreach ( array( '/\bbalance\b/i', '/\bminimum\b/i' ) as $pattern ) {
+			foreach ( $columns as $column ) {
+				if ( 'button' !== $column['data_type'] && ! $column['managed'] && preg_match( $pattern, $column['title'] ) ) {
+					$tier_column = array(
+						'id'    => $column['id'],
+						'label' => $column['label'],
+					);
+					break 2;
+				}
+			}
+		}
+
 		$posts = get_posts(
 			array(
 				'post_type'      => 'product',
@@ -289,11 +305,12 @@ function mbc_get_rates_data() {
 		}
 
 		$types[] = array(
-			'id'       => $term->term_id,
-			'name'     => html_entity_decode( $term->name, ENT_QUOTES | ENT_HTML5 ),
-			'columns'  => $managed,
-			'checked'  => $checked,
-			'products' => $products,
+			'id'          => $term->term_id,
+			'name'        => html_entity_decode( $term->name, ENT_QUOTES | ENT_HTML5 ),
+			'columns'     => $managed,
+			'checked'     => $checked,
+			'tier_column' => $tier_column,
+			'products'    => $products,
 		);
 	}
 
@@ -322,7 +339,7 @@ function mbc_format_rate_value( $value, $format ) {
 		if ( ! preg_match( MBC_RATE_PATTERN, $number ) ) {
 			return new WP_Error( 'mbc_invalid_rate', __( 'Use a number, e.g. 4.15', 'mbc-product-table' ) );
 		}
-		return $number . '%';
+		return mbc_pad_decimals( $number ) . '%';
 	}
 
 	if ( 'currency' === $format ) {
@@ -334,6 +351,19 @@ function mbc_format_rate_value( $value, $format ) {
 	}
 
 	return $value;
+}
+
+/**
+ * Give a rate at least two decimal places, so rates read alike ("3" → "3.00").
+ *
+ * @param string $number Number without its sign.
+ * @return string Number.
+ */
+function mbc_pad_decimals( $number ) {
+	$parts    = explode( '.', $number, 2 );
+	$decimals = isset( $parts[1] ) ? $parts[1] : '';
+
+	return $parts[0] . '.' . str_pad( $decimals, 2, '0' );
 }
 
 /**
@@ -655,7 +685,8 @@ function mbc_send_rate_digest( $digest ) {
 	$sent = wp_mail( $status['to'], $subject, $message, array( 'From: ' . $status['from'] ) );
 
 	return array(
-		'sent'    => (bool) $sent,
-		'message' => $sent ? '' : __( 'The summary email could not be sent. Check the site\'s email settings.', 'mbc-product-table' ),
+		'sent'       => (bool) $sent,
+		'recipients' => count( array_filter( array_map( 'trim', explode( ',', $status['to'] ) ) ) ),
+		'message'    => $sent ? '' : __( 'The summary email could not be sent. Check the site\'s email settings.', 'mbc-product-table' ),
 	);
 }
