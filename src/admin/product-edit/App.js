@@ -8,6 +8,7 @@ import {
   TextControl,
 } from '@wordpress/components';
 import apiFetch from '@wordpress/api-fetch';
+import { decodeEntities } from '@wordpress/html-entities';
 import { Icon, check } from '@wordpress/icons';
 import AffixField from '../shared/AffixField';
 import Badge from '../shared/Badge';
@@ -21,14 +22,52 @@ const TYPE_RADIO =
   '.acf-field[data-name="choose_product_type"] input[type="radio"]';
 
 /**
- * Turn saved rows into editable state: text values without their sign,
- * buttons as { text, url, newWindow }.
+ * Turn saved rows into editable state. Each row remembers which saved row it
+ * came from (`__origin`, -1 for a new tier), so the save can compare against
+ * the right tier after tiers are removed.
  *
  * @param {Object[]} rows Saved rows.
- * @return {Object[]} Rows keyed by attribute ID, values as displayed.
+ * @return {Object[]} Rows keyed by attribute ID.
  */
 function initialRows(rows) {
-  return (rows.length ? rows : [{}]).map((row) => ({ ...row }));
+  return (rows.length ? rows : [{}]).map((row, i) => ({ ...row, __origin: i }));
+}
+
+/**
+ * Decode the HTML entities WordPress leaves in term and post titles
+ * ("Checking &amp; Savings"), since React escapes text again.
+ *
+ * @param {Object} type Product type from the server.
+ * @return {Object} Type with decoded names.
+ */
+function decodeType(type) {
+  return {
+    ...type,
+    name: decodeEntities(type.name || ''),
+    mbc_table: {
+      ...type.mbc_table,
+      title_label: decodeEntities(type.mbc_table?.title_label || ''),
+      columns: (type.mbc_table?.columns || []).map((column) => ({
+        ...column,
+        title: decodeEntities(column.title),
+        label: decodeEntities(column.label),
+      })),
+    },
+  };
+}
+
+/**
+ * Decode every preloaded type.
+ *
+ * @param {Object} types Types keyed by ID.
+ * @return {Object} Decoded types.
+ */
+function decodeTypes(types) {
+  const decoded = {};
+  Object.keys(types || {}).forEach((id) => {
+    decoded[id] = decodeType(types[id]);
+  });
+  return decoded;
 }
 
 export default function App({ boot }) {
@@ -36,14 +75,15 @@ export default function App({ boot }) {
     const checked = document.querySelector(`${TYPE_RADIO}:checked`);
     return checked ? Number(checked.value) : boot.typeId;
   });
-  const [types, setTypes] = useState(boot.types || {});
+  const [types, setTypes] = useState(() => decodeTypes(boot.types));
   const [loadError, setLoadError] = useState('');
   const [rows, setRows] = useState(() => initialRows(boot.rows));
   const [title, setTitle] = useState(
     () => document.getElementById('title')?.value || '',
   );
   const [focusTier, setFocusTier] = useState(null);
-  const [blocked, setBlocked] = useState(false);
+  // Why the last Update was stopped: 'invalid', 'loading' or ''.
+  const [blocked, setBlocked] = useState('');
   const addTierRef = useRef();
   const tiersRef = useRef();
   const rootRef = useRef();
@@ -72,19 +112,23 @@ export default function App({ boot }) {
     return () => input.removeEventListener('input', onInput);
   }, []);
 
+  // A load error belongs to the type that failed; switching type clears it.
+  useEffect(() => {
+    setLoadError('');
+  }, [typeId]);
+
   // Load the type's columns as soon as it's picked.
   useEffect(() => {
     if (!typeId || types[typeId]) {
       return;
     }
     let cancelled = false;
-    setLoadError('');
     apiFetch({
       path: `/wp/v2/product-type/${typeId}?_fields=id,name,mbc_table`,
     })
       .then((type) => {
         if (!cancelled) {
-          setTypes((current) => ({ ...current, [typeId]: type }));
+          setTypes((current) => ({ ...current, [typeId]: decodeType(type) }));
         }
       })
       .catch((error) => {
@@ -142,47 +186,88 @@ export default function App({ boot }) {
   );
   const hasManaged = columns.some((column) => column.managed);
 
-  // Managed rates that can't be saved as entered. The save keeps their old
-  // value, so stop the form instead of losing the edit quietly.
+  // The value a field had when the page loaded.
+  const loadedRow = (row) =>
+    row.__origin >= 0 && boot.rows[row.__origin] ? boot.rows[row.__origin] : {};
+
+  // Managed rates the user changed into something that can't be saved. The
+  // save would keep the old value, so stop the form instead of losing the
+  // edit quietly. Values nobody touched (even odd legacy ones) don't block.
   const invalid = [];
   rows.forEach((row, rowIndex) =>
     valueColumns.forEach((column) => {
+      const value = displayValue(row, column);
       if (
         column.managed &&
-        validate(displayValue(row, column), column.format)
+        value !== displayValue(loadedRow(row), column) &&
+        validate(value, column.format)
       ) {
         invalid.push({ rowIndex, column });
       }
     }),
   );
-  const invalidRef = useRef(invalid);
-  invalidRef.current = invalid;
+
+  // While the type's fields are loading or failed to load, they aren't in the
+  // form, so the save would skip the rate details.
+  const fieldsMissing = Boolean(typeId) && (!type || Boolean(loadError));
+
+  const guard = useRef({});
+  guard.current = { invalid, fieldsMissing, dirty };
 
   useEffect(() => {
     const form = document.getElementById('post');
     if (!form) {
       return undefined;
     }
+    const stop = (event, reason) => {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      setBlocked(reason);
+      rootRef.current?.scrollIntoView({ block: 'nearest' });
+    };
     // Capture phase, so this runs before WP disables the buttons.
     const onSubmit = (event) => {
-      if (invalidRef.current.length) {
-        event.preventDefault();
-        event.stopImmediatePropagation();
-        setBlocked(true);
+      const { invalid: bad, fieldsMissing: missingFields } = guard.current;
+      if (bad.length) {
+        stop(event, 'invalid');
         rootRef.current?.querySelector('[aria-invalid="true"]')?.focus();
+        return;
+      }
+      if (missingFields && guard.current.dirty) {
+        stop(event, 'loading');
         return;
       }
       submitting.current = true;
     };
+    // Without ACF, a submit another script cancels isn't a save, so keep
+    // warning before leaving. With ACF, the first submit is always held
+    // while ACF validates, and a failed validation resets the flag below.
+    const onSubmitted = (event) => {
+      if (event.defaultPrevented && !window.acf) {
+        submitting.current = false;
+      }
+    };
+    const onValidationFailed = () => {
+      submitting.current = false;
+    };
     form.addEventListener('submit', onSubmit, true);
-    return () => form.removeEventListener('submit', onSubmit, true);
+    form.addEventListener('submit', onSubmitted);
+    window.acf?.addAction?.('validation_failure', onValidationFailed);
+    return () => {
+      form.removeEventListener('submit', onSubmit, true);
+      form.removeEventListener('submit', onSubmitted);
+      window.acf?.removeAction?.('validation_failure', onValidationFailed);
+    };
   }, []);
 
   useEffect(() => {
-    if (!invalid.length) {
-      setBlocked(false);
+    if (
+      (blocked === 'invalid' && !invalid.length) ||
+      (blocked === 'loading' && !fieldsMissing)
+    ) {
+      setBlocked('');
     }
-  }, [invalid.length]);
+  }, [blocked, invalid.length, fieldsMissing]);
 
   const setText = (rowIndex, column, value) =>
     setRows((current) =>
@@ -206,7 +291,7 @@ export default function App({ boot }) {
     );
 
   const addTier = () => {
-    setRows((current) => [...current, {}]);
+    setRows((current) => [...current, { __origin: -1 }]);
     setFocusTier(rows.length);
   };
 
@@ -231,6 +316,15 @@ export default function App({ boot }) {
   const pages = (typeId && boot.pages[typeId]) || [];
   const missing = type ? missingLabels(columns, rows[0]) : [];
 
+  const loadingBlocked = blocked === 'loading' && (
+    <Notice status="error" isDismissible={false}>
+      {__(
+        'Not saved. The rate details for this product type haven’t loaded, so your changes would be lost. Wait for them to load, or pick the type again.',
+        'mbc-product-table',
+      )}
+    </Notice>
+  );
+
   let body;
   if (!typeId) {
     body = (
@@ -243,15 +337,21 @@ export default function App({ boot }) {
     );
   } else if (loadError) {
     body = (
-      <Notice status="error" isDismissible={false}>
-        {loadError}
-      </Notice>
+      <>
+        {loadingBlocked}
+        <Notice status="error" isDismissible={false}>
+          {loadError}
+        </Notice>
+      </>
     );
   } else if (!type) {
     body = (
-      <p className="mbc-rate-details__loading">
-        <Spinner /> {__('Loading fields…', 'mbc-product-table')}
-      </p>
+      <>
+        {loadingBlocked}
+        <p className="mbc-rate-details__loading">
+          <Spinner /> {__('Loading fields…', 'mbc-product-table')}
+        </p>
+      </>
     );
   } else if (!columns.length) {
     body = (
@@ -262,7 +362,7 @@ export default function App({ boot }) {
   } else {
     body = (
       <>
-        {blocked && invalid.length > 0 && (
+        {blocked === 'invalid' && invalid.length > 0 && (
           <Notice status="error" isDismissible={false}>
             {sprintf(
               /* translators: %s: field names. */
@@ -463,7 +563,12 @@ export default function App({ boot }) {
           })}
         </section>
 
-        <HiddenFields typeId={typeId} rows={rows} columns={columns} />
+        <HiddenFields
+          typeId={typeId}
+          rows={rows}
+          columns={columns}
+          loadedRow={loadedRow}
+        />
       </>
     );
   }
@@ -571,24 +676,49 @@ function ValueField({ column, value, onChange, labelSuffix = '' }) {
 /**
  * The fields save_meta_box_data() reads: product_attributes_data[rows][i][attrId].
  *
- * @param {Object} props Props.
+ * Also posts, per tier, which saved tier it came from (`mbc_row_origin`) and
+ * each managed rate as it was loaded (`mbc_loaded`), so the save can leave
+ * rates it didn't change alone, even if the Rates page changed them since.
+ *
+ * @param {Object}   props           Props.
+ * @param {number}   props.typeId    Product type ID.
+ * @param {Object[]} props.rows      Rows.
+ * @param {Object[]} props.columns   Columns.
+ * @param {Function} props.loadedRow The saved row a row came from.
  * @return {Element} Hidden inputs.
  */
-function HiddenFields({ typeId, rows, columns }) {
+function HiddenFields({ typeId, rows, columns, loadedRow }) {
   return (
     <div hidden>
       <input type="hidden" name="mbc_product_type" value={typeId} />
+      {rows.map((row, i) => (
+        <input
+          key={`origin-${i}`}
+          type="hidden"
+          name={`mbc_row_origin[${i}]`}
+          value={row.__origin ?? -1}
+        />
+      ))}
       {rows.map((row, i) =>
         columns.map((column) => {
           const base = `product_attributes_data[rows][${i}][${column.id}]`;
           if (column.data_type !== 'button') {
+            const loaded = loadedRow(row)[column.id];
             return (
-              <input
-                key={`${i}-${column.id}`}
-                type="hidden"
-                name={base}
-                value={storedValue(row, column)}
-              />
+              <span key={`${i}-${column.id}`}>
+                <input
+                  type="hidden"
+                  name={base}
+                  value={storedValue(row, column)}
+                />
+                {column.managed && (
+                  <input
+                    type="hidden"
+                    name={`mbc_loaded[${i}][${column.id}]`}
+                    value={typeof loaded === 'string' ? loaded : ''}
+                  />
+                )}
+              </span>
             );
           }
           const button = buttonValue(row, column);

@@ -283,14 +283,13 @@ class MBC_Product_Meta {
 			return;
 		}
 
-		// Fetch the existing meta.
-		$existing_meta = get_post_meta( $post_id, 'product_attributes_data', true );
-		if ( ! is_array( $existing_meta ) ) {
-			$existing_meta = array();
-		}
-		if ( ! isset( $existing_meta['rows'] ) || ! is_array( $existing_meta['rows'] ) || empty( $existing_meta['rows'] ) ) {
-			$existing_meta['rows'] = array( array() );
-		}
+		// The saved rows, indexed the same way as the rows the form loaded.
+		$stored_rows = mbc_get_product_rows( $post_id );
+
+		// Which saved tier each posted tier came from (-1 for a new tier), and
+		// each managed rate as the form loaded it.
+		$origins = isset( $_POST['mbc_row_origin'] ) && is_array( $_POST['mbc_row_origin'] ) ? array_map( 'intval', wp_unslash( $_POST['mbc_row_origin'] ) ) : array();
+		$loaded  = isset( $_POST['mbc_loaded'] ) && is_array( $_POST['mbc_loaded'] ) ? wp_unslash( $_POST['mbc_loaded'] ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Only compared, never stored.
 
 		// Prepare data structure.
 		$data = array(
@@ -298,15 +297,18 @@ class MBC_Product_Meta {
 			'enable_repeater' => false,
 		);
 
-		// Managed rates go through the same checks as the Rates page. An invalid
-		// one keeps its previous value and is reported after the save.
+		// Managed rates go through the same checks as the Rates page. A rate
+		// that can't be saved keeps its stored value and is reported after the
+		// save.
 		$errors = array();
 
 		$product_attributes = wp_unslash( $_POST['product_attributes_data']['rows'] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Sanitized per field below.
-		foreach ( $product_attributes as $row_index => $row_data ) {
-			// Start with the existing row data if it exists, otherwise empty array.
-			$existing_row = isset( $existing_meta['rows'][ $row_index ] ) && is_array( $existing_meta['rows'][ $row_index ] ) ? $existing_meta['rows'][ $row_index ] : array();
-			$row          = $existing_row;
+		foreach ( array_values( $product_attributes ) as $row_index => $row_data ) {
+			$origin     = isset( $origins[ $row_index ] ) ? $origins[ $row_index ] : $row_index;
+			$stored_row = $origin >= 0 && isset( $stored_rows[ $origin ] ) ? $stored_rows[ $origin ] : array();
+			$row        = $stored_row;
+			$tier_name  = $row_index > 0 ? ' ' . sprintf( /* translators: %d: tier number. */ __( '(tier %d)', 'mbc-product-table' ), $row_index + 1 ) : '';
+
 			foreach ( $columns as $attr_id => $column ) {
 				if ( ! isset( $row_data[ $attr_id ] ) ) {
 					// If not set, leave the existing value untouched.
@@ -328,25 +330,52 @@ class MBC_Product_Meta {
 					continue;
 				}
 
-				$old       = mbc_get_row_text( $existing_row, $attr_id );
+				$current = mbc_get_row_text( $stored_row, $attr_id );
+				$keep    = function () use ( &$row, $attr_id, $current ) {
+					if ( '' !== $current ) {
+						$row[ $attr_id ] = $current;
+					} else {
+						unset( $row[ $attr_id ] );
+					}
+				};
+
+				$was = isset( $loaded[ $row_index ][ $attr_id ] ) && is_scalar( $loaded[ $row_index ][ $attr_id ] ) ? (string) $loaded[ $row_index ][ $attr_id ] : null;
+				if ( null !== $was ) {
+					// Not changed in this form: keep what's stored now, which the
+					// Rates page may have changed since the form loaded.
+					if ( $this->same_rate( $value, $was, $column['format'] ) ) {
+						$keep();
+						continue;
+					}
+
+					// Changed here and elsewhere: keep the newer stored rate.
+					if ( $was !== $current ) {
+						$errors[] = sprintf(
+							/* translators: 1: attribute name, 2: stored value, 3: entered value. */
+							__( '%1$s was changed to %2$s by someone else while you were editing, so your %3$s wasn’t saved.', 'mbc-product-table' ),
+							$column['title'] . $tier_name,
+							'' !== $current ? $current : __( 'empty', 'mbc-product-table' ),
+							'' !== trim( $value ) ? sanitize_text_field( $value ) : __( 'empty value', 'mbc-product-table' )
+						);
+						$keep();
+						continue;
+					}
+				}
+
 				$formatted = mbc_format_rate_value( $value, $column['format'] );
 				if ( is_wp_error( $formatted ) ) {
 					$errors[] = sprintf(
 						/* translators: 1: attribute name, 2: entered value, 3: kept value. */
 						__( '%1$s: “%2$s” isn’t a valid rate, so %3$s was kept.', 'mbc-product-table' ),
-						$column['title'] . ( $row_index > 0 ? ' ' . sprintf( /* translators: %d: tier number. */ __( '(tier %d)', 'mbc-product-table' ), $row_index + 1 ) : '' ),
+						$column['title'] . $tier_name,
 						sanitize_text_field( $value ),
-						'' !== $old ? $old : __( 'the empty value', 'mbc-product-table' )
+						'' !== $current ? $current : __( 'the empty value', 'mbc-product-table' )
 					);
-					if ( '' !== $old ) {
-						$row[ $attr_id ] = $old;
-					} else {
-						unset( $row[ $attr_id ] );
-					}
+					$keep();
 					continue;
 				}
 				// Unchanged numbers keep their stored form ("3%" stays "3%").
-				$row[ $attr_id ] = mbc_format_rate_value( $old, $column['format'] ) === $formatted ? $old : $formatted;
+				$row[ $attr_id ] = $this->same_rate( $current, $formatted, $column['format'] ) ? $current : $formatted;
 			}
 			$data['rows'][] = $row;
 		}
@@ -358,9 +387,6 @@ class MBC_Product_Meta {
 
 		// Rows beyond the first are balance tiers.
 		$data['enable_repeater'] = count( $data['rows'] ) > 1;
-
-		// Store a copy of old data for comparison.
-		$old_data = get_post_meta( $post_id, 'product_attributes_data', true );
 
 		// Update the meta field.
 		update_post_meta( $post_id, 'product_attributes_data', $data );
@@ -376,7 +402,7 @@ class MBC_Product_Meta {
 				return $column['managed'] && 'button' !== $column['data_type'];
 			}
 		);
-		$old_rows = isset( $old_data['rows'] ) && is_array( $old_data['rows'] ) ? array_values( array_filter( $old_data['rows'], 'is_array' ) ) : array();
+		$old_rows = $stored_rows;
 		$lines    = array();
 		$changed  = false;
 		$count    = max( count( $old_rows ), count( $data['rows'] ) );
@@ -418,6 +444,25 @@ class MBC_Product_Meta {
 			$subject = 'Product Rate Changed: ' . $product_title;
 			wp_mail( $to, $subject, $message, $headers );
 		}
+	}
+
+	/**
+	 * Whether two rate values are the same once formatted ("4.2" and "4.20%").
+	 *
+	 * @param string $a      Value.
+	 * @param string $b      Value.
+	 * @param string $format Column format.
+	 * @return bool
+	 */
+	private function same_rate( $a, $b, $format ) {
+		if ( trim( $a ) === trim( $b ) ) {
+			return true;
+		}
+
+		$a = mbc_format_rate_value( $a, $format );
+		$b = mbc_format_rate_value( $b, $format );
+
+		return ! is_wp_error( $a ) && ! is_wp_error( $b ) && $a === $b;
 	}
 
 	/**

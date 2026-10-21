@@ -16,10 +16,22 @@ import {
   cleanInput,
   findApyPair,
   toDisplay,
+  toStored,
   validate,
 } from '../shared/values';
 
 const cellKey = (product, row, attr) => `${product}:${row}:${attr}`;
+
+/**
+ * Whether two displayed values save as the same thing ("4.2" and "4.20").
+ *
+ * @param {string} a      Value.
+ * @param {string} b      Value.
+ * @param {string} format Column format.
+ * @return {boolean} Whether they're the same.
+ */
+const sameValue = (a, b, format) =>
+  a === b || toStored(a, format) === toStored(b, format);
 
 /**
  * Index every editable cell across all types, keyed by product:row:attr.
@@ -46,6 +58,7 @@ function indexCells(types) {
               column,
               stored,
               original: toDisplay(stored, column.format),
+              tier: product.fingerprints?.[rowIndex] ?? '',
             });
           }
         });
@@ -148,7 +161,13 @@ export default function App({ boot }) {
     () =>
       Object.entries(edits)
         .filter(
-          ([key, value]) => cells.has(key) && value !== cells.get(key).original,
+          ([key, value]) =>
+            cells.has(key) &&
+            !sameValue(
+              value,
+              cells.get(key).original,
+              cells.get(key).column.format,
+            ),
         )
         .map(([key, value]) => ({ ...cells.get(key), value })),
     [edits, cells],
@@ -214,7 +233,8 @@ export default function App({ boot }) {
         {
           label: __('Undo', 'mbc-product-table'),
           onClick: () => {
-            setEdits(saved);
+            // Edits made since the discard win over the restored ones.
+            setEdits((current) => ({ ...saved, ...current }));
             // A new notice keeps focus off the page body.
             setNotice({
               status: 'info',
@@ -241,6 +261,7 @@ export default function App({ boot }) {
             attr: change.attr,
             value: change.value,
             was: String(change.stored),
+            tier: change.tier,
           })),
         },
       });
@@ -278,16 +299,36 @@ export default function App({ boot }) {
         detail: response.email.sent ? '' : response.email.message,
       });
     } catch (error) {
+      const items = error?.data?.errors || [];
+      const stale = items.some((item) => item.code === 'stale');
       const found = {};
-      (error?.data?.errors || []).forEach((item) => {
-        found[cellKey(item.product, item.row, item.attr)] = item.message;
-      });
+      items
+        .filter((item) => item.code !== 'stale')
+        .forEach((item) => {
+          found[cellKey(item.product, item.row, item.attr)] = item.message;
+        });
+
+      // Someone else changed rates since the page loaded: load the latest
+      // saved values, keeping these edits on top, so publishing again works
+      // without a reload.
+      if (stale) {
+        try {
+          const fresh = await apiFetch({ path: '/mbc/v1/rates' });
+          setTypes(fresh.types);
+          setEmail(fresh.email);
+        } catch (e) {}
+      }
+
       setServerErrors(found);
       setNotice({
         status: 'error',
-        message:
-          error?.message ||
-          __('The rates could not be published.', 'mbc-product-table'),
+        message: stale
+          ? __(
+              'Nothing was published: some rates were changed by someone else since you loaded this page. The latest saved values now show under “was”, and your edits are kept. Check them and publish again.',
+              'mbc-product-table',
+            )
+          : error?.message ||
+            __('The rates could not be published.', 'mbc-product-table'),
       });
     } finally {
       setBusy(false);
@@ -316,12 +357,30 @@ export default function App({ boot }) {
         type.products.some((product) => product.id === change.product) &&
         type.columns.some((column) => column.id === change.attr),
     ).length;
+    const inTab = (key) => {
+      const cell = cells.get(key);
+      return (
+        cell &&
+        type.products.some((product) => product.id === cell.product) &&
+        type.columns.some((column) => column.id === cell.attr)
+      );
+    };
+    const tabErrors = Object.keys({ ...errors, ...serverErrors }).filter(
+      inTab,
+    ).length;
     let title = `${type.name} (${type.products.length})`;
     if (tabChanges) {
       title += ` · ${sprintf(
         /* translators: %d: number of unpublished changes. */
         __('%d changed', 'mbc-product-table'),
         tabChanges,
+      )}`;
+    }
+    if (tabErrors) {
+      title += ` · ${sprintf(
+        /* translators: %d: number of rates with errors. */
+        _n('%d to fix', '%d to fix', tabErrors, 'mbc-product-table'),
+        tabErrors,
       )}`;
     }
     return { name: String(type.id), title, type };
@@ -757,7 +816,7 @@ function RatesTable({ type, valueOf, cells, errors, setValue, disabled }) {
  * @return {Element} Cell contents.
  */
 function RateCell({ cell, value, error, lowApy, setValue, disabled }) {
-  const changed = value !== cell.original;
+  const changed = !sameValue(value, cell.original, cell.column.format);
   const { column } = cell;
   const label = [
     column.label,

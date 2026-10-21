@@ -66,7 +66,7 @@ function mbc_get_product_type_for_app( $term_id ) {
 
 	return array(
 		'id'        => $term->term_id,
-		'name'      => $term->name,
+		'name'      => html_entity_decode( $term->name, ENT_QUOTES | ENT_HTML5 ),
 		'mbc_table' => array(
 			'title_label' => mbc_get_type_title_label( $term->term_id ),
 			'columns'     => mbc_get_type_columns( $term->term_id ),

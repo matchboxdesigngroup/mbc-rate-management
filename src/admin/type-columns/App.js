@@ -91,9 +91,22 @@ export default function App({ boot }) {
     }
     const onAdded = (event, xhr, settings) => {
       if (
-        typeof settings?.data === 'string' &&
-        settings.data.includes('action=add-tag')
+        typeof settings?.data !== 'string' ||
+        !settings.data.includes('action=add-tag')
       ) {
+        return;
+      }
+      // WordPress sends validation errors ("A term with the name provided
+      // already exists") with a 200 status. Only reset after a real add, as
+      // core's tags.js does.
+      const parsed = window.wpAjax?.parseAjaxResponse?.(
+        xhr.responseXML,
+        'ajax-response',
+      );
+      const failed = parsed
+        ? Boolean(parsed.errors)
+        : !xhr.responseText || xhr.responseText.includes('<wp_error');
+      if (!failed) {
         setColumns([]);
         setTitleLabel('');
         saved.current = JSON.stringify({ columns: [], titleLabel: '' });

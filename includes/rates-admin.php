@@ -282,9 +282,12 @@ function mbc_get_rates_data() {
 
 		$products = array();
 		foreach ( mbc_sort_products_by_title( $posts ) as $post ) {
-			$meta = mbc_get_product_rate_meta( $post->ID );
-			$rows = array();
+			$meta         = mbc_get_product_rate_meta( $post->ID );
+			$managed_ids  = array_keys( mbc_get_product_managed_columns( $post->ID ) );
+			$rows         = array();
+			$fingerprints = array();
 			foreach ( $meta['rows'] as $row ) {
+				$fingerprints[] = mbc_row_fingerprint( $row, $managed_ids );
 				$values = array();
 				foreach ( $columns as $column ) {
 					if ( 'button' !== $column['data_type'] ) {
@@ -300,6 +303,7 @@ function mbc_get_rates_data() {
 				'status'       => 'publish' === $post->post_status ? '' : ( isset( $statuses[ $post->post_status ] ) ? $statuses[ $post->post_status ] : $post->post_status ),
 				'edit_url'     => current_user_can( 'edit_post', $post->ID ) ? get_edit_post_link( $post->ID, 'raw' ) : '',
 				'rows'         => $rows,
+				'fingerprints' => $fingerprints,
 				'last_changed' => mbc_get_rate_last_changed( $post->ID ),
 			);
 		}
@@ -364,6 +368,28 @@ function mbc_pad_decimals( $number ) {
 	$decimals = isset( $parts[1] ) ? $parts[1] : '';
 
 	return $parts[0] . '.' . str_pad( $decimals, 2, '0' );
+}
+
+/**
+ * Fingerprint of a tier's values other than its managed rates.
+ *
+ * Sent with each Rates page change, so a change to tier 2 isn't written to a
+ * different tier that moved into its place.
+ *
+ * @param array $row         Row values keyed by attribute ID.
+ * @param int[] $managed_ids Managed attribute IDs, left out.
+ * @return string Fingerprint.
+ */
+function mbc_row_fingerprint( $row, $managed_ids ) {
+	$values = array();
+	foreach ( (array) $row as $attr_id => $value ) {
+		if ( is_scalar( $value ) && ! in_array( (int) $attr_id, array_map( 'intval', $managed_ids ), true ) ) {
+			$values[ (int) $attr_id ] = (string) $value;
+		}
+	}
+	ksort( $values );
+
+	return md5( wp_json_encode( $values ) );
 }
 
 /**
@@ -436,6 +462,9 @@ function mbc_register_rates_route() {
 								'was'     => array(
 									'type' => 'string',
 								),
+								'tier'    => array(
+									'type' => 'string',
+								),
 							),
 						),
 					),
@@ -506,11 +535,12 @@ function mbc_rest_publish_rates( $request ) {
 		$product_id = absint( $change['product'] );
 		$row_index  = absint( $change['row'] );
 		$attr_id    = absint( $change['attr'] );
-		$fail       = function ( $message ) use ( &$errors, $product_id, $row_index, $attr_id ) {
+		$fail       = function ( $message, $code = 'invalid' ) use ( &$errors, $product_id, $row_index, $attr_id ) {
 			$errors[] = array(
 				'product' => $product_id,
 				'row'     => $row_index,
 				'attr'    => $attr_id,
+				'code'    => $code,
 				'message' => $message,
 			);
 		};
@@ -546,13 +576,22 @@ function mbc_rest_publish_rates( $request ) {
 		$column = $product['columns'][ $attr_id ];
 		$old    = mbc_get_row_text( $product['meta']['rows'][ $row_index ], $attr_id );
 
+		// The tier's other values tell whether it's still the same tier, e.g.
+		// after a tier was removed on the product edit screen.
+		if ( isset( $change['tier'] ) && mbc_row_fingerprint( $product['meta']['rows'][ $row_index ], array_keys( $product['columns'] ) ) !== (string) $change['tier'] ) {
+			$fail( __( 'This product’s tiers changed since you loaded this page.', 'mbc-product-table' ), 'stale' );
+			unset( $product );
+			continue;
+		}
+
 		if ( isset( $change['was'] ) && (string) $change['was'] !== $old ) {
 			$fail(
 				sprintf(
 					/* translators: %s: current stored value. */
-					__( 'Changed by someone else since you loaded this page (now %s). Reload to see it.', 'mbc-product-table' ),
+					__( 'Changed by someone else since you loaded this page (now %s).', 'mbc-product-table' ),
 					'' !== $old ? $old : __( 'empty', 'mbc-product-table' )
-				)
+				),
+				'stale'
 			);
 			unset( $product );
 			continue;
