@@ -19,10 +19,18 @@
   "editorStyle": "file:./style-index.css",
   "render": "file:./render.php",
   "viewScript": "file:./view.js",
-  "dependencies": [
-    "swiper"
-  ],
   "attributes": {
+    "products": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "default": []
+    },
+    "note": {
+      "type": "string",
+      "default": "Take advantage of our current rates while they last"
+    },
     "selectedItems": {
       "type": "array",
       "default": []

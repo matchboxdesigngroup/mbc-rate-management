@@ -1,92 +1,129 @@
 import { __ } from '@wordpress/i18n';
+import { useEffect } from '@wordpress/element';
+import { useSelect } from '@wordpress/data';
 import { useBlockProps, InspectorControls } from '@wordpress/block-editor';
+import {
+  CheckboxControl,
+  Disabled,
+  PanelBody,
+  Spinner,
+  TextControl,
+} from '@wordpress/components';
+import { store as coreStore } from '@wordpress/core-data';
+import { decodeEntities } from '@wordpress/html-entities';
 import { registerBlockType } from '@wordpress/blocks';
-import { PanelBody, CheckboxControl } from '@wordpress/components';
+import ServerSideRender from '@wordpress/server-side-render';
 import metadata from './block.json';
-import Swiper from 'swiper/bundle';
-import 'swiper/css/bundle';
-
-// Import block styles
-import './style.scss';
 
 const { name } = metadata;
 
-const CD_TERMS = [
-  '3-Month CD',
-  '6-Month CD',
-  '12-Month CD',
-  '13-Month CD',
-  '15-Month CD',
-  '18-Month CD',
-  '24-Month CD',
-  '36-Month CD',
-  '48-Month CD',
-  '60-Month CD',
-];
+// Matches MBC_RATES_SLIDER_TYPE in render.php.
+const PRODUCT_TYPE_SLUG = 'personal-cds';
+
+import './style.scss';
+
+/**
+ * Sort by the first number in the title, like the Product Table.
+ *
+ * @param {Object} a Product.
+ * @param {Object} b Product.
+ * @return {number} Sort order.
+ */
+const compareProducts = (a, b) => {
+  const numA = parseInt((a.title.match(/\d+/) || ['0'])[0], 10);
+  const numB = parseInt((b.title.match(/\d+/) || ['0'])[0], 10);
+  return numA - numB || a.title.localeCompare(b.title);
+};
 
 registerBlockType(name, {
   ...metadata,
   edit: function Edit({ attributes, setAttributes }) {
-    const { selectedItems } = attributes;
+    const { products, note, selectedItems } = attributes;
     const blockProps = useBlockProps();
 
-    // Initialize Swiper in the editor
-    if (typeof window !== 'undefined') {
-      setTimeout(() => {
-        const swiper = new Swiper('.rates-slider', {
-          autoplay: true,
-          effect: 'fade',
-          fadeEffect: {
-            crossFade: true,
-          },
-          loop: true,
-          slidesPerView: 1,
-          spaceBetween: 0,
-          pagination: {
-            el: '.swiper-pagination',
-            clickable: true,
-          },
-        });
-      }, 0);
-    }
+    // Personal CDs, as { id, title, raw } sorted like the Product Table.
+    const cds = useSelect((select) => {
+      const { getEntityRecords } = select(coreStore);
+      const [type] =
+        getEntityRecords('taxonomy', 'product-type', {
+          slug: PRODUCT_TYPE_SLUG,
+          _fields: 'id',
+        }) || [];
+      if (!type) {
+        return null;
+      }
+      const records = getEntityRecords('postType', 'product', {
+        'product-type': type.id,
+        per_page: -1,
+        context: 'edit',
+        _fields: 'id,title',
+      });
+      return records
+        ? records
+            .map((record) => ({
+              id: record.id,
+              title: decodeEntities(record.title.rendered),
+              raw: record.title.raw,
+            }))
+            .sort(compareProducts)
+        : null;
+    }, []);
 
-    const toggleTerm = (term) => {
-      const newSelectedItems = selectedItems.includes(term)
-        ? selectedItems.filter((t) => t !== term)
-        : [...selectedItems, term];
-      setAttributes({ selectedItems: newSelectedItems });
+    // Older blocks saved CD titles. Swap them for IDs once the CDs load.
+    useEffect(() => {
+      if (!cds || !selectedItems.length || products.length) {
+        return;
+      }
+      setAttributes({
+        products: cds
+          .filter((cd) => selectedItems.includes(cd.raw))
+          .map((cd) => cd.id),
+        selectedItems: [],
+      });
+    }, [cds]);
+
+    const toggle = (id) => {
+      setAttributes({
+        products: products.includes(id)
+          ? products.filter((selected) => selected !== id)
+          : [...products, id],
+      });
     };
 
     return (
       <>
         <InspectorControls>
-          <PanelBody title={__('CD Terms', 'mbc-product-table')}>
-            {CD_TERMS.map((term) => (
-              <CheckboxControl
-                key={term}
-                label={term}
-                checked={selectedItems.includes(term)}
-                onChange={() => toggleTerm(term)}
-              />
-            ))}
+          <PanelBody title={__('CDs', 'mbc-product-table')}>
+            {!cds && <Spinner />}
+            {cds &&
+              cds.map((cd) => (
+                <CheckboxControl
+                  __nextHasNoMarginBottom
+                  key={cd.id}
+                  label={cd.title}
+                  checked={products.includes(cd.id)}
+                  onChange={() => toggle(cd.id)}
+                />
+              ))}
+          </PanelBody>
+          <PanelBody title={__('Note', 'mbc-product-table')}>
+            <TextControl
+              __nextHasNoMarginBottom
+              __next40pxDefaultSize
+              label={__('Note under the rate', 'mbc-product-table')}
+              value={note}
+              onChange={(value) => setAttributes({ note: value })}
+              help={__('Leave blank to hide it.', 'mbc-product-table')}
+            />
           </PanelBody>
         </InspectorControls>
         <div {...blockProps}>
-          <div className="rates-slider-placeholder">
-            <p>{__('Rates Slider Block', 'mbc-product-table')}</p>
-            <p>
-              {__(
-                'Select CD terms in the block settings.',
-                'mbc-product-table',
-              )}
-            </p>
-            {selectedItems.length > 0 && (
-              <p>
-                {__('Selected terms:', 'mbc-product-table')}{' '}
-                {selectedItems.join(', ')}
-              </p>
-            )}
-          </div>
+          <Disabled>
+            <ServerSideRender
+              block={name}
+              attributes={{ products, note, selectedItems }}
+            />
+          </Disabled>
         </div>
       </>
     );

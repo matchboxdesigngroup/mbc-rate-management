@@ -46,11 +46,29 @@
 			}
 		}
 
+		.rates-slider__editor-note {
+			color: var(--wp--preset--color--burgundy, #892432);
+			font-size: 13px;
+			font-style: italic;
+			margin-bottom: .5rem;
+		}
+
+		&.rates-slider__hidden {
+			.account-name,
+			.account-apy {
+				opacity: 0.45;
+			}
+		}
+
 		.account-footnote {
 			color: #000000;
 			line-height: 1.25;
 			font-size: 13px;
 			letter-spacing: 0.26px;
+
+			& + .account-footnote {
+				margin-top: .25rem;
+			}
 		}
 	}
 
@@ -88,5 +106,22 @@
 				border-color: #686868;
 			}
 		}
+	}
+}
+
+// Editor preview: Swiper doesn't run there, so stack the selected CDs.
+.editor-styles-wrapper .rates-slider {
+	.swiper-wrapper {
+		flex-direction: column;
+		gap: 1rem;
+	}
+
+	.swiper-slide + .swiper-slide {
+		border-top: 1px solid #cecece82;
+		padding-top: 1rem;
+	}
+
+	.swiper-pagination {
+		display: none;
 	}
 }
