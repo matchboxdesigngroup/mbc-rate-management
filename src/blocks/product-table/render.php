@@ -241,7 +241,7 @@ function mbc_product_table_items( $product_type_id, $is_preview ) {
 			$a_num = isset( $matches_a[0] ) ? intval( $matches_a[0] ) : 0;
 			$b_num = isset( $matches_b[0] ) ? intval( $matches_b[0] ) : 0;
 
-			return $a_num - $b_num;
+			return $a_num - $b_num ? $a_num - $b_num : strcmp( $a->post_title, $b->post_title );
 		}
 	);
 

@@ -93,9 +93,9 @@ function mbc_render_rates_slider_block( $attributes ) {
 					<?php endif; ?>
 				</div>
 			<?php endforeach; ?>
+			<?php // Makes the slides a link to the Personal CDs rates table. Kept inside the wrapper so the pagination dots stay above it. ?>
+			<a href="<?php echo esc_url( home_url( '/personal-banking/personal-cds/#personal-cd-rates' ) ); ?>" class="kindling-block-link"><span class="screen-reader-text"><?php esc_html_e( 'See all CD rates', 'mbc-product-table' ); ?></span></a>
 		</div>
-		<?php // Makes the whole slider a link to the Personal CDs rates table. ?>
-		<a href="<?php echo esc_url( home_url( '/personal-banking/personal-cds/#personal-cd-rates' ) ); ?>" class="kindling-block-link"><span class="screen-reader-text"><?php esc_html_e( 'See all CD rates', 'mbc-product-table' ); ?></span></a>
 		<div class="swiper-pagination"></div>
 	</div>
 	<?php
