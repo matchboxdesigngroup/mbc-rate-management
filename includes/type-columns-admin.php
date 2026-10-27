@@ -126,7 +126,6 @@ function mbc_get_type_columns_data( $term_id ) {
 		'columns'          => $columns,
 		'titleLabel'       => $term_id ? (string) get_term_meta( $term_id, 'mbc_title_label', true ) : '',
 		'newAttributeUrl'  => current_user_can( 'edit_posts' ) ? admin_url( 'post-new.php?post_type=product-attribute' ) : '',
-		'typesUrl'         => admin_url( 'edit-tags.php?taxonomy=product-type&post_type=product' ),
 		'defaultTitleText' => __( 'Term', 'mbc-product-table' ),
 	);
 }

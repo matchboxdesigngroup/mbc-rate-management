@@ -377,11 +377,6 @@ export default function App({ boot }) {
         </span>
       ))}
 
-      {boot.termId > 0 && (
-        <a href={boot.typesUrl} className="mbc-type-columns__back">
-          {__('← Product types', 'mbc-product-table')}
-        </a>
-      )}
       <h2 className={boot.termId ? 'mbc-sr-only' : 'mbc-type-columns__title'}>
         {__('Table columns', 'mbc-product-table')}
       </h2>
@@ -455,7 +450,7 @@ export default function App({ boot }) {
                   {__('Column heading on site', 'mbc-product-table')}
                 </th>
                 <th scope="col" className="mbc-type-columns__format">
-                  {__('Format', 'mbc-product-table')}
+                  {__('Data type', 'mbc-product-table')}
                 </th>
                 <th scope="col" className="mbc-type-columns__toggle">
                   {__('Visible', 'mbc-product-table')}

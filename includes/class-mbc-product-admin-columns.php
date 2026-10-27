@@ -46,6 +46,8 @@ class MBC_Product_Admin_Columns {
 	private function init_hooks() {
 		add_filter( 'manage_product_posts_columns', array( $this, 'add_product_columns' ) );
 		add_action( 'manage_product_posts_custom_column', array( $this, 'render_product_columns' ), 10, 2 );
+		add_filter( 'manage_product-attribute_posts_columns', array( $this, 'add_attribute_list_columns' ) );
+		add_action( 'manage_product-attribute_posts_custom_column', array( $this, 'render_attribute_list_columns' ), 10, 2 );
 		add_filter( 'manage_product_posts_columns', array( $this, 'replace_date_column' ) );
 		add_filter( 'post_date_column_time', array( $this, 'modify_date_column_time' ), 10, 2 );
 		add_filter( 'post_date_column_status', array( $this, 'remove_date_column_status' ), 10, 2 );
@@ -121,6 +123,45 @@ class MBC_Product_Admin_Columns {
 		foreach ( $attributes as $attr_data ) {
 			$columns[ $attr_data['column_key'] ] = $attr_data['title'];
 		}
+	}
+
+	/**
+	 * Add a Data Type column to the product attribute list table.
+	 *
+	 * @param array $columns Existing columns.
+	 * @return array Modified columns.
+	 */
+	public function add_attribute_list_columns( $columns ) {
+		$new_columns = array();
+		foreach ( $columns as $key => $value ) {
+			$new_columns[ $key ] = $value;
+			if ( 'title' === $key ) {
+				$new_columns['mbc_data_type'] = __( 'Data Type', 'mbc-product-table' );
+			}
+		}
+
+		return $new_columns;
+	}
+
+	/**
+	 * Render custom columns in the product attribute list table.
+	 *
+	 * @param string $column  Column name.
+	 * @param int    $post_id Attribute post ID.
+	 */
+	public function render_attribute_list_columns( $column, $post_id ) {
+		if ( 'mbc_data_type' !== $column ) {
+			return;
+		}
+
+		$names = array(
+			'text'     => __( 'Text', 'mbc-product-table' ),
+			'percent'  => __( 'Percent', 'mbc-product-table' ),
+			'currency' => __( 'Currency', 'mbc-product-table' ),
+			'button'   => __( 'Button', 'mbc-product-table' ),
+		);
+
+		echo esc_html( $names[ mbc_get_attribute_data_type( $post_id ) ] );
 	}
 
 	/**

@@ -27,8 +27,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  * - id              (int)    Product attribute post ID.
  * - title           (string) Attribute name.
  * - label           (string) Column heading on the site (defaults to title).
- * - data_type       (string) 'text' or 'button'.
- * - format          (string) 'percent', 'currency', 'text' or 'button'.
+ * - data_type       (string) 'text', 'percent', 'currency' or 'button'.
+ * - format          (string) Same as data_type.
  * - footnote_marker (string) Footnote marker set on the attribute.
  * - footnote_text   (string) Footnote text set on the attribute (limited HTML).
  * - managed         (bool)   Whether the attribute is a managed rate.
@@ -143,8 +143,7 @@ function mbc_build_column( $setting ) {
 		return null;
 	}
 
-	$data_type = function_exists( 'get_field' ) ? get_field( 'data_type', $attr->ID ) : '';
-	$data_type = 'button' === $data_type ? 'button' : 'text';
+	$data_type = mbc_get_attribute_data_type( $attr->ID );
 	$label     = isset( $setting['label'] ) ? trim( (string) $setting['label'] ) : '';
 
 	return array(
@@ -152,7 +151,7 @@ function mbc_build_column( $setting ) {
 		'title'           => $attr->post_title,
 		'label'           => '' !== $label ? $label : $attr->post_title,
 		'data_type'       => $data_type,
-		'format'          => mbc_get_attribute_format( $attr, $data_type ),
+		'format'          => $data_type,
 		'footnote_marker' => function_exists( 'get_field' ) ? trim( (string) get_field( 'footnote_markers', $attr->ID ) ) : '',
 		'footnote_text'   => mbc_get_attribute_footnote_text( $attr->ID ),
 		'managed'         => function_exists( 'get_field' ) ? (bool) get_field( 'managed_rate', $attr->ID ) : false,
@@ -162,41 +161,15 @@ function mbc_build_column( $setting ) {
 }
 
 /**
- * Get how an attribute's values should be formatted.
+ * Get an attribute's data type, which also sets how its values are formatted.
  *
- * Uses the attribute's `mbc_format` meta when set, otherwise infers it from
- * the attribute name.
- *
- * @param WP_Post $attr      Product attribute post.
- * @param string  $data_type 'text' or 'button'.
- * @return string 'percent', 'currency', 'text' or 'button'.
+ * @param int $attr_id Product attribute post ID.
+ * @return string 'text', 'percent', 'currency' or 'button'.
  */
-function mbc_get_attribute_format( $attr, $data_type ) {
-	if ( 'button' === $data_type ) {
-		return 'button';
-	}
+function mbc_get_attribute_data_type( $attr_id ) {
+	$data_type = function_exists( 'get_field' ) ? get_field( 'data_type', $attr_id ) : '';
 
-	$format = get_post_meta( $attr->ID, 'mbc_format', true );
-	if ( in_array( $format, array( 'percent', 'currency', 'text' ), true ) ) {
-		return $format;
-	}
-
-	// Check currency words first: "Minimum Balance to Earn APY" is an amount, not a rate.
-	if ( preg_match( '/\b(minimum|balance|fee|deposit|amount)\b/i', $attr->post_title ) ) {
-		$format = 'currency';
-	} elseif ( preg_match( '/\b(APY|APR|rate)\b/i', $attr->post_title ) ) {
-		$format = 'percent';
-	} else {
-		$format = 'text';
-	}
-
-	/**
-	 * Filters the inferred format of a product attribute.
-	 *
-	 * @param string  $format 'percent', 'currency' or 'text'.
-	 * @param WP_Post $attr   Product attribute post.
-	 */
-	return apply_filters( 'mbc_attribute_format', $format, $attr );
+	return in_array( $data_type, array( 'percent', 'currency', 'button' ), true ) ? $data_type : 'text';
 }
 
 /**

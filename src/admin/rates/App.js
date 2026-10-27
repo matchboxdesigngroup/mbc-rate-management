@@ -641,15 +641,16 @@ function RatesTable({ type, valueOf, cells, errors, setValue, disabled }) {
     );
   }
 
-  // Whether the product's first row lacks a visible column, which hides it
-  // on the site.
-  const isMissingRates = (product) =>
-    type.checked.some((column) => {
-      const value = editable.has(column.id)
-        ? valueOf(cellKey(product.id, 0, column.id))
-        : product.rows[0]?.[column.id] ?? '';
-      return String(value).trim() === '';
-    });
+  // Visible columns the product's first row lacks, which hide it on the site.
+  const missingColumns = (product) =>
+    type.checked
+      .filter((column) => {
+        const value = editable.has(column.id)
+          ? valueOf(cellKey(product.id, 0, column.id))
+          : product.rows[0]?.[column.id] ?? '';
+        return String(value).trim() === '';
+      })
+      .map((column) => column.label);
 
   // Rates left empty in a tier show as blanks in that tier on the site.
   const emptyInTier = (product, rowIndex) =>
@@ -693,7 +694,7 @@ function RatesTable({ type, valueOf, cells, errors, setValue, disabled }) {
           </tr>
         </thead>
         {type.products.map((product) => {
-          const isMissing = isMissingRates(product);
+          const missing = missingColumns(product);
           return (
             <tbody key={product.id} className="mbc-rates__product">
               {product.rows.map((row, rowIndex) => {
@@ -720,11 +721,15 @@ function RatesTable({ type, valueOf, cells, errors, setValue, disabled }) {
                           {product.status && (
                             <Badge tone="info">{product.status}</Badge>
                           )}
-                          {isMissing && (
+                          {missing.length > 0 && (
                             <FieldNote tone="warning">
-                              {__(
-                                'Fill out all rates to show on site',
-                                'mbc-product-table',
+                              {sprintf(
+                                /* translators: %s: column names. */
+                                __(
+                                  'Fill out all rates to show on site: %s.',
+                                  'mbc-product-table',
+                                ),
+                                missing.join(', '),
                               )}
                             </FieldNote>
                           )}
