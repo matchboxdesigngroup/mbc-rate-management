@@ -214,7 +214,7 @@ function mbc_product_table_notice( $message, $is_preview ) {
  *
  * @param int  $product_type_id Product type term ID.
  * @param bool $is_preview      Whether this is the editor preview.
- * @return array[] Items with keys title, rows and missing (labels).
+ * @return array[] Items with keys id, title, rows and missing (labels).
  */
 function mbc_product_table_items( $product_type_id, $is_preview ) {
 	$products = get_posts(
@@ -241,7 +241,7 @@ function mbc_product_table_items( $product_type_id, $is_preview ) {
 			$a_num = isset( $matches_a[0] ) ? intval( $matches_a[0] ) : 0;
 			$b_num = isset( $matches_b[0] ) ? intval( $matches_b[0] ) : 0;
 
-			return $a_num - $b_num;
+			return $a_num - $b_num ? $a_num - $b_num : strcmp( $a->post_title, $b->post_title );
 		}
 	);
 
@@ -255,6 +255,7 @@ function mbc_product_table_items( $product_type_id, $is_preview ) {
 		}
 
 		$items[] = array(
+			'id'      => $product->ID,
 			'title'   => get_the_title( $product ),
 			'rows'    => $rows ? $rows : array( array() ),
 			'missing' => $missing,

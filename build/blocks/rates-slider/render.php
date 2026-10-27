@@ -1,129 +1,161 @@
 <?php
 /**
- * Rates Slider Block.
+ * Rates Slider Block Render Callback.
  *
- * @package mbc-product-table
+ * Shows one slide per selected Personal CD with its APY. Products come from
+ * mbc_product_table_items(), so the slider uses the Product Table's order and
+ * leaves out the same incomplete products.
+ *
+ * @package MBC_Product_Table
+ * @category Blocks
+ * @author Matchbox Design Group
+ * @license GPL-2.0-or-later https://www.gnu.org/licenses/gpl-2.0.html
  */
 
 /**
- * Render the rates slider block.
+ * Slug of the product type the slider draws from.
+ */
+const MBC_RATES_SLIDER_TYPE = 'personal-cds';
+
+/**
+ * Render callback for the Rates Slider block.
  *
  * @param array $attributes Block attributes.
- * @return string
+ * @return string Rendered HTML.
  */
 function mbc_render_rates_slider_block( $attributes ) {
+	$is_preview   = mbc_product_table_is_editor_preview();
+	$product_type = get_term_by( 'slug', MBC_RATES_SLIDER_TYPE, 'product-type' );
 
-	// Get selected terms from block attributes.
-	$selected_items = $attributes['selectedItems'] ?? array();
-
-	if ( empty( $selected_items ) ) {
-		return '';
+	if ( ! $product_type ) {
+		return mbc_product_table_notice( __( 'The Personal CDs product type is missing.', 'mbc-product-table' ), $is_preview );
 	}
 
-	// First, get the post IDs for the selected titles.
-	$title_query = new WP_Query(
-		array(
-			'post_type'      => 'product',
-			'posts_per_page' => -1,
-			'fields'         => 'ids',
-			'post_title__in' => $selected_items,
-		)
-	);
-
-	$post_ids = $title_query->posts;
-
-	if ( empty( $post_ids ) ) {
-		return '';
+	$rate_column = mbc_rates_slider_rate_column( $product_type->term_id );
+	if ( ! $rate_column ) {
+		return mbc_product_table_notice( __( 'Personal CDs has no visible APY column.', 'mbc-product-table' ), $is_preview );
 	}
 
-	// Query products with matching terms.
-	$args = array(
-		'post_type'      => 'product',
-		'posts_per_page' => -1,
-		'post__in'       => $post_ids,
-		'tax_query'      => array(
-			array(
-				'taxonomy' => 'product-type',
-				'field'    => 'slug',
-				'terms'    => 'personal-cds',
-			),
-		),
-	);
+	$product_ids = mbc_rates_slider_product_ids( $attributes, $product_type->term_id );
+	if ( ! $product_ids ) {
+		return mbc_product_table_notice( __( 'Select CDs in the block settings.', 'mbc-product-table' ), $is_preview );
+	}
 
-	$query  = new WP_Query( $args );
-	$output = '';
-
-	if ( ! function_exists( 'lookup_attribute_title' ) ) {
-		function lookup_attribute_title( $id ) {
-			$post = get_post( intval( $id ) );
-			if ( $post && ! is_wp_error( $post ) && 'product-attribute' === $post->post_type ) {
-				return $post->post_title;
-			}
-			return null;
+	$items = array();
+	foreach ( mbc_product_table_items( $product_type->term_id, $is_preview ) as $item ) {
+		if ( in_array( $item['id'], $product_ids, true ) ) {
+			$items[] = $item;
 		}
 	}
 
-	if ( $query->have_posts() ) :
-		$output .= '<div class="swiper rates-slider">';
-		$output .= '<div class="swiper-wrapper">';
+	if ( ! $items ) {
+		return mbc_product_table_notice( __( 'None of the selected CDs are shown on the site.', 'mbc-product-table' ), $is_preview );
+	}
 
-		while ( $query->have_posts() ) :
-			$query->the_post();
-			$product = get_post();
+	// Same rule as the Product Table: footnote text needs a marker to show.
+	$marker   = $rate_column['footnote_marker'];
+	$footnote = '' !== $marker ? $rate_column['footnote_text'] : '';
+	$note     = isset( $attributes['note'] ) ? trim( (string) $attributes['note'] ) : '';
 
-			$attributes_data = get_post_meta( $product->ID, 'product_attributes_data', true );
+	$wrapper = array( 'class' => 'swiper rates-slider' );
+	if ( ! empty( $attributes['anchor'] ) ) {
+		$wrapper['id'] = $attributes['anchor'];
+	}
+	$wrapper_attributes = get_block_wrapper_attributes( $wrapper );
 
-			if ( ! empty( $attributes_data['rows'] ) && is_array( $attributes_data['rows'] ) ) {
-				foreach ( $attributes_data['rows'] as $row_index => $row ) {
-					$new_row = array();
-					foreach ( $row as $id => $value ) {
-						$title = lookup_attribute_title( $id );
+	ob_start();
+	?>
+	<div <?php echo $wrapper_attributes; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped by get_block_wrapper_attributes(). ?>>
+		<div class="swiper-wrapper">
+			<?php foreach ( $items as $item ) : ?>
+				<?php $rate = mbc_product_table_text( $item['rows'][0], $rate_column['id'] ); ?>
+				<div class="swiper-slide<?php echo $item['missing'] ? ' rates-slider__hidden' : ''; ?>">
+					<div class="account-name"><?php echo esc_html( $item['title'] ); ?></div>
+					<?php if ( '' !== $rate ) : ?>
+						<div class="account-apy">
+							<?php echo esc_html( $rate ); ?>
+							<span><?php echo esc_html( $rate_column['label'] ); ?><?php echo '' !== $marker ? '<sup>' . esc_html( $marker ) . '</sup>' : ''; ?></span>
+						</div>
+					<?php endif; ?>
+					<?php if ( $item['missing'] ) : ?>
+						<div class="rates-slider__editor-note">
+							<?php
+							/* translators: %s: comma-separated column names. */
+							echo esc_html( sprintf( __( 'Hidden on site: missing %s', 'mbc-product-table' ), implode( ', ', $item['missing'] ) ) );
+							?>
+						</div>
+					<?php endif; ?>
+					<?php if ( '' !== $footnote ) : ?>
+						<div class="account-footnote"><sup><?php echo esc_html( $marker ); ?></sup> <?php echo wp_kses( $footnote, mbc_footnote_allowed_html() ); ?></div>
+					<?php endif; ?>
+					<?php if ( '' !== $note ) : ?>
+						<div class="account-footnote"><?php echo esc_html( $note ); ?></div>
+					<?php endif; ?>
+				</div>
+			<?php endforeach; ?>
+			<?php // Makes the slides a link to the Personal CDs rates table. Kept inside the wrapper so the pagination dots stay above it. ?>
+			<a href="<?php echo esc_url( home_url( '/personal-banking/personal-cds/#personal-cd-rates' ) ); ?>" class="kindling-block-link"><span class="screen-reader-text"><?php esc_html_e( 'See all CD rates', 'mbc-product-table' ); ?></span></a>
+		</div>
+		<div class="swiper-pagination"></div>
+	</div>
+	<?php
+	return ob_get_clean();
+}
 
-						$new_row[ $title ] = $value;
-					}
-					$attributes_data['rows'][ $row_index ] = $new_row;
-				}
-			}
+/**
+ * Get the column the slider shows as the rate.
+ *
+ * The visible column whose attribute is named APY, otherwise the type's first
+ * visible percent column.
+ *
+ * @param int $product_type_id Product type term ID.
+ * @return array|null Column from mbc_get_type_columns().
+ */
+function mbc_rates_slider_rate_column( $product_type_id ) {
+	$fallback = null;
+	foreach ( mbc_get_type_columns( $product_type_id ) as $column ) {
+		if ( ! $column['visible'] ) {
+			continue;
+		}
+		if ( 'APY' === $column['title'] ) {
+			return $column;
+		}
+		if ( ! $fallback && 'percent' === $column['format'] ) {
+			$fallback = $column;
+		}
+	}
 
-			$footnote_markers = '';
+	return $fallback;
+}
 
-			if ( ! empty( $attributes_data['rows'][0] ) ) {
-				$apy = isset( $attributes_data['rows'][0]['APY'] ) ? $attributes_data['rows'][0]['APY'] : '';
+/**
+ * Get the selected product IDs.
+ *
+ * Blocks saved before CDs were stored by ID have `selectedItems` (titles)
+ * instead. Those are matched to the type's products by title until the block
+ * is next saved in the editor, which converts them.
+ *
+ * @param array $attributes      Block attributes.
+ * @param int   $product_type_id Product type term ID.
+ * @return int[] Product IDs.
+ */
+function mbc_rates_slider_product_ids( $attributes, $product_type_id ) {
+	if ( ! empty( $attributes['products'] ) ) {
+		return array_map( 'absint', (array) $attributes['products'] );
+	}
 
-				// Get the APY attribute post by title.
-				$apy_attribute_query = new WP_Query(
-					array(
-						'post_type'      => 'product-attribute',
-						'posts_per_page' => 1,
-						'title'          => 'APY',
-					)
-				);
+	$titles = isset( $attributes['selectedItems'] ) ? array_map( 'strval', (array) $attributes['selectedItems'] ) : array();
+	if ( ! $titles ) {
+		return array();
+	}
 
-				if ( $apy_attribute_query->have_posts() ) {
-					$apy_attribute    = $apy_attribute_query->posts[0];
-					$footnote_markers = get_field( 'footnote_markers', $apy_attribute->ID );
-				}
-			}
+	$ids = array();
+	foreach ( mbc_product_table_items( $product_type_id, true ) as $item ) {
+		// Raw title, since the saved titles weren't texturized.
+		if ( in_array( get_post_field( 'post_title', $item['id'] ), $titles, true ) ) {
+			$ids[] = $item['id'];
+		}
+	}
 
-			$footnote_markers_html = $footnote_markers ? ' <sup>' . esc_html( $footnote_markers ) . '</sup>' : '';
-
-			$output .= '<div class="swiper-slide">';
-			$output .= '<div class="account-name">' . esc_html( get_the_title() ) . '</div>';
-			$output .= $apy ? '<div class="account-apy">' . esc_html( $apy ) . ' <span>APY' . wp_kses_post( $footnote_markers_html ) . '</span></div>' : '';
-			$output .= '<div class="account_footnote"><sup>*</sup> Take advantage of our current rates while they last</div>';
-			$output .= '</div>'; // Close swiper-slide.
-		endwhile;
-
-		wp_reset_postdata();
-
-		// Link to personal cd rates page with anchor to rates table.
-		$output .= '<a href="' . esc_url( site_url( '/personal-banking/personal-cds#personal-cd-rates' ) ) . '" class="kindling-block-link"></a>';
-		$output .= '</div>'; // Close swiper-wrapper.
-		$output .= '<div class="swiper-pagination"></div>';
-		$output .= '</div>'; // Close swiper rates-slider.
-	else :
-		error_log( 'No posts found matching query' );
-	endif;
-
-	return $output;
+	return $ids;
 }
