@@ -33,6 +33,28 @@ function mbc_footnote_allowed_html() {
 }
 
 /**
+ * Prepare footnote text for output.
+ *
+ * Escapes to the allowed HTML, then runs shortcodes, so a theme's shortcodes
+ * (e.g. a current date) work in footnotes. Shortcode output is the theme's
+ * own markup and is not escaped again.
+ *
+ * @param string $text Footnote text.
+ * @return string HTML.
+ */
+function mbc_footnote_html( $text ) {
+	$html = wp_kses( (string) $text, mbc_footnote_allowed_html() );
+
+	/**
+	 * Filter footnote HTML before it is output by the blocks.
+	 *
+	 * @param string $html Escaped footnote HTML, shortcodes already run.
+	 * @param string $text Footnote text as stored.
+	 */
+	return apply_filters( 'mbc_footnote_html', do_shortcode( $html ), $text );
+}
+
+/**
  * Get an attribute's footnote text.
  *
  * @param int $attr_id Product attribute post ID.

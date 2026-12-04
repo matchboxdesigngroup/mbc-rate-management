@@ -53,7 +53,8 @@ function mbc_acf_json_keys() {
 
 	if ( null === $keys ) {
 		$keys = array();
-		foreach ( (array) glob( mbc_acf_json_dir() . '/*.json' ) as $file ) {
+		$files = glob( mbc_acf_json_dir() . '/*.json' );
+		foreach ( $files ? $files : array() as $file ) {
 			$keys[] = basename( $file, '.json' );
 		}
 	}
@@ -96,8 +97,9 @@ function mbc_acf_json_save_paths( $paths, $post ) {
 /**
  * Hook ACF JSON loading and saving, or show a notice if ACF Pro is missing.
  *
- * Runs on `plugins_loaded`, after ACF has loaded. Without a supported ACF
- * Pro nothing is registered: no post types, taxonomy or fields.
+ * Runs on `after_setup_theme`, so ACF loaded by a plugin or bundled in a
+ * theme is found, and before `init`, when ACF reads local JSON. Without a
+ * supported ACF Pro nothing is registered: no post types, taxonomy or fields.
  */
 function mbc_acf_setup() {
 	if ( ! mbc_acf_is_supported() ) {
@@ -108,7 +110,7 @@ function mbc_acf_setup() {
 	add_filter( 'acf/settings/load_json', 'mbc_acf_json_load_paths' );
 	add_filter( 'acf/json/save_paths', 'mbc_acf_json_save_paths', 20, 2 );
 }
-add_action( 'plugins_loaded', 'mbc_acf_setup', 20 );
+add_action( 'after_setup_theme', 'mbc_acf_setup', 20 );
 
 /**
  * Admin notice when ACF Pro is inactive or too old.

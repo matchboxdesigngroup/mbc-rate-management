@@ -1,5 +1,9 @@
+@use "../shared/colors" as *;
+
 // Rates Slider styles
 .rates-slider {
+	@include mbc-rates-colors;
+
 	background: linear-gradient(355deg, rgba(255, 255, 255, 0.35)13.05%, rgba(255, 255, 255, 0.81)83.74%);
 	margin-left: auto;
 	margin-right: auto;
@@ -25,21 +29,21 @@
 		z-index: 10;
 
 		.account-name {
-			color: #074188;
+			color: var(--mbc-rates-primary);
 			line-height: 1.25;
 			font-size: 20px;
 			margin-bottom: .5rem;
 		}
 
 		.account-apy {
-			color: #074188;
+			color: var(--mbc-rates-primary);
 			line-height: 1.25;
 			font-size: var(--wp--preset--font-size--x-large);
 			letter-spacing: -0.72px;
 			margin-bottom: .5rem;
 
 			span {
-				color: #074188;
+				color: var(--mbc-rates-primary);
 				line-height: 1.25;
 				font-size: var(--wp--preset--font-size--large);
 				letter-spacing: -0.42px;
@@ -47,7 +51,7 @@
 		}
 
 		.rates-slider__editor-note {
-			color: var(--wp--preset--color--burgundy, #892432);
+			color: var(--mbc-rates-accent-dark);
 			font-size: 13px;
 			font-style: italic;
 			margin-bottom: .5rem;

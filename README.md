@@ -70,11 +70,50 @@ The plugin provides two blocks:
    - Select from two layouts:
      - Standard table layout
      - Alternative layout
+   - Sort products by the number in their title (3 Month, 6 Month, ...) or by menu order (the **Order** box on the product screen)
 
 2. **Rates Slider Block**
    - Displays selected CD rates in a slider format
    - Automatically updates with current rates
    - Includes footnote markers and APY information
+   - Same sort options as the table
+   - "Link to all CD rates": where the slides link. A path starting with `/` is relative to the site; blank means no link
+
+Product names may contain `<br>` to control where they wrap. Other HTML in a name is shown as text.
+
+### Theme colours
+
+The blocks use neutral colours unless the theme sets its own in `theme.json` under `settings.custom.rateManagement`. WordPress prints each key as a `--wp--custom--rate-management--*` variable, which the blocks read (and the admin previews too).
+
+| Key | Used for | Default |
+| --- | --- | --- |
+| `primary` | Standard table header, borders, focus outlines, slider rate | `#1E1E1E` |
+| `onPrimary` | Text on `primary` | `#FFFFFF` |
+| `heading` | Card titles and headings | `#1E1E1E` |
+| `accent` | Buttons and linked names | `#1E1E1E` |
+| `accentDark` | Hover for `accent`, editor notes | `#000000` |
+| `onAccent` | Button text | `#FFFFFF` |
+| `text` | Body text | `#404040` |
+| `muted` | Secondary text | `#6D6D6D` |
+| `line` | Row lines | `#E4E3E3` |
+| `rule` | Dividers | `#D9D9D9` |
+| `stripe` | Striped rows | `#F8F8F8` |
+| `highlight` | Footnote you jumped to | `#F0F0F0` |
+
+For example, MBC's theme:
+
+```json
+"settings": {
+  "custom": {
+    "rateManagement": {
+      "primary": "var(--wp--preset--color--med-blue)",
+      "heading": "var(--wp--preset--color--dark-blue)",
+      "accent": "var(--wp--preset--color--mbc-red)",
+      "accentDark": "var(--wp--preset--color--burgundy)"
+    }
+  }
+}
+```
 
 ### Rates Management
 
@@ -92,6 +131,7 @@ The plugin includes a dedicated rates management system with email notifications
 - Email settings can be configured under Products > Settings:
   - "To:" address should be set to no-reply@[domain]
   - "From:" address(es) can be multiple, comma-separated email addresses
+  - "Time Zone" sets the time shown in emails and on the Rates page (default America/Chicago)
 - All rate updates trigger notifications to the configured recipients
 
 ## Release flow
@@ -172,6 +212,8 @@ wp eval-file wp-content/plugins/mbc-rate-management/bin/acf-json-check.php
 ```
 
 Each key prints `same`, `differs` (with the settings that differ) or `no copy`. When everything is `same`, the database copies are redundant: ACF uses the JSON. They can be trashed from the ACF screens (the list shows them with a sync status) once the site has been checked. Do this per environment, and only with the go-ahead for that environment. Leaving them does no harm; the JSON still wins.
+
+A definition changed in JSON after its database copy was made (for example `page-attributes`, added to Products so menu order can be set) shows as `differs`; the JSON version is the one in use.
 
 If a theme also ships a copy of one of these files (MBC's `feat/accounts-portal-next` theme did), remove it from the theme so the plugin is the one source.
 

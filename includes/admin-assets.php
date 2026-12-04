@@ -54,6 +54,13 @@ function mbc_enqueue_admin_app( $name, $object_name, $data, $styles = array() ) 
 		wp_enqueue_style( 'wp-components' );
 	}
 
+	// Previews reuse the block CSS, which reads the theme's colours from
+	// theme.json custom properties. The front end prints those, admin
+	// screens don't, so add only the variables here.
+	if ( in_array( 'matchbox-product-table-style', $styles, true ) && function_exists( 'wp_get_global_stylesheet' ) ) {
+		wp_add_inline_style( 'matchbox-product-table-style', wp_get_global_stylesheet( array( 'variables' ) ) );
+	}
+
 	return true;
 }
 

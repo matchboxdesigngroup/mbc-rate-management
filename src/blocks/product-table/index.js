@@ -14,13 +14,20 @@ import metadata from './block.json';
 
 const { name } = metadata;
 
+import { SORT_OPTIONS } from '../shared/sort-options';
+
 import './style.scss';
 
 registerBlockType(name, {
   ...metadata,
   edit: function Edit({ attributes, setAttributes }) {
-    const { productType, tableLayout, titleColumnLabel, cardHeadingLevel } =
-      attributes;
+    const {
+      productType,
+      tableLayout,
+      titleColumnLabel,
+      cardHeadingLevel,
+      sortOrder,
+    } = attributes;
     const blockProps = useBlockProps();
 
     // Get all product types (taxonomy terms)
@@ -71,7 +78,7 @@ registerBlockType(name, {
               value={tableLayout}
               options={[
                 {
-                  label: __('Standard (navy header)', 'mbc-rate-management'),
+                  label: __('Standard (shaded header)', 'mbc-rate-management'),
                   value: '1',
                 },
                 {
@@ -80,6 +87,14 @@ registerBlockType(name, {
                 },
               ]}
               onChange={(value) => setAttributes({ tableLayout: value })}
+            />
+            <SelectControl
+              __nextHasNoMarginBottom
+              __next40pxDefaultSize
+              label={__('Sort Products By', 'mbc-rate-management')}
+              value={sortOrder || 'title-number'}
+              options={SORT_OPTIONS}
+              onChange={(value) => setAttributes({ sortOrder: value })}
             />
             <SelectControl
               __nextHasNoMarginBottom
@@ -109,6 +124,7 @@ registerBlockType(name, {
                 tableLayout,
                 titleColumnLabel,
                 cardHeadingLevel,
+                sortOrder,
               }}
             />
           </Disabled>

@@ -42,7 +42,7 @@ function mbc_render_rates_slider_block( $attributes ) {
 	}
 
 	$items = array();
-	foreach ( mbc_product_table_items( $product_type->term_id, $is_preview ) as $item ) {
+	foreach ( mbc_product_table_items( $product_type->term_id, $is_preview, mbc_product_table_sort_order( $attributes ) ) as $item ) {
 		if ( in_array( $item['id'], $product_ids, true ) ) {
 			$items[] = $item;
 		}
@@ -56,6 +56,7 @@ function mbc_render_rates_slider_block( $attributes ) {
 	$marker   = $rate_column['footnote_marker'];
 	$footnote = '' !== $marker ? $rate_column['footnote_text'] : '';
 	$note     = isset( $attributes['note'] ) ? trim( (string) $attributes['note'] ) : '';
+	$link_url = mbc_rates_slider_link_url( $attributes );
 
 	$wrapper = array( 'class' => 'swiper rates-slider' );
 	if ( ! empty( $attributes['anchor'] ) ) {
@@ -70,7 +71,7 @@ function mbc_render_rates_slider_block( $attributes ) {
 			<?php foreach ( $items as $item ) : ?>
 				<?php $rate = mbc_product_table_text( $item['rows'][0], $rate_column['id'] ); ?>
 				<div class="swiper-slide<?php echo $item['missing'] ? ' rates-slider__hidden' : ''; ?>">
-					<div class="account-name"><?php echo esc_html( $item['title'] ); ?></div>
+					<div class="account-name"><?php echo mbc_product_title_html( $item['title'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped by esc_html() in mbc_product_title_html(). ?></div>
 					<?php if ( '' !== $rate ) : ?>
 						<div class="account-apy">
 							<?php echo esc_html( $rate ); ?>
@@ -86,20 +87,45 @@ function mbc_render_rates_slider_block( $attributes ) {
 						</div>
 					<?php endif; ?>
 					<?php if ( '' !== $footnote ) : ?>
-						<div class="account-footnote"><sup><?php echo esc_html( $marker ); ?></sup> <?php echo wp_kses( $footnote, mbc_footnote_allowed_html() ); ?></div>
+						<div class="account-footnote"><sup><?php echo esc_html( $marker ); ?></sup> <?php echo mbc_footnote_html( $footnote ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped by wp_kses() in mbc_footnote_html(). ?></div>
 					<?php endif; ?>
 					<?php if ( '' !== $note ) : ?>
 						<div class="account-footnote"><?php echo esc_html( $note ); ?></div>
 					<?php endif; ?>
 				</div>
 			<?php endforeach; ?>
-			<?php // Makes the slides a link to the Personal CDs rates table. Kept inside the wrapper so the pagination dots stay above it. ?>
-			<a href="<?php echo esc_url( home_url( '/personal-banking/personal-cds/#personal-cd-rates' ) ); ?>" class="kindling-block-link"><span class="screen-reader-text"><?php esc_html_e( 'See all CD rates', 'mbc-rate-management' ); ?></span></a>
+			<?php if ( '' !== $link_url ) : ?>
+				<?php // Makes the slides a link to the rates table. Kept inside the wrapper so the pagination dots stay above it. ?>
+				<a href="<?php echo esc_url( $link_url ); ?>" class="kindling-block-link"><span class="screen-reader-text"><?php esc_html_e( 'See all CD rates', 'mbc-rate-management' ); ?></span></a>
+			<?php endif; ?>
 		</div>
 		<div class="swiper-pagination"></div>
 	</div>
 	<?php
 	return ob_get_clean();
+}
+
+/**
+ * Get the URL the slides link to.
+ *
+ * A path starting with "/" is relative to the site's home URL. Empty means
+ * no link.
+ *
+ * @param array $attributes Block attributes.
+ * @return string URL, or '' for no link.
+ */
+function mbc_rates_slider_link_url( $attributes ) {
+	$url = isset( $attributes['linkUrl'] ) ? trim( (string) $attributes['linkUrl'] ) : '';
+
+	if ( '' === $url ) {
+		return '';
+	}
+
+	if ( '/' === $url[0] && ( ! isset( $url[1] ) || '/' !== $url[1] ) ) {
+		$url = home_url( $url );
+	}
+
+	return esc_url_raw( $url );
 }
 
 /**
