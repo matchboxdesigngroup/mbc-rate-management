@@ -79,7 +79,7 @@ The plugin provides two blocks:
    - Same sort options as the table
    - "Link to all CD rates": where the slides link. A path starting with `/` is relative to the site; blank means no link
 
-Product names may contain `<br>` to control where they wrap. Other HTML in a name is escaped.
+Product names may contain `<br>` to control where they wrap. Other HTML in a name is shown as text.
 
 ### Theme colours
 

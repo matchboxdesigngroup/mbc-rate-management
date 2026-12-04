@@ -56,7 +56,9 @@ function mbc_product_title_allowed_html() {
  * @return string Safe HTML.
  */
 function mbc_product_title_html( $title ) {
-	return wp_kses( (string) $title, mbc_product_title_allowed_html() );
+	// Escape everything, then bring back line breaks. wp_kses() would drop a
+	// stray "<" (e.g. "Balances < 10k") instead of escaping it.
+	return preg_replace( '/&lt;br\s*\/?&gt;/i', '<br>', esc_html( (string) $title ) );
 }
 
 /**

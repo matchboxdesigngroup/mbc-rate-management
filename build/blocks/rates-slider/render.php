@@ -71,7 +71,7 @@ function mbc_render_rates_slider_block( $attributes ) {
 			<?php foreach ( $items as $item ) : ?>
 				<?php $rate = mbc_product_table_text( $item['rows'][0], $rate_column['id'] ); ?>
 				<div class="swiper-slide<?php echo $item['missing'] ? ' rates-slider__hidden' : ''; ?>">
-					<div class="account-name"><?php echo mbc_product_title_html( $item['title'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped by wp_kses(). ?></div>
+					<div class="account-name"><?php echo mbc_product_title_html( $item['title'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped by esc_html() in mbc_product_title_html(). ?></div>
 					<?php if ( '' !== $rate ) : ?>
 						<div class="account-apy">
 							<?php echo esc_html( $rate ); ?>

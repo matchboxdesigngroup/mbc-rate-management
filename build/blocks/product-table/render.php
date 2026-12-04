@@ -404,14 +404,14 @@ function mbc_product_table_name( $item, $context ) {
 		echo '<a class="mbc-pt__name-link" ';
 		/* translators: 1: button text, 2: product name. */
 		mbc_product_table_link_attributes( $link, sprintf( __( '%1$s for the %2$s', 'mbc-rate-management' ), $link['text'], mbc_product_title_text( $item['title'] ) ) );
-		echo '>' . mbc_product_title_html( $item['title'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped by wp_kses().
+		echo '>' . mbc_product_title_html( $item['title'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped by esc_html() in mbc_product_title_html().
 		echo '<svg class="mbc-pt__chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg>';
 		if ( $link['new_window'] ) {
 			mbc_product_table_new_tab_note();
 		}
 		echo '</a>';
 	} else {
-		echo '<span class="mbc-pt__name">' . mbc_product_title_html( $item['title'] ) . '</span>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped by wp_kses().
+		echo '<span class="mbc-pt__name">' . mbc_product_title_html( $item['title'] ) . '</span>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped by esc_html() in mbc_product_title_html().
 	}
 
 	if ( $item['missing'] ) {
