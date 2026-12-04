@@ -87,6 +87,7 @@ function mbc_render_product_tables_block( $attributes ) {
 		'footnotes'   => $footnotes,
 		'link_column' => $link_column,
 		'heading'     => 'h' . mbc_product_table_heading_level( $attributes ),
+		'type_id'     => $product_type_id,
 	);
 
 	$wrapper = array( 'class' => 'mbc-pt mbc-pt--' . ( $is_minimal ? 'minimal' : 'standard' ) );
@@ -121,7 +122,8 @@ function mbc_render_product_tables_block( $attributes ) {
 				</thead>
 				<tbody>
 					<?php foreach ( $items as $item ) : ?>
-						<tr<?php echo $item['missing'] ? ' class="mbc-pt__hidden-row"' : ''; ?>>
+						<?php $row_class = mbc_product_table_row_class( $item, $product_type_id, $item['missing'] ? array( 'mbc-pt__hidden-row' ) : array() ); ?>
+						<tr<?php echo '' !== $row_class ? ' class="' . esc_attr( $row_class ) . '"' : ''; ?>>
 							<th scope="row" class="mbc-pt__col-name">
 								<?php mbc_product_table_name( $item, $context ); ?>
 							</th>
@@ -332,6 +334,43 @@ function mbc_product_table_link( $item, $column ) {
 }
 
 /**
+ * Get the class attribute value for a product's table row and phone card.
+ *
+ * The plugin adds no classes of its own beyond the ones passed in. Themes
+ * use the mbc_product_table_row_class filter to add their own, for example
+ * from a product's post meta, and style them.
+ *
+ * @param array    $item            Item from mbc_product_table_items().
+ * @param int      $product_type_id Product type term ID.
+ * @param string[] $classes         The plugin's own classes.
+ * @return string Space-separated class names, empty if none.
+ */
+function mbc_product_table_row_class( $item, $product_type_id, $classes = array() ) {
+	/**
+	 * Filters the classes on a product's Product Table row (<tr>) and phone card (<li>).
+	 *
+	 * @param string[] $classes         Class names. The card always has mbc-pt__card.
+	 * @param array    $item            Product: id, title, rows and missing.
+	 * @param int      $product_type_id Product type term ID.
+	 */
+	$filtered = apply_filters( 'mbc_product_table_row_class', $classes, $item, $product_type_id );
+
+	if ( ! is_array( $filtered ) ) {
+		$filtered = $classes;
+	}
+
+	$names = array();
+	foreach ( $filtered as $name ) {
+		$name = is_scalar( $name ) ? sanitize_html_class( (string) $name ) : '';
+		if ( '' !== $name ) {
+			$names[ $name ] = true;
+		}
+	}
+
+	return implode( ' ', array_keys( $names ) );
+}
+
+/**
  * Get the class for a value or button cell.
  *
  * @param array $column Column.
@@ -511,7 +550,7 @@ function mbc_product_table_card( $item, $context ) {
 	$values       = array();
 	$buttons      = array();
 	$is_tiered    = count( $item['rows'] ) > 1;
-	$card_classes = 'mbc-pt__card' . ( $item['missing'] ? ' mbc-pt__hidden-row' : '' );
+	$card_classes = mbc_product_table_row_class( $item, $context['type_id'], $item['missing'] ? array( 'mbc-pt__card', 'mbc-pt__hidden-row' ) : array( 'mbc-pt__card' ) );
 
 	foreach ( $columns as $column ) {
 		if ( 'button' === $column['data_type'] ) {
