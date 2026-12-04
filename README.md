@@ -91,6 +91,27 @@ The plugin includes a dedicated rates management system with email notifications
   - "From:" address(es) can be multiple, comma-separated email addresses
 - All rate updates trigger notifications to the configured recipients
 
+## Release flow
+
+This plugin is shared by more than one site. Each site pulls it in as a git submodule at `wp-content/plugins/mbc-product-table`. Keep that folder name: changing it changes the plugin basename and deactivates the plugin.
+
+1. Make changes here, by pull request against `main`.
+2. After merging, tag the release `vX.Y.Z` (semver) and push the tag.
+3. In each site's repo, bump the submodule pointer to the new tag and open a PR there:
+
+   ```bash
+   cd wp-content/plugins/mbc-product-table
+   git fetch --tags
+   git checkout vX.Y.Z
+   cd -
+   git add wp-content/plugins/mbc-product-table
+   git commit -m "Bump rate management plugin to vX.Y.Z"
+   ```
+
+To get the plugin when working on a site, clone with `git clone --recurse-submodules <site repo>`, or run `git submodule update --init` in an existing checkout (and again after pulling a submodule bump).
+
+`build/` is committed, so run `npm run build` and commit the output with your change. Deploys copy the files as they are and need no Node.
+
 ## Development
 
 ### Available Scripts
