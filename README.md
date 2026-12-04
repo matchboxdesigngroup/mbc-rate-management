@@ -153,6 +153,8 @@ This plugin is shared by more than one site. Each site pulls it in as a git subm
 
 To get the plugin when working on a site, clone with `git clone --recurse-submodules <site repo>`, or run `git submodule update --init` in an existing checkout (and again after pulling a submodule bump).
 
+Site-specific release runbooks are in `docs/`: [Rising Bank](docs/rising-bank-release.md).
+
 `build/` is committed, so run `npm run build` and commit the output with your change. Deploys copy the files as they are and need no Node.
 
 ## Development
@@ -180,6 +182,8 @@ To get the plugin when working on a site, clone with `git clone --recurse-submod
 - `src/` - Source files for the plugin
 - `build/` - Compiled files (generated after build)
 - `includes/` - PHP files for plugin functionality
+- `bin/` - WP-CLI scripts run with `wp eval-file` (ACF JSON check, rates snapshot)
+- `docs/` - Release runbooks for the sites that use the plugin
 - `mbc-rate-management.php` - Main plugin file
 
 ## TODO
