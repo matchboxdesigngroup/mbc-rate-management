@@ -6,7 +6,7 @@
  * lives in post meta (`mbc_footnote_text`) so it is defined in code rather
  * than in an ACF field group stored in the database.
  *
- * @package MBC_Product_Table
+ * @package MBC_Rate_Management
  */
 
 // Exit if accessed directly.

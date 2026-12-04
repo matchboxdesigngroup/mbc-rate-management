@@ -8,7 +8,7 @@
  * Uses the data helpers from the Product Table render callback, so the two
  * blocks agree on columns, links and which products are complete.
  *
- * @package MBC_Product_Table
+ * @package MBC_Rate_Management
  * @category Blocks
  * @author Matchbox Design Group
  * @license GPL-2.0-or-later https://www.gnu.org/licenses/gpl-2.0.html

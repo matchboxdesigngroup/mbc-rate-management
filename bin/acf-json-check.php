@@ -13,7 +13,7 @@
  *
  * It only reads. Trashing the database copies is a separate, manual step.
  *
- * @package MBC_Product_Table
+ * @package MBC_Rate_Management
  */
 
 if ( ! defined( 'ABSPATH' ) || ! defined( 'WP_CLI' ) ) {

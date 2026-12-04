@@ -6,7 +6,7 @@
  * The meta boxes are registered in MBC_Product_Meta::add_meta_boxes(). The
  * product's fields are saved by MBC_Product_Meta::save_meta_box_data().
  *
- * @package MBC_Product_Table
+ * @package MBC_Rate_Management
  */
 
 // Exit if accessed directly.

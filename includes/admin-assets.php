@@ -3,7 +3,7 @@
  * Admin screen apps: the Rates page, the product edit screen and the
  * product type column builder. Built from src/admin/ into build/admin/.
  *
- * @package MBC_Product_Table
+ * @package MBC_Rate_Management
  */
 
 // Exit if accessed directly.
@@ -21,7 +21,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @return bool Whether the app was enqueued.
  */
 function mbc_enqueue_admin_app( $name, $object_name, $data, $styles = array() ) {
-	$asset_file = MBC_PRODUCT_TABLE_PLUGIN_DIR . 'build/admin/' . $name . '.asset.php';
+	$asset_file = MBC_RATE_MANAGEMENT_PLUGIN_DIR . 'build/admin/' . $name . '.asset.php';
 	if ( ! file_exists( $asset_file ) ) {
 		return false;
 	}
@@ -31,7 +31,7 @@ function mbc_enqueue_admin_app( $name, $object_name, $data, $styles = array() ) 
 
 	wp_enqueue_script(
 		$handle,
-		MBC_PRODUCT_TABLE_PLUGIN_URL . 'build/admin/' . $name . '.js',
+		MBC_RATE_MANAGEMENT_PLUGIN_URL . 'build/admin/' . $name . '.js',
 		$asset['dependencies'],
 		$asset['version'],
 		true
@@ -43,10 +43,10 @@ function mbc_enqueue_admin_app( $name, $object_name, $data, $styles = array() ) 
 		'before'
 	);
 
-	if ( file_exists( MBC_PRODUCT_TABLE_PLUGIN_DIR . 'build/admin/' . $name . '.css' ) ) {
+	if ( file_exists( MBC_RATE_MANAGEMENT_PLUGIN_DIR . 'build/admin/' . $name . '.css' ) ) {
 		wp_enqueue_style(
 			$handle,
-			MBC_PRODUCT_TABLE_PLUGIN_URL . 'build/admin/' . $name . '.css',
+			MBC_RATE_MANAGEMENT_PLUGIN_URL . 'build/admin/' . $name . '.css',
 			array_merge( array( 'wp-components' ), $styles ),
 			$asset['version']
 		);

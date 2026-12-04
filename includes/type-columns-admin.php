@@ -8,7 +8,7 @@
  * Display settings go to the `mbc_columns` and `mbc_title_label` term meta.
  * See includes/columns.php.
  *
- * @package MBC_Product_Table
+ * @package MBC_Rate_Management
  */
 
 // Exit if accessed directly.

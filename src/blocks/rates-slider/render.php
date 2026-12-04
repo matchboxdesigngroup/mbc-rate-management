@@ -6,7 +6,7 @@
  * mbc_product_table_items(), so the slider uses the Product Table's order and
  * leaves out the same incomplete products.
  *
- * @package MBC_Product_Table
+ * @package MBC_Rate_Management
  * @category Blocks
  * @author Matchbox Design Group
  * @license GPL-2.0-or-later https://www.gnu.org/licenses/gpl-2.0.html
