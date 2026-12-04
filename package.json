@@ -1,5 +1,5 @@
 {
-  "name": "mbc-product-table",
+  "name": "mbc-rate-management",
   "version": "1.0.0",
   "description": "A block for displaying product tables with customizable attributes.",
   "scripts": {

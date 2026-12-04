@@ -149,14 +149,14 @@ class MBC_Product_Meta {
 	public function render_rates_page() {
 		// Verify capability.
 		if ( ! current_user_can( 'manage_rates' ) ) {
-			wp_die( esc_html__( 'You do not have sufficient permissions to access this page.', 'mbc-product-table' ) );
+			wp_die( esc_html__( 'You do not have sufficient permissions to access this page.', 'mbc-rate-management' ) );
 		}
 		?>
 		<div class="wrap mbc-rates-wrap">
-			<h1><?php esc_html_e( 'Rates', 'mbc-product-table' ); ?></h1>
+			<h1><?php esc_html_e( 'Rates', 'mbc-rate-management' ); ?></h1>
 			<div id="mbc-rates-app">
-				<p><?php esc_html_e( 'Loading rates…', 'mbc-product-table' ); ?></p>
-				<noscript><div class="notice notice-error inline"><p><?php esc_html_e( 'The Rates page needs JavaScript.', 'mbc-product-table' ); ?></p></div></noscript>
+				<p><?php esc_html_e( 'Loading rates…', 'mbc-rate-management' ); ?></p>
+				<noscript><div class="notice notice-error inline"><p><?php esc_html_e( 'The Rates page needs JavaScript.', 'mbc-rate-management' ); ?></p></div></noscript>
 			</div>
 		</div>
 		<?php
@@ -168,7 +168,7 @@ class MBC_Product_Meta {
 	public function add_meta_boxes() {
 		add_meta_box(
 			'mbc_product_attributes',
-			__( 'Rate details', 'mbc-product-table' ),
+			__( 'Rate details', 'mbc-rate-management' ),
 			array( $this, 'render_meta_box' ),
 			'product',
 			'normal',
@@ -177,7 +177,7 @@ class MBC_Product_Meta {
 
 		add_meta_box(
 			'mbc_rate_preview',
-			__( 'Preview on site', 'mbc-product-table' ),
+			__( 'Preview on site', 'mbc-rate-management' ),
 			array( $this, 'render_app_slot' ),
 			'product',
 			'normal',
@@ -186,7 +186,7 @@ class MBC_Product_Meta {
 
 		add_meta_box(
 			'mbc_shown_on',
-			__( 'Shown on', 'mbc-product-table' ),
+			__( 'Shown on', 'mbc-rate-management' ),
 			array( $this, 'render_app_slot' ),
 			'product',
 			'side',
@@ -210,8 +210,8 @@ class MBC_Product_Meta {
 		wp_nonce_field( 'mbc_product_attributes', 'mbc_product_attributes_nonce' );
 		?>
 		<div id="mbc-rate-details-app" data-post-id="<?php echo esc_attr( $post->ID ); ?>">
-			<p><?php esc_html_e( 'Loading rate details…', 'mbc-product-table' ); ?></p>
-			<noscript><p><?php esc_html_e( 'Rate details need JavaScript.', 'mbc-product-table' ); ?></p></noscript>
+			<p><?php esc_html_e( 'Loading rate details…', 'mbc-rate-management' ); ?></p>
+			<noscript><p><?php esc_html_e( 'Rate details need JavaScript.', 'mbc-rate-management' ); ?></p></noscript>
 		</div>
 		<?php
 	}
@@ -307,7 +307,7 @@ class MBC_Product_Meta {
 			$origin     = isset( $origins[ $row_index ] ) ? $origins[ $row_index ] : $row_index;
 			$stored_row = $origin >= 0 && isset( $stored_rows[ $origin ] ) ? $stored_rows[ $origin ] : array();
 			$row        = $stored_row;
-			$tier_name  = $row_index > 0 ? ' ' . sprintf( /* translators: %d: tier number. */ __( '(tier %d)', 'mbc-product-table' ), $row_index + 1 ) : '';
+			$tier_name  = $row_index > 0 ? ' ' . sprintf( /* translators: %d: tier number. */ __( '(tier %d)', 'mbc-rate-management' ), $row_index + 1 ) : '';
 
 			foreach ( $columns as $attr_id => $column ) {
 				if ( ! isset( $row_data[ $attr_id ] ) ) {
@@ -352,10 +352,10 @@ class MBC_Product_Meta {
 					if ( $was !== $current ) {
 						$errors[] = sprintf(
 							/* translators: 1: attribute name, 2: stored value, 3: entered value. */
-							__( '%1$s was changed to %2$s by someone else while you were editing, so your %3$s wasn’t saved.', 'mbc-product-table' ),
+							__( '%1$s was changed to %2$s by someone else while you were editing, so your %3$s wasn’t saved.', 'mbc-rate-management' ),
 							$column['title'] . $tier_name,
-							'' !== $current ? $current : __( 'empty', 'mbc-product-table' ),
-							'' !== trim( $value ) ? sanitize_text_field( $value ) : __( 'empty value', 'mbc-product-table' )
+							'' !== $current ? $current : __( 'empty', 'mbc-rate-management' ),
+							'' !== trim( $value ) ? sanitize_text_field( $value ) : __( 'empty value', 'mbc-rate-management' )
 						);
 						$keep();
 						continue;
@@ -366,10 +366,10 @@ class MBC_Product_Meta {
 				if ( is_wp_error( $formatted ) ) {
 					$errors[] = sprintf(
 						/* translators: 1: attribute name, 2: entered value, 3: kept value. */
-						__( '%1$s: “%2$s” isn’t a valid rate, so %3$s was kept.', 'mbc-product-table' ),
+						__( '%1$s: “%2$s” isn’t a valid rate, so %3$s was kept.', 'mbc-rate-management' ),
 						$column['title'] . $tier_name,
 						sanitize_text_field( $value ),
-						'' !== $current ? $current : __( 'the empty value', 'mbc-product-table' )
+						'' !== $current ? $current : __( 'the empty value', 'mbc-rate-management' )
 					);
 					$keep();
 					continue;
@@ -482,7 +482,7 @@ class MBC_Product_Meta {
 		delete_transient( $key );
 		?>
 		<div class="notice notice-error">
-			<p><strong><?php esc_html_e( 'Some rates were not saved.', 'mbc-product-table' ); ?></strong></p>
+			<p><strong><?php esc_html_e( 'Some rates were not saved.', 'mbc-rate-management' ); ?></strong></p>
 			<ul>
 				<?php foreach ( (array) $errors as $error ) : ?>
 					<li><?php echo esc_html( $error ); ?></li>
@@ -516,10 +516,10 @@ class MBC_Product_Meta {
 				
 				<nav class="mbc-nav-tab-wrapper">
 					<a href="<?php echo esc_url( admin_url( 'edit.php?post_type=product&page=mbc-product-table-settings&tab=general' ) ); ?>" class="mbc-nav-tab <?php echo ( 'general' === $current_tab ) ? 'mbc-nav-tab-active' : ''; ?>">
-						<?php esc_html_e( 'General', 'mbc-product-table' ); ?>
+						<?php esc_html_e( 'General', 'mbc-rate-management' ); ?>
 					</a>
 					<a href="<?php echo esc_url( admin_url( 'edit.php?post_type=product&page=mbc-product-table-settings&tab=email' ) ); ?>" class="mbc-nav-tab <?php echo ( 'email' === $current_tab ) ? 'mbc-nav-tab-active' : ''; ?>">
-						<?php esc_html_e( 'Email Notifications', 'mbc-product-table' ); ?>
+						<?php esc_html_e( 'Email Notifications', 'mbc-rate-management' ); ?>
 					</a>
 				</nav>
 			</div>

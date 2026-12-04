@@ -129,12 +129,12 @@ registerBlockType(name, {
     return (
       <>
         <InspectorControls>
-          <PanelBody title={__('CDs', 'mbc-product-table')}>
+          <PanelBody title={__('CDs', 'mbc-rate-management')}>
             {error && (
               <Notice status="warning" isDismissible={false}>
                 {__(
                   "Personal CDs couldn't be loaded. Check that the Personal CDs product type exists and that you can edit products.",
-                  'mbc-product-table',
+                  'mbc-rate-management',
                 )}
               </Notice>
             )}
@@ -150,14 +150,14 @@ registerBlockType(name, {
                 />
               ))}
           </PanelBody>
-          <PanelBody title={__('Note', 'mbc-product-table')}>
+          <PanelBody title={__('Note', 'mbc-rate-management')}>
             <TextControl
               __nextHasNoMarginBottom
               __next40pxDefaultSize
-              label={__('Note under the rate', 'mbc-product-table')}
+              label={__('Note under the rate', 'mbc-rate-management')}
               value={note}
               onChange={(value) => setAttributes({ note: value })}
-              help={__('Leave blank to hide it.', 'mbc-product-table')}
+              help={__('Leave blank to hide it.', 'mbc-rate-management')}
             />
           </PanelBody>
         </InspectorControls>

@@ -28,17 +28,17 @@ function mbc_render_rates_slider_block( $attributes ) {
 	$product_type = get_term_by( 'slug', MBC_RATES_SLIDER_TYPE, 'product-type' );
 
 	if ( ! $product_type ) {
-		return mbc_product_table_notice( __( 'The Personal CDs product type is missing.', 'mbc-product-table' ), $is_preview );
+		return mbc_product_table_notice( __( 'The Personal CDs product type is missing.', 'mbc-rate-management' ), $is_preview );
 	}
 
 	$rate_column = mbc_rates_slider_rate_column( $product_type->term_id );
 	if ( ! $rate_column ) {
-		return mbc_product_table_notice( __( 'Personal CDs has no visible APY column.', 'mbc-product-table' ), $is_preview );
+		return mbc_product_table_notice( __( 'Personal CDs has no visible APY column.', 'mbc-rate-management' ), $is_preview );
 	}
 
 	$product_ids = mbc_rates_slider_product_ids( $attributes, $product_type->term_id );
 	if ( ! $product_ids ) {
-		return mbc_product_table_notice( __( 'Select CDs in the block settings.', 'mbc-product-table' ), $is_preview );
+		return mbc_product_table_notice( __( 'Select CDs in the block settings.', 'mbc-rate-management' ), $is_preview );
 	}
 
 	$items = array();
@@ -49,7 +49,7 @@ function mbc_render_rates_slider_block( $attributes ) {
 	}
 
 	if ( ! $items ) {
-		return mbc_product_table_notice( __( 'None of the selected CDs are shown on the site.', 'mbc-product-table' ), $is_preview );
+		return mbc_product_table_notice( __( 'None of the selected CDs are shown on the site.', 'mbc-rate-management' ), $is_preview );
 	}
 
 	// Same rule as the Product Table: footnote text needs a marker to show.
@@ -81,7 +81,7 @@ function mbc_render_rates_slider_block( $attributes ) {
 						<div class="rates-slider__editor-note">
 							<?php
 							/* translators: %s: comma-separated column names. */
-							echo esc_html( sprintf( __( 'Hidden on site: missing %s', 'mbc-product-table' ), implode( ', ', $item['missing'] ) ) );
+							echo esc_html( sprintf( __( 'Hidden on site: missing %s', 'mbc-rate-management' ), implode( ', ', $item['missing'] ) ) );
 							?>
 						</div>
 					<?php endif; ?>
@@ -94,7 +94,7 @@ function mbc_render_rates_slider_block( $attributes ) {
 				</div>
 			<?php endforeach; ?>
 			<?php // Makes the slides a link to the Personal CDs rates table. Kept inside the wrapper so the pagination dots stay above it. ?>
-			<a href="<?php echo esc_url( home_url( '/personal-banking/personal-cds/#personal-cd-rates' ) ); ?>" class="kindling-block-link"><span class="screen-reader-text"><?php esc_html_e( 'See all CD rates', 'mbc-product-table' ); ?></span></a>
+			<a href="<?php echo esc_url( home_url( '/personal-banking/personal-cds/#personal-cd-rates' ) ); ?>" class="kindling-block-link"><span class="screen-reader-text"><?php esc_html_e( 'See all CD rates', 'mbc-rate-management' ); ?></span></a>
 		</div>
 		<div class="swiper-pagination"></div>
 	</div>

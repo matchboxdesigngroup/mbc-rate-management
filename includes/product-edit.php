@@ -22,7 +22,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @return object Labels.
  */
 function mbc_product_attributes_box_label( $labels ) {
-	$labels->attributes = __( 'Template', 'mbc-product-table' );
+	$labels->attributes = __( 'Template', 'mbc-rate-management' );
 
 	return $labels;
 }

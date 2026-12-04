@@ -77,7 +77,7 @@ function indexCells(types) {
  */
 function summaryValue(value, format) {
   if (value === '') {
-    return __('empty', 'mbc-product-table');
+    return __('empty', 'mbc-rate-management');
   }
   if (format === 'percent') {
     return `${value}%`;
@@ -99,7 +99,7 @@ function changeName(change) {
     change.row
       ? ` ${sprintf(
           /* translators: %d: tier number. */
-          __('(tier %d)', 'mbc-product-table'),
+          __('(tier %d)', 'mbc-rate-management'),
           change.row + 1,
         )}`
       : ''
@@ -225,20 +225,20 @@ export default function App({ boot }) {
           '%d change discarded.',
           '%d changes discarded.',
           count,
-          'mbc-product-table',
+          'mbc-rate-management',
         ),
         count,
       ),
       actions: [
         {
-          label: __('Undo', 'mbc-product-table'),
+          label: __('Undo', 'mbc-rate-management'),
           onClick: () => {
             // Edits made since the discard win over the restored ones.
             setEdits((current) => ({ ...saved, ...current }));
             // A new notice keeps focus off the page body.
             setNotice({
               status: 'info',
-              message: __('Changes restored.', 'mbc-product-table'),
+              message: __('Changes restored.', 'mbc-rate-management'),
             });
           },
         },
@@ -276,7 +276,7 @@ export default function App({ boot }) {
           '%d rate change published.',
           '%d rate changes published.',
           response.changed,
-          'mbc-product-table',
+          'mbc-rate-management',
         ),
         response.changed,
       );
@@ -287,7 +287,7 @@ export default function App({ boot }) {
             'Summary email sent to %d recipient.',
             'Summary email sent to %d recipients.',
             response.email.recipients,
-            'mbc-product-table',
+            'mbc-rate-management',
           ),
           response.email.recipients,
         )}`;
@@ -325,10 +325,10 @@ export default function App({ boot }) {
         message: stale
           ? __(
               'Nothing was published: some rates were changed by someone else since you loaded this page. The latest saved values now show under “was”, and your edits are kept. Check them and publish again.',
-              'mbc-product-table',
+              'mbc-rate-management',
             )
           : error?.message ||
-            __('The rates could not be published.', 'mbc-product-table'),
+            __('The rates could not be published.', 'mbc-rate-management'),
       });
     } finally {
       setBusy(false);
@@ -345,7 +345,7 @@ export default function App({ boot }) {
       <Notice status="info" isDismissible={false}>
         {__(
           'No product type has a managed rate column yet. Mark an attribute as a managed rate and add it to a product type.',
-          'mbc-product-table',
+          'mbc-rate-management',
         )}
       </Notice>
     );
@@ -372,14 +372,14 @@ export default function App({ boot }) {
     if (tabChanges) {
       title += ` · ${sprintf(
         /* translators: %d: number of unpublished changes. */
-        __('%d changed', 'mbc-product-table'),
+        __('%d changed', 'mbc-rate-management'),
         tabChanges,
       )}`;
     }
     if (tabErrors) {
       title += ` · ${sprintf(
         /* translators: %d: number of rates with errors. */
-        _n('%d to fix', '%d to fix', tabErrors, 'mbc-product-table'),
+        _n('%d to fix', '%d to fix', tabErrors, 'mbc-rate-management'),
         tabErrors,
       )}`;
     }
@@ -400,7 +400,7 @@ export default function App({ boot }) {
       <p className="mbc-rates__intro">
         {__(
           'Only attributes marked “Managed rate” appear here. Changes go live together when you publish.',
-          'mbc-product-table',
+          'mbc-rate-management',
         )}
       </p>
 
@@ -413,7 +413,7 @@ export default function App({ boot }) {
           {email.message}{' '}
           {email.settings_url && (
             <a href={email.settings_url}>
-              {__('Open email settings', 'mbc-product-table')}
+              {__('Open email settings', 'mbc-rate-management')}
             </a>
           )}
         </Notice>
@@ -456,10 +456,10 @@ export default function App({ boot }) {
         <p className="mbc-rates__footer">
           {__(
             'Need a different column here? Mark the attribute as a managed rate in',
-            'mbc-product-table',
+            'mbc-rate-management',
           )}{' '}
           <a href={boot.attributesUrl}>
-            {__('Product attributes', 'mbc-product-table')}
+            {__('Product attributes', 'mbc-rate-management')}
           </a>
           .
         </p>
@@ -469,7 +469,7 @@ export default function App({ boot }) {
         <div
           className="mbc-rates__bar"
           role="region"
-          aria-label={__('Unpublished changes', 'mbc-product-table')}
+          aria-label={__('Unpublished changes', 'mbc-rate-management')}
         >
           <div className="mbc-rates__bar-text">
             <strong>
@@ -479,7 +479,7 @@ export default function App({ boot }) {
                   '%d unpublished change',
                   '%d unpublished changes',
                   changes.length,
-                  'mbc-product-table',
+                  'mbc-rate-management',
                 ),
                 changes.length,
               )}
@@ -498,7 +498,7 @@ export default function App({ boot }) {
               {changes.length > 3 &&
                 ` · ${sprintf(
                   /* translators: %d: number of other changes. */
-                  __('+%d more', 'mbc-product-table'),
+                  __('+%d more', 'mbc-rate-management'),
                   changes.length - 3,
                 )}`}
             </span>
@@ -506,7 +506,7 @@ export default function App({ boot }) {
               <FieldNote tone="error">
                 {__(
                   'Fix the highlighted rates to publish.',
-                  'mbc-product-table',
+                  'mbc-rate-management',
                 )}
               </FieldNote>
             )}
@@ -519,7 +519,7 @@ export default function App({ boot }) {
               onClick={discard}
               disabled={busy}
             >
-              {__('Discard', 'mbc-product-table')}
+              {__('Discard', 'mbc-rate-management')}
             </Button>
             <Button
               __next40pxDefaultSize
@@ -528,7 +528,7 @@ export default function App({ boot }) {
               disabled={busy || hasErrors}
               accessibleWhenDisabled
             >
-              {__('Publish rates…', 'mbc-product-table')}
+              {__('Publish rates…', 'mbc-rate-management')}
             </Button>
           </div>
         </div>
@@ -559,7 +559,7 @@ export default function App({ boot }) {
 function ConfirmModal({ changes, emailReady, onConfirm, onCancel }) {
   return (
     <Modal
-      title={__('Publish these rates?', 'mbc-product-table')}
+      title={__('Publish these rates?', 'mbc-rate-management')}
       onRequestClose={onCancel}
       className="mbc-rates__confirm"
     >
@@ -567,19 +567,19 @@ function ConfirmModal({ changes, emailReady, onConfirm, onCancel }) {
         {emailReady
           ? __(
               'They go live on the site right away, and one summary email is sent.',
-              'mbc-product-table',
+              'mbc-rate-management',
             )
           : __(
               'They go live on the site right away. No email is sent, because rate change emails are off.',
-              'mbc-product-table',
+              'mbc-rate-management',
             )}
       </p>
       <table className="widefat striped mbc-rates__confirm-table">
         <thead>
           <tr>
-            <th scope="col">{__('Rate', 'mbc-product-table')}</th>
-            <th scope="col">{__('Now', 'mbc-product-table')}</th>
-            <th scope="col">{__('New', 'mbc-product-table')}</th>
+            <th scope="col">{__('Rate', 'mbc-rate-management')}</th>
+            <th scope="col">{__('Now', 'mbc-rate-management')}</th>
+            <th scope="col">{__('New', 'mbc-rate-management')}</th>
           </tr>
         </thead>
         <tbody>
@@ -598,7 +598,7 @@ function ConfirmModal({ changes, emailReady, onConfirm, onCancel }) {
       </table>
       <div className="mbc-rates__confirm-actions">
         <Button __next40pxDefaultSize variant="tertiary" onClick={onCancel}>
-          {__('Keep editing', 'mbc-product-table')}
+          {__('Keep editing', 'mbc-rate-management')}
         </Button>
         <Button __next40pxDefaultSize variant="primary" onClick={onConfirm}>
           {sprintf(
@@ -607,7 +607,7 @@ function ConfirmModal({ changes, emailReady, onConfirm, onCancel }) {
               'Publish %d rate',
               'Publish %d rates',
               changes.length,
-              'mbc-product-table',
+              'mbc-rate-management',
             ),
             changes.length,
           )}
@@ -636,7 +636,7 @@ function RatesTable({ type, valueOf, cells, errors, setValue, disabled }) {
   if (!type.products.length) {
     return (
       <p className="mbc-rates__empty">
-        {__('No products of this type yet.', 'mbc-product-table')}
+        {__('No products of this type yet.', 'mbc-rate-management')}
       </p>
     );
   }
@@ -670,26 +670,26 @@ function RatesTable({ type, valueOf, cells, errors, setValue, disabled }) {
       tabIndex={0}
       aria-label={sprintf(
         /* translators: %s: product type name. */
-        __('%s rates', 'mbc-product-table'),
+        __('%s rates', 'mbc-rate-management'),
         type.name,
       )}
     >
       <table className="widefat mbc-rates__table">
         <thead>
           <tr>
-            <th scope="col">{__('Product', 'mbc-product-table')}</th>
+            <th scope="col">{__('Product', 'mbc-rate-management')}</th>
             {type.columns.map((column) => (
               <th scope="col" key={column.id} className="mbc-rates__rate-col">
                 {column.label}
                 {!column.visible && (
                   <span className="mbc-rates__col-note">
-                    {__('Hidden on site', 'mbc-product-table')}
+                    {__('Hidden on site', 'mbc-rate-management')}
                   </span>
                 )}
               </th>
             ))}
             <th scope="col" className="mbc-rates__changed-col">
-              {__('Last changed', 'mbc-product-table')}
+              {__('Last changed', 'mbc-rate-management')}
             </th>
           </tr>
         </thead>
@@ -727,7 +727,7 @@ function RatesTable({ type, valueOf, cells, errors, setValue, disabled }) {
                                 /* translators: %s: column names. */
                                 __(
                                   'Fill out all rates to show on site: %s.',
-                                  'mbc-product-table',
+                                  'mbc-rate-management',
                                 ),
                                 missing.join(', '),
                               )}
@@ -738,7 +738,7 @@ function RatesTable({ type, valueOf, cells, errors, setValue, disabled }) {
                         <span className="mbc-rates__tier-name">
                           {sprintf(
                             /* translators: %d: tier number. */
-                            __('Tier %d', 'mbc-product-table'),
+                            __('Tier %d', 'mbc-rate-management'),
                             rowIndex + 1,
                           )}
                           {tierValue && (
@@ -752,7 +752,7 @@ function RatesTable({ type, valueOf, cells, errors, setValue, disabled }) {
                                 /* translators: %s: column names. */
                                 __(
                                   'Empty in this tier: %s',
-                                  'mbc-product-table',
+                                  'mbc-rate-management',
                                 ),
                                 tierEmpty.join(', '),
                               )}
@@ -791,7 +791,7 @@ function RatesTable({ type, valueOf, cells, errors, setValue, disabled }) {
                       className="mbc-rates__changed"
                       data-label={
                         rowIndex === 0
-                          ? __('Last changed', 'mbc-product-table')
+                          ? __('Last changed', 'mbc-rate-management')
                           : undefined
                       }
                     >
@@ -829,7 +829,7 @@ function RateCell({ cell, value, error, lowApy, setValue, disabled }) {
     cell.row
       ? sprintf(
           /* translators: %d: tier number. */
-          __('tier %d', 'mbc-product-table'),
+          __('tier %d', 'mbc-rate-management'),
           cell.row + 1,
         )
       : '',
@@ -859,7 +859,7 @@ function RateCell({ cell, value, error, lowApy, setValue, disabled }) {
           <FieldNote>
             {sprintf(
               /* translators: %s: previous value. */
-              __('was %s', 'mbc-product-table'),
+              __('was %s', 'mbc-rate-management'),
               summaryValue(cell.original, column.format),
             )}
           </FieldNote>
@@ -867,7 +867,7 @@ function RateCell({ cell, value, error, lowApy, setValue, disabled }) {
         {error && <FieldNote tone="error">{error}</FieldNote>}
         {lowApy && !error && (
           <FieldNote tone="warning">
-            {__('APY is usually ≥ the interest rate', 'mbc-product-table')}
+            {__('APY is usually ≥ the interest rate', 'mbc-rate-management')}
           </FieldNote>
         )}
       </div>

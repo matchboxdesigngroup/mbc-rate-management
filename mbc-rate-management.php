@@ -1,13 +1,13 @@
 <?php // phpcs:disable WordPress.Files.FileName.InvalidClassFileName
 /**
- * Plugin Name: MBC - Product Table
- * Description: A block for displaying product tables with customizable attributes.
+ * Plugin Name: MBC - Rate Management
+ * Description: Products, rates and the blocks that display them: Product Table and Rates Slider.
  * Version: 1.0.0
  * Author: Matchbox Design Group
  * Author URI: https://matchboxdesigngroup.com
  * License: GPL-2.0-or-later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
- * Text Domain: mbc-product-table
+ * Text Domain: mbc-rate-management
  *
  * @package MBC_Product_Table
  */

@@ -137,7 +137,7 @@ export default function App({ boot }) {
             error?.message ||
               __(
                 'The fields for this product type could not be loaded.',
-                'mbc-product-table',
+                'mbc-rate-management',
               ),
           );
         }
@@ -320,7 +320,7 @@ export default function App({ boot }) {
     <Notice status="error" isDismissible={false}>
       {__(
         'Not saved. The rate details for this product type haven’t loaded, so your changes would be lost. Wait for them to load, or pick the type again.',
-        'mbc-product-table',
+        'mbc-rate-management',
       )}
     </Notice>
   );
@@ -331,7 +331,7 @@ export default function App({ boot }) {
       <p>
         {__(
           'Choose a product type in the sidebar to see its fields.',
-          'mbc-product-table',
+          'mbc-rate-management',
         )}
       </p>
     );
@@ -349,14 +349,14 @@ export default function App({ boot }) {
       <>
         {loadingBlocked}
         <p className="mbc-rate-details__loading">
-          <Spinner /> {__('Loading fields…', 'mbc-product-table')}
+          <Spinner /> {__('Loading fields…', 'mbc-rate-management')}
         </p>
       </>
     );
   } else if (!columns.length) {
     body = (
       <p>
-        {__('This product type has no attributes yet.', 'mbc-product-table')}
+        {__('This product type has no attributes yet.', 'mbc-rate-management')}
       </p>
     );
   } else {
@@ -366,7 +366,7 @@ export default function App({ boot }) {
           <Notice status="error" isDismissible={false}>
             {sprintf(
               /* translators: %s: field names. */
-              __('Not saved. Fix these rates first: %s.', 'mbc-product-table'),
+              __('Not saved. Fix these rates first: %s.', 'mbc-rate-management'),
               invalid
                 .map(
                   ({ rowIndex, column }) =>
@@ -374,7 +374,7 @@ export default function App({ boot }) {
                     (rowIndex
                       ? ` ${sprintf(
                           /* translators: %d: tier number. */
-                          __('(tier %d)', 'mbc-product-table'),
+                          __('(tier %d)', 'mbc-rate-management'),
                           rowIndex + 1,
                         )}`
                       : ''),
@@ -389,7 +389,7 @@ export default function App({ boot }) {
               /* translators: %s: column names. */
               __(
                 'Fill out all rates to show on site: %s.',
-                'mbc-product-table',
+                'mbc-rate-management',
               ),
               missing.join(', '),
             )}
@@ -398,11 +398,11 @@ export default function App({ boot }) {
           <p className="mbc-rate-details__status">
             <Icon icon={check} size={20} />
             <span>
-              {__('All columns filled', 'mbc-product-table')}
+              {__('All columns filled', 'mbc-rate-management')}
               {boot.lastChanged &&
                 ` · ${sprintf(
                   /* translators: %s: date and user, e.g. "Oct 7, 2026 · matchbox". */
-                  __('Rates last changed %s', 'mbc-product-table'),
+                  __('Rates last changed %s', 'mbc-rate-management'),
                   boot.lastChanged,
                 )}`}
             </span>
@@ -415,7 +415,7 @@ export default function App({ boot }) {
         )}
 
         <p className="mbc-rate-details__intro">
-          {__('Fields come from the', 'mbc-product-table')}{' '}
+          {__('Fields come from the', 'mbc-rate-management')}{' '}
           {boot.typeEditUrl ? (
             <a href={`${boot.typeEditUrl}${type.id}`}>{type.name}</a>
           ) : (
@@ -423,21 +423,21 @@ export default function App({ boot }) {
           )}{' '}
           {__(
             'columns and change as soon as you pick another type.',
-            'mbc-product-table',
+            'mbc-rate-management',
           )}
           {hasManaged && (
             <>
               {' '}
               {__(
                 'Fields marked “Managed rate” are usually updated on the',
-                'mbc-product-table',
+                'mbc-rate-management',
               )}{' '}
               {boot.ratesUrl ? (
                 <a href={boot.ratesUrl}>
-                  {__('Rates page', 'mbc-product-table')}
+                  {__('Rates page', 'mbc-rate-management')}
                 </a>
               ) : (
-                __('Rates page', 'mbc-product-table')
+                __('Rates page', 'mbc-rate-management')
               )}
               .
             </>
@@ -464,7 +464,7 @@ export default function App({ boot }) {
                 <TextControl
                   __next40pxDefaultSize
                   __nextHasNoMarginBottom
-                  label={__('Label', 'mbc-product-table')}
+                  label={__('Label', 'mbc-rate-management')}
                   value={button.text}
                   placeholder={column.label}
                   onChange={(text) => setButton(0, column, { text })}
@@ -473,7 +473,7 @@ export default function App({ boot }) {
                   __next40pxDefaultSize
                   __nextHasNoMarginBottom
                   type="url"
-                  label={__('Link', 'mbc-product-table')}
+                  label={__('Link', 'mbc-rate-management')}
                   value={button.url}
                   placeholder="https://"
                   onChange={(url) => setButton(0, column, { url })}
@@ -481,7 +481,7 @@ export default function App({ boot }) {
               </div>
               <CheckboxControl
                 __nextHasNoMarginBottom
-                label={__('Open in a new tab', 'mbc-product-table')}
+                label={__('Open in a new tab', 'mbc-rate-management')}
                 checked={button.newWindow}
                 onChange={(newWindow) => setButton(0, column, { newWindow })}
               />
@@ -496,24 +496,24 @@ export default function App({ boot }) {
         >
           <div className="mbc-rate-details__tiers-head">
             <h3 id="mbc-tiers-heading">
-              {__('Balance tiers', 'mbc-product-table')}{' '}
-              <span>{__('(optional)', 'mbc-product-table')}</span>
+              {__('Balance tiers', 'mbc-rate-management')}{' '}
+              <span>{__('(optional)', 'mbc-rate-management')}</span>
             </h3>
             <Button variant="secondary" onClick={addTier} ref={addTierRef}>
-              {__('+ Add tier', 'mbc-product-table')}
+              {__('+ Add tier', 'mbc-rate-management')}
             </Button>
           </div>
           <p className="mbc-rate-details__help">
             {__(
               'Add a tier when rates differ by balance. Each tier becomes a sub-row under this product on the site. The fields above are the first tier.',
-              'mbc-product-table',
+              'mbc-rate-management',
             )}
           </p>
           {rows.slice(1).map((row, i) => {
             const rowIndex = i + 1;
             const name = sprintf(
               /* translators: %d: tier number. */
-              __('Tier %d', 'mbc-product-table'),
+              __('Tier %d', 'mbc-rate-management'),
               rowIndex + 1,
             );
             return (
@@ -540,7 +540,7 @@ export default function App({ boot }) {
                       /* translators: %s: column names. */
                       __(
                         'Empty in this tier, so blank on the site: %s',
-                        'mbc-product-table',
+                        'mbc-rate-management',
                       ),
                       tierEmpty(row).join(', '),
                     )}
@@ -554,7 +554,7 @@ export default function App({ boot }) {
                 >
                   {sprintf(
                     /* translators: %s: tier name. */
-                    __('Remove %s', 'mbc-product-table'),
+                    __('Remove %s', 'mbc-rate-management'),
                     name.toLowerCase(),
                   )}
                 </Button>
@@ -583,7 +583,7 @@ export default function App({ boot }) {
             <Preview type={type} title={title} rows={rows} missing={missing} />
           ) : (
             <p className="mbc-muted">
-              {__('Pick a product type to see a preview.', 'mbc-product-table')}
+              {__('Pick a product type to see a preview.', 'mbc-rate-management')}
             </p>
           ),
           previewSlot,
@@ -600,7 +600,7 @@ export default function App({ boot }) {
                     <>
                       {' '}
                       <a href={page.edit_url} className="mbc-shown-on__edit">
-                        {__('Edit', 'mbc-product-table')}
+                        {__('Edit', 'mbc-rate-management')}
                         <span className="mbc-sr-only"> {page.title}</span>
                       </a>
                     </>
@@ -613,11 +613,11 @@ export default function App({ boot }) {
               {typeId
                 ? __(
                     'No published page shows a Product Table for this type yet.',
-                    'mbc-product-table',
+                    'mbc-rate-management',
                   )
                 : __(
                     'Pick a product type to see where it shows.',
-                    'mbc-product-table',
+                    'mbc-rate-management',
                   )}
             </p>
           ),
@@ -654,7 +654,7 @@ function ValueField({ column, value, onChange, labelSuffix = '' }) {
             {column.managed && (
               <>
                 {' '}
-                <Badge>{__('Managed rate', 'mbc-product-table')}</Badge>
+                <Badge>{__('Managed rate', 'mbc-rate-management')}</Badge>
               </>
             )}
           </>

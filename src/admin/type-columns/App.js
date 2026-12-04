@@ -11,10 +11,10 @@ import { chevronDown, chevronUp } from '@wordpress/icons';
 import Badge from '../shared/Badge';
 
 const FORMAT_NAMES = {
-  percent: __('Percent', 'mbc-product-table'),
-  currency: __('Currency', 'mbc-product-table'),
-  text: __('Text', 'mbc-product-table'),
-  button: __('Button', 'mbc-product-table'),
+  percent: __('Percent', 'mbc-rate-management'),
+  currency: __('Currency', 'mbc-rate-management'),
+  text: __('Text', 'mbc-rate-management'),
+  button: __('Button', 'mbc-rate-management'),
 };
 
 const ADD_SELECT_ID = 'mbc-type-columns-add';
@@ -144,7 +144,7 @@ export default function App({ boot }) {
     speak(
       sprintf(
         /* translators: 1: attribute name, 2: new position, 3: number of columns. */
-        __('%1$s moved to position %2$d of %3$d.', 'mbc-product-table'),
+        __('%1$s moved to position %2$d of %3$d.', 'mbc-rate-management'),
         titleOf(id),
         index + step + 1,
         columns.length,
@@ -163,7 +163,7 @@ export default function App({ boot }) {
     speak(
       sprintf(
         /* translators: %s: attribute name. */
-        __('%s removed. Save to apply.', 'mbc-product-table'),
+        __('%s removed. Save to apply.', 'mbc-rate-management'),
         titleOf(columns[index].id),
       ),
     );
@@ -189,7 +189,7 @@ export default function App({ boot }) {
     speak(
       sprintf(
         /* translators: %s: attribute name. */
-        __('%s added as the last column.', 'mbc-product-table'),
+        __('%s added as the last column.', 'mbc-rate-management'),
         titleOf(id),
       ),
     );
@@ -213,7 +213,7 @@ export default function App({ boot }) {
         icon={chevronUp}
         label={sprintf(
           /* translators: %s: attribute name. */
-          __('Move %s up', 'mbc-product-table'),
+          __('Move %s up', 'mbc-rate-management'),
           attr.title,
         )}
         onClick={() => move(i, -1)}
@@ -226,7 +226,7 @@ export default function App({ boot }) {
         icon={chevronDown}
         label={sprintf(
           /* translators: %s: attribute name. */
-          __('Move %s down', 'mbc-product-table'),
+          __('Move %s down', 'mbc-rate-management'),
           attr.title,
         )}
         onClick={() => move(i, 1)}
@@ -244,13 +244,13 @@ export default function App({ boot }) {
       className="mbc-type-columns__remove"
       aria-label={sprintf(
         /* translators: %s: attribute name. */
-        __('Remove %s', 'mbc-product-table'),
+        __('Remove %s', 'mbc-rate-management'),
         attr.title,
       )}
       onClick={() => remove(i)}
       ref={(el) => (buttons.current[`${column.id}-remove`] = el)}
     >
-      {__('Remove', 'mbc-product-table')}
+      {__('Remove', 'mbc-rate-management')}
     </Button>
   );
 
@@ -261,11 +261,11 @@ export default function App({ boot }) {
       label={
         visibleLabel ? (
           <>
-            {__('Column heading on site', 'mbc-product-table')}
+            {__('Column heading on site', 'mbc-rate-management')}
             <span className="mbc-sr-only">
               {sprintf(
                 /* translators: %s: attribute name. */
-                __(' for %s', 'mbc-product-table'),
+                __(' for %s', 'mbc-rate-management'),
                 attr.title,
               )}
             </span>
@@ -273,7 +273,7 @@ export default function App({ boot }) {
         ) : (
           sprintf(
             /* translators: %s: attribute name. */
-            __('Heading for %s', 'mbc-product-table'),
+            __('Heading for %s', 'mbc-rate-management'),
             attr.title,
           )
         )
@@ -285,11 +285,11 @@ export default function App({ boot }) {
         attr.format === 'button'
           ? __(
               'Not shown on the site. Used as the button text when a product has none.',
-              'mbc-product-table',
+              'mbc-rate-management',
             )
           : sprintf(
               /* translators: %s: attribute name. */
-              __('Leave blank to use “%s”.', 'mbc-product-table'),
+              __('Leave blank to use “%s”.', 'mbc-rate-management'),
               attr.title,
             )
       }
@@ -301,9 +301,9 @@ export default function App({ boot }) {
     const full = sprintf(
       isPhone
         ? /* translators: %s: attribute name. */
-          __('Show %s on phone', 'mbc-product-table')
+          __('Show %s on phone', 'mbc-rate-management')
         : /* translators: %s: attribute name. */
-          __('Show %s in the table', 'mbc-product-table'),
+          __('Show %s in the table', 'mbc-rate-management'),
       attr.title,
     );
     return (
@@ -313,8 +313,8 @@ export default function App({ boot }) {
           visibleLabel ? (
             <>
               {isPhone
-                ? __('Show on phone', 'mbc-product-table')
-                : __('Visible', 'mbc-product-table')}
+                ? __('Show on phone', 'mbc-rate-management')
+                : __('Visible', 'mbc-rate-management')}
               <span className="mbc-sr-only"> ({attr.title})</span>
             </>
           ) : (
@@ -333,20 +333,20 @@ export default function App({ boot }) {
       __next40pxDefaultSize
       __nextHasNoMarginBottom
       name="mbc_title_label"
-      label={__('Product name column heading', 'mbc-product-table')}
+      label={__('Product name column heading', 'mbc-rate-management')}
       hideLabelFromVision={!visibleLabel}
       value={titleLabel}
       onChange={setTitleLabel}
       help={sprintf(
         /* translators: %s: default heading. */
-        __('Leave blank to use “%s”.', 'mbc-product-table'),
+        __('Leave blank to use “%s”.', 'mbc-rate-management'),
         boot.defaultTitleText,
       )}
     />
   );
 
   const empty = (
-    <>{__('No columns yet. Add an attribute below.', 'mbc-product-table')}</>
+    <>{__('No columns yet. Add an attribute below.', 'mbc-rate-management')}</>
   );
 
   return (
@@ -378,12 +378,12 @@ export default function App({ boot }) {
       ))}
 
       <h2 className={boot.termId ? 'mbc-sr-only' : 'mbc-type-columns__title'}>
-        {__('Table columns', 'mbc-product-table')}
+        {__('Table columns', 'mbc-rate-management')}
       </h2>
       <p className="mbc-type-columns__intro">
         {__(
           'Columns show on the site in this order; buttons always come last. Hidden columns stay editable on products.',
-          'mbc-product-table',
+          'mbc-rate-management',
         )}
       </p>
 
@@ -405,7 +405,7 @@ export default function App({ boot }) {
                         </strong>
                         {attr.managed && (
                           <Badge>
-                            {__('Managed rate', 'mbc-product-table')}
+                            {__('Managed rate', 'mbc-rate-management')}
                           </Badge>
                         )}
                         <span className="mbc-type-columns__format-note">
@@ -437,37 +437,37 @@ export default function App({ boot }) {
           className="mbc-type-columns__scroll"
           role="region"
           tabIndex={0}
-          aria-label={__('Table columns', 'mbc-product-table')}
+          aria-label={__('Table columns', 'mbc-rate-management')}
         >
           <table className="widefat mbc-type-columns__table">
             <thead>
               <tr>
                 <th scope="col" className="mbc-type-columns__order">
-                  {__('Order', 'mbc-product-table')}
+                  {__('Order', 'mbc-rate-management')}
                 </th>
-                <th scope="col">{__('Attribute', 'mbc-product-table')}</th>
+                <th scope="col">{__('Attribute', 'mbc-rate-management')}</th>
                 <th scope="col">
-                  {__('Column heading on site', 'mbc-product-table')}
+                  {__('Column heading on site', 'mbc-rate-management')}
                 </th>
                 <th scope="col" className="mbc-type-columns__format">
-                  {__('Data type', 'mbc-product-table')}
+                  {__('Data type', 'mbc-rate-management')}
                 </th>
                 <th scope="col" className="mbc-type-columns__toggle">
-                  {__('Visible', 'mbc-product-table')}
+                  {__('Visible', 'mbc-rate-management')}
                 </th>
                 <th scope="col" className="mbc-type-columns__toggle">
-                  {__('Show on phone', 'mbc-product-table')}
+                  {__('Show on phone', 'mbc-rate-management')}
                 </th>
               </tr>
             </thead>
             <tbody>
               <tr className="mbc-type-columns__fixed">
-                <td>{__('Fixed', 'mbc-product-table')}</td>
-                <th scope="row">{__('Product name', 'mbc-product-table')}</th>
+                <td>{__('Fixed', 'mbc-rate-management')}</td>
+                <th scope="row">{__('Product name', 'mbc-rate-management')}</th>
                 <td>{titleField(false)}</td>
                 <td>{FORMAT_NAMES.text}</td>
-                <td>{__('Always', 'mbc-product-table')}</td>
-                <td>{__('Always', 'mbc-product-table')}</td>
+                <td>{__('Always', 'mbc-rate-management')}</td>
+                <td>{__('Always', 'mbc-rate-management')}</td>
               </tr>
               {columns.map((column, i) => {
                 const attr = attributes.get(column.id);
@@ -479,7 +479,7 @@ export default function App({ boot }) {
                         {attr.title}
                       </span>
                       {attr.managed && (
-                        <Badge>{__('Managed rate', 'mbc-product-table')}</Badge>
+                        <Badge>{__('Managed rate', 'mbc-rate-management')}</Badge>
                       )}
                       {removeButton(column, i, attr)}
                     </th>
@@ -509,14 +509,14 @@ export default function App({ boot }) {
               __next40pxDefaultSize
               __nextHasNoMarginBottom
               id={ADD_SELECT_ID}
-              label={__('Add column', 'mbc-product-table')}
+              label={__('Add column', 'mbc-rate-management')}
               value={addId || String(unused[0].id)}
               options={unused.map((attr) => ({
                 value: String(attr.id),
                 label: attr.managed
                   ? sprintf(
                       /* translators: %s: attribute name. */
-                      __('%s (managed rate)', 'mbc-product-table'),
+                      __('%s (managed rate)', 'mbc-rate-management'),
                       attr.title,
                     )
                   : attr.title,
@@ -524,12 +524,12 @@ export default function App({ boot }) {
               onChange={setAddId}
             />
             <Button __next40pxDefaultSize variant="secondary" onClick={add}>
-              {__('Add', 'mbc-product-table')}
+              {__('Add', 'mbc-rate-management')}
             </Button>
           </>
         ) : (
           <p className="mbc-muted" id={ADD_SELECT_ID} tabIndex={-1}>
-            {__('Every attribute is already a column.', 'mbc-product-table')}
+            {__('Every attribute is already a column.', 'mbc-rate-management')}
           </p>
         )}
         {boot.newAttributeUrl && (
@@ -539,10 +539,10 @@ export default function App({ boot }) {
             target="_blank"
             rel="noreferrer"
           >
-            {__('New attribute', 'mbc-product-table')}
+            {__('New attribute', 'mbc-rate-management')}
             <span className="mbc-sr-only">
               {' '}
-              {__('(opens in a new tab)', 'mbc-product-table')}
+              {__('(opens in a new tab)', 'mbc-rate-management')}
             </span>
           </a>
         )}
@@ -551,7 +551,7 @@ export default function App({ boot }) {
       {/* The add form's column is too narrow for a preview; it's on the edit screen. */}
       {boot.termId > 0 && (
         <div className="mbc-type-columns__preview">
-          <h3>{__('Header preview', 'mbc-product-table')}</h3>
+          <h3>{__('Header preview', 'mbc-rate-management')}</h3>
           <div className="mbc-preview">
             <div className="mbc-pt mbc-pt--standard" aria-hidden="true">
               <div className="mbc-pt__table-wrap">
