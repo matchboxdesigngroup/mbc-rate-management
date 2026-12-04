@@ -196,7 +196,7 @@ To get the plugin when working on a site, clone with `git clone --recurse-submod
 
 ## Site rollouts
 
-- Rising Bank: [docs/rising-bank-release.md](docs/rising-bank-release.md) covers the move from the theme's `accounts` post type and rate blocks to this plugin (local, staging, production, rollback). `bin/rates-snapshot.php` prints the rates pages as text so they can be compared before and after.
+- Rising Bank: [docs/rising-bank-release.md](docs/rising-bank-release.md) covers the move from the theme's `accounts` post type and rate blocks to this plugin (local, staging, production, rollback). Its WP-CLI commands live in `includes/cli/`: `wp rb-rates migrate-accounts` copies the accounts into products, `wp rb-rates swap-blocks` replaces the theme's rate blocks, and `wp rb-rates snapshot` prints the rates pages as text so they can be compared before and after.
 
 ## ACF definitions
 
