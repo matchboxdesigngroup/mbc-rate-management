@@ -4,6 +4,7 @@ import { useSelect } from '@wordpress/data';
 import { useBlockProps, InspectorControls } from '@wordpress/block-editor';
 import {
   CheckboxControl,
+  SelectControl,
   Disabled,
   Notice,
   PanelBody,
@@ -21,21 +22,25 @@ const { name } = metadata;
 // Matches MBC_RATES_SLIDER_TYPE in render.php.
 const PRODUCT_TYPE_SLUG = 'personal-cds';
 
+import { SORT_OPTIONS } from '../shared/sort-options';
+
 import './style.scss';
 
 /**
- * Sort by the first number in the title, then by title, like the Product
- * Table's usort() with strcmp().
+ * Compare two CDs like the Product Table's usort(): by menu order or by the
+ * first number in the title, then by title with strcmp().
  *
- * @param {Object} a CD.
- * @param {Object} b CD.
- * @return {number} Sort order.
+ * @param {string} sortOrder 'title-number' or 'menu-order'.
+ * @return {Function} Comparator for CDs.
  */
-const compareProducts = (a, b) => {
-  const numA = parseInt((a.raw.match(/\d+/) || ['0'])[0], 10);
-  const numB = parseInt((b.raw.match(/\d+/) || ['0'])[0], 10);
-  if (numA !== numB) {
-    return numA - numB;
+const compareProducts = (sortOrder) => (a, b) => {
+  const diff =
+    sortOrder === 'menu-order'
+      ? (a.menuOrder || 0) - (b.menuOrder || 0)
+      : parseInt((a.raw.match(/\d+/) || ['0'])[0], 10) -
+        parseInt((b.raw.match(/\d+/) || ['0'])[0], 10);
+  if (diff) {
+    return diff;
   }
   if (a.raw === b.raw) {
     return 0;
@@ -43,10 +48,24 @@ const compareProducts = (a, b) => {
   return a.raw < b.raw ? -1 : 1;
 };
 
+/**
+ * Turn a rendered product title into a plain label: line breaks become
+ * spaces, then entities are decoded.
+ *
+ * @param {string} rendered Rendered title (may contain <br>).
+ * @return {string} Label.
+ */
+const titleLabel = (rendered) =>
+  decodeEntities(
+    rendered.replace(/<br\s*\/?>/gi, ' ').replace(/<[^>]*>/g, ''),
+  )
+    .replace(/\s+/g, ' ')
+    .trim();
+
 registerBlockType(name, {
   ...metadata,
   edit: function Edit({ attributes, setAttributes }) {
-    const { products, note, selectedItems } = attributes;
+    const { products, note, selectedItems, linkUrl, sortOrder } = attributes;
     const blockProps = useBlockProps();
 
     // Raw Personal CD records, or why they can't be listed.
@@ -71,7 +90,7 @@ registerBlockType(name, {
         'product-type': types[0].id,
         per_page: -1,
         context: 'edit',
-        _fields: 'id,title',
+        _fields: 'id,title,menu_order',
       };
       const found = getEntityRecords('postType', 'product', productQuery);
       return {
@@ -86,19 +105,20 @@ registerBlockType(name, {
       };
     }, []);
 
-    // Personal CDs, as { id, title, raw } sorted like the Product Table.
+    // Personal CDs, as { id, title, menuOrder, raw } sorted like the slider.
     const cds = useMemo(
       () =>
         records
           ? records
               .map((record) => ({
                 id: record.id,
-                title: decodeEntities(record.title.rendered),
+                title: titleLabel(record.title.rendered),
+                menuOrder: record.menu_order,
                 raw: record.title.raw,
               }))
-              .sort(compareProducts)
+              .sort(compareProducts(sortOrder))
           : null,
-      [records],
+      [records, sortOrder],
     );
 
     // Older blocks saved CD titles. Swap them for IDs once the CDs load,
@@ -150,6 +170,27 @@ registerBlockType(name, {
                 />
               ))}
           </PanelBody>
+          <PanelBody title={__('Order and Link', 'mbc-rate-management')}>
+            <SelectControl
+              __nextHasNoMarginBottom
+              __next40pxDefaultSize
+              label={__('Sort CDs By', 'mbc-rate-management')}
+              value={sortOrder || 'title-number'}
+              options={SORT_OPTIONS}
+              onChange={(value) => setAttributes({ sortOrder: value })}
+            />
+            <TextControl
+              __nextHasNoMarginBottom
+              __next40pxDefaultSize
+              label={__('Link to all CD rates', 'mbc-rate-management')}
+              value={linkUrl}
+              onChange={(value) => setAttributes({ linkUrl: value })}
+              help={__(
+                'Where the slides link to. A path like /rates/#cds is relative to this site. Leave blank for no link.',
+                'mbc-rate-management',
+              )}
+            />
+          </PanelBody>
           <PanelBody title={__('Note', 'mbc-rate-management')}>
             <TextControl
               __nextHasNoMarginBottom
@@ -165,7 +206,7 @@ registerBlockType(name, {
           <Disabled>
             <ServerSideRender
               block={name}
-              attributes={{ products, note, selectedItems }}
+              attributes={{ products, note, selectedItems, linkUrl, sortOrder }}
             />
           </Disabled>
         </div>

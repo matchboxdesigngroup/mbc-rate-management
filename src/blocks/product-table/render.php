@@ -55,7 +55,7 @@ function mbc_render_product_tables_block( $attributes ) {
 	$columns     = $is_minimal ? $value_columns : array_merge( $value_columns, $button_columns );
 	$link_column = $is_minimal && $button_columns ? $button_columns[0] : null;
 
-	$items = mbc_product_table_items( $product_type_id, $is_preview );
+	$items = mbc_product_table_items( $product_type_id, $is_preview, mbc_product_table_sort_order( $attributes ) );
 
 	if ( ! $items ) {
 		return mbc_product_table_notice( __( 'No products found for this type.', 'mbc-rate-management' ), $is_preview );
@@ -153,7 +153,7 @@ function mbc_render_product_tables_block( $attributes ) {
 				<?php foreach ( $footnotes as $footnote ) : ?>
 					<li id="<?php echo esc_attr( $footnote['id'] ); ?>" tabindex="-1"<?php echo $footnote['phone'] ? '' : ' class="mbc-pt__footnote--no-phone"'; ?>>
 						<span class="mbc-pt__footnote-marker"><?php echo esc_html( $footnote['marker'] ); ?></span>
-						<span class="mbc-pt__footnote-text"><?php echo wp_kses( $footnote['text'], mbc_footnote_allowed_html() ); ?></span>
+						<span class="mbc-pt__footnote-text"><?php echo mbc_footnote_html( $footnote['text'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped by wp_kses() in mbc_footnote_html(). ?></span>
 					</li>
 				<?php endforeach; ?>
 			</ul>
@@ -206,17 +206,43 @@ function mbc_product_table_notice( $message, $is_preview ) {
 }
 
 /**
- * Get the products to show, sorted by the number in their title.
+ * Sort orders the blocks offer.
+ *
+ * - title-number: by the first number in the title, then by title (MBC's
+ *   CDs: "3 Month", "6 Month", "12 Month").
+ * - menu-order:   by the product's menu order, then by title.
+ *
+ * @return string[] Sort keys.
+ */
+function mbc_product_table_sort_orders() {
+	return array( 'title-number', 'menu-order' );
+}
+
+/**
+ * Get the sort order from block attributes.
+ *
+ * @param array $attributes Block attributes.
+ * @return string A key from mbc_product_table_sort_orders(), title-number by default.
+ */
+function mbc_product_table_sort_order( $attributes ) {
+	$sort = isset( $attributes['sortOrder'] ) ? (string) $attributes['sortOrder'] : '';
+
+	return in_array( $sort, mbc_product_table_sort_orders(), true ) ? $sort : 'title-number';
+}
+
+/**
+ * Get the products to show, in the given order.
  *
  * Products missing a value in their first row are left out on the site
  * (see mbc_get_missing_columns()). In the editor preview they stay, flagged
  * with what is missing.
  *
- * @param int  $product_type_id Product type term ID.
- * @param bool $is_preview      Whether this is the editor preview.
- * @return array[] Items with keys id, title, rows and missing (labels).
+ * @param int    $product_type_id Product type term ID.
+ * @param bool   $is_preview      Whether this is the editor preview.
+ * @param string $sort            A key from mbc_product_table_sort_orders().
+ * @return array[] Items with keys id, title (may contain <br>), rows and missing (labels).
  */
-function mbc_product_table_items( $product_type_id, $is_preview ) {
+function mbc_product_table_items( $product_type_id, $is_preview, $sort = 'title-number' ) {
 	$products = get_posts(
 		array(
 			'post_type'      => 'product',
@@ -231,17 +257,19 @@ function mbc_product_table_items( $product_type_id, $is_preview ) {
 		)
 	);
 
-	// Sort products by numeric values in title.
 	usort(
 		$products,
-		function ( $a, $b ) {
-			preg_match( '/\d+/', $a->post_title, $matches_a );
-			preg_match( '/\d+/', $b->post_title, $matches_b );
+		function ( $a, $b ) use ( $sort ) {
+			if ( 'menu-order' === $sort ) {
+				$diff = (int) $a->menu_order - (int) $b->menu_order;
+			} else {
+				preg_match( '/\d+/', $a->post_title, $matches_a );
+				preg_match( '/\d+/', $b->post_title, $matches_b );
 
-			$a_num = isset( $matches_a[0] ) ? intval( $matches_a[0] ) : 0;
-			$b_num = isset( $matches_b[0] ) ? intval( $matches_b[0] ) : 0;
+				$diff = ( isset( $matches_a[0] ) ? intval( $matches_a[0] ) : 0 ) - ( isset( $matches_b[0] ) ? intval( $matches_b[0] ) : 0 );
+			}
 
-			return $a_num - $b_num ? $a_num - $b_num : strcmp( $a->post_title, $b->post_title );
+			return $diff ? $diff : strcmp( $a->post_title, $b->post_title );
 		}
 	);
 
@@ -375,15 +403,15 @@ function mbc_product_table_name( $item, $context ) {
 	if ( $link ) {
 		echo '<a class="mbc-pt__name-link" ';
 		/* translators: 1: button text, 2: product name. */
-		mbc_product_table_link_attributes( $link, sprintf( __( '%1$s for the %2$s', 'mbc-rate-management' ), $link['text'], $item['title'] ) );
-		echo '>' . esc_html( $item['title'] );
+		mbc_product_table_link_attributes( $link, sprintf( __( '%1$s for the %2$s', 'mbc-rate-management' ), $link['text'], mbc_product_title_text( $item['title'] ) ) );
+		echo '>' . mbc_product_title_html( $item['title'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped by wp_kses().
 		echo '<svg class="mbc-pt__chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg>';
 		if ( $link['new_window'] ) {
 			mbc_product_table_new_tab_note();
 		}
 		echo '</a>';
 	} else {
-		echo '<span class="mbc-pt__name">' . esc_html( $item['title'] ) . '</span>';
+		echo '<span class="mbc-pt__name">' . mbc_product_title_html( $item['title'] ) . '</span>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped by wp_kses().
 	}
 
 	if ( $item['missing'] ) {
@@ -453,7 +481,7 @@ function mbc_product_table_button( $item, $column, $class = '' ) {
 
 	echo '<a class="mbc-pt__button wp-element-button' . ( $class ? ' ' . esc_attr( $class ) : '' ) . '" ';
 	/* translators: 1: button text, 2: product name. */
-	mbc_product_table_link_attributes( $link, sprintf( __( '%1$s for the %2$s', 'mbc-rate-management' ), $link['text'], $item['title'] ) );
+	mbc_product_table_link_attributes( $link, sprintf( __( '%1$s for the %2$s', 'mbc-rate-management' ), $link['text'], mbc_product_title_text( $item['title'] ) ) );
 	echo '>' . esc_html( $link['text'] );
 	if ( $link['new_window'] ) {
 		mbc_product_table_new_tab_note();

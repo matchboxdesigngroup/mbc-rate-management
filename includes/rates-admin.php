@@ -126,7 +126,7 @@ function mbc_get_rate_last_changed( $product_id ) {
 	}
 
 	$dt = new DateTime( '@' . $time );
-	$dt->setTimezone( new DateTimeZone( 'America/Chicago' ) );
+	$dt->setTimezone( mbc_get_timezone() );
 
 	$user  = $user_id ? get_userdata( $user_id ) : false;
 	$label = $dt->format( 'M j, Y' );
@@ -299,7 +299,7 @@ function mbc_get_rates_data() {
 
 			$products[] = array(
 				'id'           => $post->ID,
-				'title'        => html_entity_decode( get_the_title( $post ), ENT_QUOTES | ENT_HTML5 ),
+				'title'        => mbc_product_title_text( get_the_title( $post ) ),
 				'status'       => 'publish' === $post->post_status ? '' : ( isset( $statuses[ $post->post_status ] ) ? $statuses[ $post->post_status ] : $post->post_status ),
 				'edit_url'     => current_user_can( 'edit_post', $post->ID ) ? get_edit_post_link( $post->ID, 'raw' ) : '',
 				'rows'         => $rows,
@@ -682,7 +682,7 @@ function mbc_send_rate_digest( $digest ) {
 
 	$user           = wp_get_current_user();
 	$user_email     = $user && $user->exists() ? $user->user_email : 'Unknown';
-	$dt             = new DateTime( 'now', new DateTimeZone( 'America/Chicago' ) );
+	$dt             = new DateTime( 'now', mbc_get_timezone() );
 	$date_formatted = $dt->format( 'F j, Y' );
 	$time_formatted = $dt->format( 'g:i a' );
 
@@ -691,7 +691,7 @@ function mbc_send_rate_digest( $digest ) {
 	$lines  = array();
 	foreach ( $digest as $item ) {
 		$product_id = $item['product']->ID;
-		$title      = html_entity_decode( get_the_title( $product_id ), ENT_QUOTES | ENT_HTML5 );
+		$title      = mbc_product_title_text( get_the_title( $product_id ) );
 		$titles[]   = $title;
 
 		$types     = get_the_terms( $product_id, 'product-type' );
@@ -712,7 +712,7 @@ function mbc_send_rate_digest( $digest ) {
 	}
 
 	$message  = "Rate Change Notification\n\n";
-	$message .= "Date Modified: {$date_formatted} at {$time_formatted} (Central Time)\n";
+	$message .= "Date Modified: {$date_formatted} at {$time_formatted} ({$dt->format( 'T' )})\n";
 	$message .= "Updated by: {$user_email}\n\n";
 	$message .= sprintf( "%d %s changed on %d %s:\n\n", $count, 1 === $count ? 'rate' : 'rates', count( $digest ), 1 === count( $digest ) ? 'product' : 'products' );
 	$message .= implode( "\n", $lines );

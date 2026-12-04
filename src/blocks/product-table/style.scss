@@ -1,3 +1,5 @@
+@use "../shared/colors" as *;
+
 body.wp-admin.post-type-product {
 	table.form-table[data-ilj-screen-context="term_edit"] {
 		display: none;
@@ -10,18 +12,10 @@ body.wp-admin.post-type-product {
 // ones show the card list. The hidden one is display: none so screen
 // readers only get one.
 .mbc-pt {
-	--mbc-pt-navy: var(--wp--preset--color--med-blue, #074188);
-	--mbc-pt-ink: var(--wp--preset--color--dark-blue, #022C5F);
-	--mbc-pt-red: var(--wp--preset--color--mbc-red, #E01526);
-	--mbc-pt-red-dark: var(--wp--preset--color--burgundy, #892432);
-	--mbc-pt-text: var(--wp--preset--color--neutral-80, #404040);
-	--mbc-pt-muted: var(--wp--preset--color--neutral-70, #6D6D6D);
-	--mbc-pt-line: var(--wp--preset--color--neutral-25, #E4E3E3);
-	--mbc-pt-rule: var(--wp--preset--color--neutral-50, #D9D9D9);
-	--mbc-pt-stripe: var(--wp--preset--color--neutral-5, #F8F8F8);
+	@include mbc-rates-colors;
 
 	container-type: inline-size;
-	color: var(--mbc-pt-text);
+	color: var(--mbc-rates-text);
 	font-family: inherit;
 	font-variant-numeric: tabular-nums;
 
@@ -32,7 +26,7 @@ body.wp-admin.post-type-product {
 	}
 
 	a:focus-visible {
-		outline: 2px solid var(--mbc-pt-navy);
+		outline: 2px solid var(--mbc-rates-primary);
 		outline-offset: 2px;
 	}
 }
@@ -52,7 +46,7 @@ body.wp-admin.post-type-product {
 .mbc-pt__notice {
 	margin: 0;
 	padding: 1.5rem;
-	border: 1px dashed var(--mbc-pt-rule);
+	border: 1px dashed var(--mbc-rates-rule);
 	border-radius: 8px;
 	text-align: center;
 }
@@ -62,7 +56,7 @@ body.wp-admin.post-type-product {
 	overflow-x: auto;
 
 	&:focus-visible {
-		outline: 2px solid var(--mbc-pt-navy);
+		outline: 2px solid var(--mbc-rates-primary);
 		outline-offset: 2px;
 	}
 }
@@ -103,7 +97,7 @@ body.wp-admin.post-type-product {
 }
 
 .mbc-pt__name {
-	color: var(--mbc-pt-ink);
+	color: var(--mbc-rates-heading);
 }
 
 .mbc-pt__editor-note {
@@ -111,7 +105,7 @@ body.wp-admin.post-type-product {
 	margin-top: 4px;
 	font-size: 0.8125rem;
 	font-weight: 500;
-	color: var(--mbc-pt-muted);
+	color: var(--mbc-rates-muted);
 }
 
 .mbc-pt__tier {
@@ -144,8 +138,8 @@ body.wp-admin.post-type-product {
 	padding: 0 1.25rem;
 	border: 0;
 	border-radius: 8px;
-	background: var(--mbc-pt-red);
-	color: #FFFFFF;
+	background: var(--mbc-rates-accent);
+	color: var(--mbc-rates-on-accent);
 	font-size: 0.9375rem;
 	font-weight: 600;
 	line-height: 1.2;
@@ -155,12 +149,12 @@ body.wp-admin.post-type-product {
 
 	&:hover,
 	&:focus {
-		background: var(--mbc-pt-red-dark);
-		color: #FFFFFF;
+		background: var(--mbc-rates-accent-dark);
+		color: var(--mbc-rates-on-accent);
 	}
 
 	&:focus-visible {
-		outline-color: var(--mbc-pt-ink);
+		outline-color: var(--mbc-rates-heading);
 	}
 }
 
@@ -169,14 +163,14 @@ body.wp-admin.post-type-product {
 	align-items: center;
 	gap: 6px;
 	min-height: 44px;
-	color: var(--mbc-pt-red);
+	color: var(--mbc-rates-accent);
 	font-size: 1.125rem;
 	font-weight: 700;
 	text-decoration: none;
 
 	&:hover,
 	&:focus {
-		color: var(--mbc-pt-red-dark);
+		color: var(--mbc-rates-accent-dark);
 		text-decoration: underline;
 		text-underline-offset: 3px;
 	}
@@ -203,7 +197,7 @@ body.wp-admin.post-type-product {
 
 .mbc-pt__card-title {
 	margin: 0;
-	color: var(--mbc-pt-ink);
+	color: var(--mbc-rates-heading);
 	font-family: inherit;
 	font-size: 1.125rem;
 	font-weight: 700;
@@ -218,13 +212,13 @@ body.wp-admin.post-type-product {
 	font-size: 0.875rem;
 
 	dt {
-		color: var(--mbc-pt-muted);
+		color: var(--mbc-rates-muted);
 		font-weight: 400;
 	}
 
 	dd {
 		margin: 2px 0 0;
-		color: var(--mbc-pt-text);
+		color: var(--mbc-rates-text);
 		font-weight: 600;
 	}
 }
@@ -237,7 +231,7 @@ body.wp-admin.post-type-product {
 	> li {
 		margin: 0;
 		padding: 0.875rem 0;
-		border-top: 1px solid var(--mbc-pt-line);
+		border-top: 1px solid var(--mbc-rates-line);
 
 		&:first-child {
 			padding-top: 0;
@@ -264,7 +258,7 @@ body.wp-admin.post-type-product {
 	list-style: none;
 	font-size: 0.8125rem;
 	line-height: 1.6;
-	color: var(--mbc-pt-text);
+	color: var(--mbc-rates-text);
 
 	li {
 		display: flex;
@@ -272,7 +266,7 @@ body.wp-admin.post-type-product {
 		margin: 0;
 
 		&:target {
-			background: var(--wp--preset--color--lt-blue-10, #EAF9FF);
+			background: var(--mbc-rates-highlight);
 		}
 
 		&:focus {
@@ -299,7 +293,7 @@ body.wp-admin.post-type-product {
 	}
 
 	.mbc-pt__editor-note {
-		color: var(--mbc-pt-red-dark);
+		color: var(--mbc-rates-accent-dark);
 		font-style: italic;
 	}
 }
@@ -307,14 +301,14 @@ body.wp-admin.post-type-product {
 // Standard (navy header).
 .mbc-pt--standard {
 	.mbc-pt__table-wrap {
-		border: 1px solid var(--mbc-pt-line);
+		border: 1px solid var(--mbc-rates-line);
 		border-radius: 16px;
 	}
 
 	.mbc-pt__table {
 		thead tr {
-			background: var(--mbc-pt-navy);
-			color: #FFFFFF;
+			background: var(--mbc-rates-primary);
+			color: var(--mbc-rates-on-primary);
 		}
 
 		thead th {
@@ -326,10 +320,10 @@ body.wp-admin.post-type-product {
 		}
 
 		tbody tr {
-			border-top: 1px solid var(--mbc-pt-line);
+			border-top: 1px solid var(--mbc-rates-line);
 
 			&:nth-child(even) {
-				background: var(--mbc-pt-stripe);
+				background: var(--mbc-rates-stripe);
 			}
 		}
 
@@ -345,7 +339,7 @@ body.wp-admin.post-type-product {
 
 	.mbc-pt__card {
 		padding: 1.25rem;
-		border: 1px solid var(--mbc-pt-line);
+		border: 1px solid var(--mbc-rates-line);
 		border-radius: 14px;
 		background: #FFFFFF;
 
@@ -359,13 +353,13 @@ body.wp-admin.post-type-product {
 .mbc-pt--minimal {
 	.mbc-pt__table {
 		thead tr {
-			border-bottom: 2px solid var(--mbc-pt-navy);
+			border-bottom: 2px solid var(--mbc-rates-primary);
 		}
 
 		thead th {
 			padding: 0 1rem 0.75rem;
 			background: transparent;
-			color: var(--mbc-pt-navy);
+			color: var(--mbc-rates-primary);
 			font-size: 0.75rem;
 			font-weight: 600;
 			letter-spacing: 0.08em;
@@ -373,7 +367,7 @@ body.wp-admin.post-type-product {
 		}
 
 		tbody tr {
-			border-bottom: 1px solid var(--mbc-pt-rule);
+			border-bottom: 1px solid var(--mbc-rates-rule);
 		}
 
 		tbody th,
@@ -382,7 +376,7 @@ body.wp-admin.post-type-product {
 		}
 
 		td {
-			color: var(--mbc-pt-navy);
+			color: var(--mbc-rates-primary);
 			font-weight: 500;
 		}
 
@@ -397,13 +391,13 @@ body.wp-admin.post-type-product {
 	}
 
 	.mbc-pt__cards {
-		border-top: 2px solid var(--mbc-pt-navy);
+		border-top: 2px solid var(--mbc-rates-primary);
 	}
 
 	.mbc-pt__card {
 		gap: 0.875rem;
 		padding: 1.25rem 0;
-		border-bottom: 1px solid var(--mbc-pt-rule);
+		border-bottom: 1px solid var(--mbc-rates-rule);
 	}
 
 	.mbc-pt__card-values dt {
@@ -417,7 +411,7 @@ body.wp-admin.post-type-product {
 		gap: 0.5rem 0.75rem;
 
 		dd {
-			color: var(--mbc-pt-navy);
+			color: var(--mbc-rates-primary);
 		}
 	}
 }

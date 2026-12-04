@@ -1,0 +1,19 @@
+// Colours shared by the plugin's blocks.
+//
+// Neutral defaults, so the blocks look plain on any theme. A theme sets its
+// own colours in theme.json under settings.custom.rateManagement, which
+// WordPress outputs as --wp--custom--rate-management--* (see README).
+@mixin mbc-rates-colors {
+	--mbc-rates-primary: var(--wp--custom--rate-management--primary, #1E1E1E);
+	--mbc-rates-on-primary: var(--wp--custom--rate-management--on-primary, #FFFFFF);
+	--mbc-rates-heading: var(--wp--custom--rate-management--heading, #1E1E1E);
+	--mbc-rates-accent: var(--wp--custom--rate-management--accent, #1E1E1E);
+	--mbc-rates-accent-dark: var(--wp--custom--rate-management--accent-dark, #000000);
+	--mbc-rates-on-accent: var(--wp--custom--rate-management--on-accent, #FFFFFF);
+	--mbc-rates-text: var(--wp--custom--rate-management--text, #404040);
+	--mbc-rates-muted: var(--wp--custom--rate-management--muted, #6D6D6D);
+	--mbc-rates-line: var(--wp--custom--rate-management--line, #E4E3E3);
+	--mbc-rates-rule: var(--wp--custom--rate-management--rule, #D9D9D9);
+	--mbc-rates-stripe: var(--wp--custom--rate-management--stripe, #F8F8F8);
+	--mbc-rates-highlight: var(--wp--custom--rate-management--highlight, #F0F0F0);
+}

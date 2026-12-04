@@ -427,13 +427,13 @@ class MBC_Product_Meta {
 
 		$user           = wp_get_current_user();
 		$user_email     = $user && $user->exists() ? $user->user_email : 'Unknown';
-		$dt             = new DateTime( 'now', new DateTimeZone( 'America/Chicago' ) );
+		$dt             = new DateTime( 'now', mbc_get_timezone() );
 		$date_formatted = $dt->format( 'F j, Y' );
 		$time_formatted = $dt->format( 'g:i a' );
-		$product_title  = html_entity_decode( get_the_title( $post_id ), ENT_QUOTES | ENT_HTML5 );
+		$product_title  = mbc_product_title_text( get_the_title( $post_id ) );
 		$message        = "Change Notification\n\n";
 		$message       .= "Product: {$product_title}\n";
-		$message       .= "Date Modified: {$date_formatted} at {$time_formatted} (Central Time)\n";
+		$message       .= "Date Modified: {$date_formatted} at {$time_formatted} ({$dt->format( 'T' )})\n";
 		$message       .= "Updated by: {$user_email}\n\n";
 		$message       .= "Rates:\n";
 		$message       .= implode( "\n", $lines ) . "\n";
@@ -558,6 +558,8 @@ class MBC_Product_Meta {
 			$to_emails  = isset( $_POST['mbc_to_emails'] ) ? sanitize_text_field( wp_unslash( $_POST['mbc_to_emails'] ) ) : '';
 			update_option( 'mbc_from_email', $from_email );
 			update_option( 'mbc_to_emails', $to_emails );
+			$timezone = isset( $_POST['mbc_timezone'] ) ? sanitize_text_field( wp_unslash( $_POST['mbc_timezone'] ) ) : '';
+			update_option( 'mbc_timezone', mbc_sanitize_timezone( $timezone ) );
 			echo '<div class="updated"><p>Email notification settings saved.</p></div>';
 		}
 	}
@@ -590,6 +592,7 @@ class MBC_Product_Meta {
 				'to_emails'          => get_option( 'mbc_to_emails', 'sstruemph@matchboxdesigngroup.com' ),
 				'mailgun_active'     => $mailgun_active,
 				'mailgun_from_email' => $mailgun_from_email,
+				'timezone'           => mbc_get_timezone()->getName(),
 			);
 		}
 
@@ -703,6 +706,18 @@ class MBC_Product_Meta {
 							</p>
 						</div>
 					</div>
+
+					<div class="mbc-settings-panel__field">
+						<label for="mbc_timezone" class="mbc-settings-panel__label">Time Zone</label>
+						<div class="mbc-settings-panel__input">
+							<select id="mbc_timezone" name="mbc_timezone" class="mbc-settings-panel__input-field">
+								<?php echo wp_timezone_choice( $settings['timezone'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Core markup, values escaped by core. ?>
+							</select>
+							<p class="mbc-settings-panel__description">
+								Used for the date and time in notification emails and on the Rates page.
+							</p>
+						</div>
+					</div>
 				</div>
 			</div>
 
@@ -719,7 +734,7 @@ class MBC_Product_Meta {
 							<li>Generate a detailed change report including:
 								<ul class="mbc-settings-panel__list">
 									<li>Product name and type</li>
-									<li>Date and time of change (Central Time)</li>
+									<li>Date and time of change (in the time zone set above)</li>
 									<li>User who made the change</li>
 									<li>Before and after values for each changed rate</li>
 								</ul>

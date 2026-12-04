@@ -44,8 +44,15 @@ function mbc_acf_check_flatten( $data, $prefix = '' ) {
 	return $flat;
 }
 
-// Read the database, not local JSON.
+// Read the database, not local JSON. ACF caches what it loaded on init
+// (the JSON versions), so empty those caches first.
 acf_disable_filter( 'local' );
+foreach ( array( 'field-groups', 'fields', 'post-types', 'taxonomies' ) as $mbc_store_name ) {
+	$mbc_store = function_exists( 'acf_get_store' ) ? acf_get_store( $mbc_store_name ) : null;
+	if ( $mbc_store ) {
+		$mbc_store->reset();
+	}
+}
 
 $ignore = array( 'modified', 'ID', 'local', 'local_file', 'import_source', 'import_date' );
 $failed = 0;

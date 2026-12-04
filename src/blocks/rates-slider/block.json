@@ -34,6 +34,18 @@
     "selectedItems": {
       "type": "array",
       "default": []
+    },
+    "linkUrl": {
+      "type": "string",
+      "default": "/personal-banking/personal-cds/#personal-cd-rates"
+    },
+    "sortOrder": {
+      "type": "string",
+      "enum": [
+        "title-number",
+        "menu-order"
+      ],
+      "default": "title-number"
     }
   }
 }
