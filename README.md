@@ -95,18 +95,18 @@ The plugin includes a dedicated rates management system with email notifications
 
 ## Release flow
 
-This plugin is shared by more than one site. Each site pulls it in as a git submodule at `wp-content/plugins/mbc-product-table`. Keep that folder name: changing it changes the plugin basename and deactivates the plugin.
+This plugin is shared by more than one site. Each site pulls it in as a git submodule at `wp-content/plugins/mbc-rate-management`. Keep that folder name: changing it changes the plugin basename and deactivates the plugin (see [Upgrading from mbc-product-table](#upgrading-from-mbc-product-table) for the one-time rename).
 
 1. Make changes here, by pull request against `main`.
 2. After merging, tag the release `vX.Y.Z` (semver) and push the tag.
 3. In each site's repo, bump the submodule pointer to the new tag and open a PR there:
 
    ```bash
-   cd wp-content/plugins/mbc-product-table
+   cd wp-content/plugins/mbc-rate-management
    git fetch --tags
    git checkout vX.Y.Z
    cd -
-   git add wp-content/plugins/mbc-product-table
+   git add wp-content/plugins/mbc-rate-management
    git commit -m "Bump rate management plugin to vX.Y.Z"
    ```
 
