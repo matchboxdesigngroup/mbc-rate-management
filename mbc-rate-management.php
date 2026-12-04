@@ -1,7 +1,7 @@
 <?php // phpcs:disable WordPress.Files.FileName.InvalidClassFileName
 /**
  * Plugin Name: MBC - Rate Management
- * Description: Products, rates and the blocks that display them: Product Table and Rates Slider.
+ * Description: Products, rates and the blocks that display them: Product Table, Product Card and Rates Slider.
  * Version: 1.0.0
  * Author: Matchbox Design Group
  * Author URI: https://matchboxdesigngroup.com
@@ -84,6 +84,7 @@ class MBC_Product_Table {
 		// Include the render callbacks.
 		require_once __DIR__ . '/src/blocks/product-table/render.php';
 		require_once __DIR__ . '/src/blocks/rates-slider/render.php';
+		require_once __DIR__ . '/src/blocks/product-card/render.php';
 
 		// Register product table block.
 		$product_table_json = __DIR__ . '/build/blocks/product-table/block.json';
@@ -92,6 +93,17 @@ class MBC_Product_Table {
 				__DIR__ . '/build/blocks/product-table',
 				array(
 					'render_callback' => 'mbc_render_product_tables_block',
+				)
+			);
+		}
+
+		// Register product card block.
+		$product_card_json = __DIR__ . '/build/blocks/product-card/block.json';
+		if ( file_exists( $product_card_json ) ) {
+			register_block_type(
+				__DIR__ . '/build/blocks/product-card',
+				array(
+					'render_callback' => 'mbc_render_product_card_block',
 				)
 			);
 		}

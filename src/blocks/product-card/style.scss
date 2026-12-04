@@ -1,0 +1,282 @@
+// Product Card block.
+//
+// Same design language as the Product Table: Standard is a bordered white
+// card with a filled button, Minimal uses rules and a text link.
+.mbc-pc {
+	// Colours: replaced by the shared rate-management colour mixin.
+	--mbc-rates-primary: var(--wp--preset--color--med-blue, #074188);
+	--mbc-rates-heading: var(--wp--preset--color--dark-blue, #022C5F);
+	--mbc-rates-accent: var(--wp--preset--color--mbc-red, #E01526);
+	--mbc-rates-accent-dark: var(--wp--preset--color--burgundy, #892432);
+	--mbc-rates-on-accent: #FFFFFF;
+	--mbc-rates-text: var(--wp--preset--color--neutral-80, #404040);
+	--mbc-rates-muted: var(--wp--preset--color--neutral-70, #6D6D6D);
+	--mbc-rates-line: var(--wp--preset--color--neutral-25, #E4E3E3);
+	--mbc-rates-rule: var(--wp--preset--color--neutral-50, #D9D9D9);
+	--mbc-rates-highlight: var(--wp--preset--color--lt-blue-10, #EAF9FF);
+
+	display: flex;
+	flex-direction: column;
+	gap: 1.25rem;
+	color: var(--mbc-rates-text);
+	font-family: inherit;
+	font-variant-numeric: tabular-nums;
+
+	*,
+	*::before,
+	*::after {
+		box-sizing: border-box;
+	}
+
+	a:focus-visible {
+		outline: 2px solid var(--mbc-rates-primary);
+		outline-offset: 2px;
+	}
+}
+
+.mbc-pc__sr-only {
+	position: absolute !important;
+	width: 1px;
+	height: 1px;
+	padding: 0;
+	margin: -1px;
+	overflow: hidden;
+	clip: rect(0, 0, 0, 0);
+	white-space: nowrap;
+	border: 0;
+}
+
+.mbc-pc--notice {
+	display: block;
+}
+
+.mbc-pc__notice {
+	margin: 0;
+	padding: 1.5rem;
+	border: 1px dashed var(--mbc-rates-rule);
+	border-radius: 8px;
+	text-align: center;
+}
+
+.mbc-pc__title {
+	margin: 0;
+	color: var(--mbc-rates-heading);
+	font-family: inherit;
+	font-size: 1.25rem;
+	font-weight: 700;
+	line-height: 1.3;
+}
+
+.mbc-pc__editor-note {
+	margin: -0.75rem 0 0;
+	color: var(--mbc-rates-accent-dark);
+	font-size: 0.8125rem;
+	font-style: italic;
+	font-weight: 500;
+}
+
+.mbc-pc__values {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 8.5rem), 1fr));
+	gap: 1rem 1.5rem;
+	margin: 0;
+	font-size: 0.9375rem;
+	line-height: 1.35;
+
+	> div {
+		margin: 0;
+	}
+
+	dt {
+		color: var(--mbc-rates-muted);
+		font-size: 0.875rem;
+		font-weight: 400;
+	}
+
+	dd {
+		margin: 4px 0 0;
+		color: var(--mbc-rates-text);
+		font-size: 1.0625rem;
+		font-weight: 600;
+	}
+}
+
+.mbc-pc__tiers {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+
+	> li {
+		margin: 0;
+		padding: 1rem 0;
+		border-top: 1px solid var(--mbc-rates-line);
+
+		&:first-child {
+			padding-top: 0;
+			border-top: 0;
+		}
+
+		&:last-child {
+			padding-bottom: 0;
+		}
+	}
+}
+
+// A shared list above the tiers gets a rule between them.
+.mbc-pc__values + .mbc-pc__tiers {
+	padding-top: 1rem;
+	border-top: 1px solid var(--mbc-rates-line);
+}
+
+.mbc-pc__fn-ref {
+	margin-left: 1px;
+	font-size: 0.7em;
+	line-height: 0;
+
+	a {
+		color: inherit;
+		text-decoration: underline;
+		text-underline-offset: 2px;
+	}
+}
+
+.mbc-pc__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75rem;
+}
+
+.mbc-pc__chevron {
+	flex: none;
+}
+
+// Footnotes.
+.mbc-pc__footnotes {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	font-size: 0.8125rem;
+	line-height: 1.6;
+	color: var(--mbc-rates-text);
+
+	li {
+		display: flex;
+		gap: 0.375rem;
+		margin: 0;
+
+		&:target {
+			background: var(--mbc-rates-highlight);
+		}
+
+		&:focus {
+			outline: none;
+		}
+	}
+}
+
+.mbc-pc__footnote-marker {
+	flex: none;
+	min-width: 0.75em;
+	font-weight: 700;
+}
+
+// Editor preview: product hidden on the site.
+.mbc-pc--hidden {
+	.mbc-pc__title,
+	.mbc-pc__values,
+	.mbc-pc__tiers,
+	.mbc-pc__actions {
+		opacity: 0.45;
+	}
+}
+
+// Standard (bordered card, filled button).
+.mbc-pc--standard {
+	padding: 1.5rem;
+	border: 1px solid var(--mbc-rates-line);
+	border-radius: 16px;
+	background: #FFFFFF;
+
+	.mbc-pc__footnotes {
+		padding-top: 1rem;
+		border-top: 1px solid var(--mbc-rates-line);
+	}
+}
+
+// Doubled class beats the theme's `:root :where(.wp-element-button)`.
+.mbc-pc--standard .mbc-pc__button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 44px;
+	min-height: 44px;
+	padding: 0 1.5rem;
+	border: 0;
+	border-radius: 8px;
+	background: var(--mbc-rates-accent);
+	color: var(--mbc-rates-on-accent);
+	font-size: 1rem;
+	font-weight: 600;
+	line-height: 1.2;
+	text-decoration: none;
+	transition: background-color 0.2s ease;
+
+	&:hover,
+	&:focus {
+		background: var(--mbc-rates-accent-dark);
+		color: var(--mbc-rates-on-accent);
+	}
+
+	&:focus-visible {
+		outline-color: var(--mbc-rates-heading);
+	}
+}
+
+// Minimal (rules, uppercase labels, text link).
+.mbc-pc--minimal {
+	gap: 1rem;
+	padding-top: 1rem;
+	border-top: 2px solid var(--mbc-rates-primary);
+
+	.mbc-pc__values {
+		dt {
+			font-size: 0.6875rem;
+			font-weight: 600;
+			letter-spacing: 0.06em;
+			text-transform: uppercase;
+		}
+
+		dd {
+			color: var(--mbc-rates-primary);
+		}
+	}
+
+	.mbc-pc__tiers > li,
+	.mbc-pc__values + .mbc-pc__tiers {
+		border-color: var(--mbc-rates-rule);
+	}
+
+	.mbc-pc__actions {
+		padding-bottom: 0.25rem;
+		border-bottom: 1px solid var(--mbc-rates-rule);
+	}
+
+	.mbc-pc__button {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		min-height: 44px;
+		color: var(--mbc-rates-accent);
+		font-size: 1.0625rem;
+		font-weight: 700;
+		text-decoration: none;
+
+		&:hover,
+		&:focus {
+			color: var(--mbc-rates-accent-dark);
+			text-decoration: underline;
+			text-underline-offset: 3px;
+		}
+	}
+}
+

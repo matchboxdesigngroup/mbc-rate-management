@@ -1,6 +1,6 @@
 # MBC Rate Management
 
-A WordPress plugin for managing bank products and their rates, with blocks to display them: Product Table and Rates Slider.
+A WordPress plugin for managing bank products and their rates, with blocks to display them: Product Table, Product Card and Rates Slider.
 
 The plugin folder and slug are `mbc-rate-management` (main file `mbc-rate-management.php`). It was called `mbc-product-table` before 1.1.0; see [Upgrading from mbc-product-table](#upgrading-from-mbc-product-table).
 
@@ -63,7 +63,7 @@ The plugin registers two custom post types, the Product Types taxonomy and their
 
 ### Available Blocks
 
-The plugin provides two blocks:
+The plugin provides three blocks:
 
 1. **Product Tables Block**
    - Choose a Product Type
@@ -72,7 +72,15 @@ The plugin provides two blocks:
      - Alternative layout
    - Sort products by the number in their title (3 Month, 6 Month, ...) or by menu order (the **Order** box on the product screen)
 
-2. **Rates Slider Block**
+2. **Product Card Block**
+   - Choose one product (search by name)
+   - Shows the visible columns of the product's type, in the type's order, as a label/value list, then the type's buttons and the column footnotes
+   - Values that are the same in every balance tier show once; the rest are listed per tier
+   - Styles: Standard (bordered card, filled button) or Minimal (rules and a text link)
+   - Optional product name heading (turn it off inside an accordion that already names the product) with a choice of level
+   - Hidden on the site when the product is unpublished or missing a value in its first row, the same rule as the table; the editor preview shows it dimmed with the reason
+
+3. **Rates Slider Block**
    - Displays selected CD rates in a slider format
    - Automatically updates with current rates
    - Includes footnote markers and APY information

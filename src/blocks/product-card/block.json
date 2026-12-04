@@ -1,0 +1,40 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 2,
+  "name": "matchbox/product-card",
+  "version": "1.0.0",
+  "title": "Product Card",
+  "category": "text",
+  "icon": "id-alt",
+  "description": "Display one product's rates and details as a card.",
+  "keywords": ["rate", "account", "product"],
+  "supports": {
+    "html": false,
+    "align": false,
+    "multiple": true,
+    "anchor": true
+  },
+  "textdomain": "mbc-rate-management",
+  "editorScript": "file:./index.js",
+  "style": "file:./style-index.css",
+  "render": "file:./render.php",
+  "attributes": {
+    "productId": {
+      "type": "number",
+      "default": 0
+    },
+    "cardStyle": {
+      "type": "string",
+      "enum": ["standard", "minimal"],
+      "default": "standard"
+    },
+    "showTitle": {
+      "type": "boolean",
+      "default": true
+    },
+    "headingLevel": {
+      "type": "number",
+      "default": 3
+    }
+  }
+}
