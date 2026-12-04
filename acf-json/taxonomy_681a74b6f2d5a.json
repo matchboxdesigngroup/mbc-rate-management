@@ -1,0 +1,73 @@
+{
+    "key": "taxonomy_681a74b6f2d5a",
+    "title": "Product Types",
+    "menu_order": 0,
+    "active": true,
+    "taxonomy": "product-type",
+    "object_type": [
+        "product"
+    ],
+    "advanced_configuration": 1,
+    "import_source": "",
+    "import_date": "",
+    "labels": {
+        "name": "Product Types",
+        "singular_name": "Product Type",
+        "menu_name": "Product Types",
+        "all_items": "All Product Types",
+        "edit_item": "Edit Product Type",
+        "view_item": "View Product Type",
+        "update_item": "Update Product Type",
+        "add_new_item": "Add New Product Type",
+        "new_item_name": "New Product Type Name",
+        "search_items": "Search Product Types",
+        "popular_items": "Popular Product Types",
+        "separate_items_with_commas": "Separate product types with commas",
+        "add_or_remove_items": "Add or remove product types",
+        "choose_from_most_used": "Choose from the most used product types",
+        "most_used": "",
+        "not_found": "No product types found",
+        "no_terms": "No product types",
+        "name_field_description": "",
+        "slug_field_description": "",
+        "desc_field_description": "",
+        "items_list_navigation": "Product Types list navigation",
+        "items_list": "Product Types list",
+        "back_to_items": "← Go to product types",
+        "item_link": "Product Type Link",
+        "item_link_description": "A link to a product type"
+    },
+    "description": "",
+    "capabilities": {
+        "manage_terms": "manage_categories",
+        "edit_terms": "manage_categories",
+        "delete_terms": "manage_categories",
+        "assign_terms": "edit_posts"
+    },
+    "public": 1,
+    "publicly_queryable": 0,
+    "hierarchical": 0,
+    "show_ui": 1,
+    "show_in_menu": 1,
+    "show_in_nav_menus": 1,
+    "show_in_rest": 1,
+    "rest_base": "",
+    "rest_namespace": "wp\/v2",
+    "rest_controller_class": "WP_REST_Terms_Controller",
+    "show_tagcloud": 0,
+    "show_in_quick_edit": 1,
+    "show_admin_column": 1,
+    "rewrite": {
+        "permalink_rewrite": "no_permalink"
+    },
+    "query_var": "taxonomy_key",
+    "query_var_name": "",
+    "default_term": {
+        "default_term_enabled": "0"
+    },
+    "sort": 0,
+    "meta_box": "disabled",
+    "meta_box_cb": "",
+    "meta_box_sanitize_cb": "",
+    "modified": 1748981856
+}

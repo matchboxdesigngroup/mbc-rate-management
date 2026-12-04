@@ -23,6 +23,7 @@ define( 'MBC_PRODUCT_TABLE_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'MBC_PRODUCT_TABLE_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 
 // Include required files.
+require_once MBC_PRODUCT_TABLE_PLUGIN_DIR . 'includes/acf.php';
 require_once MBC_PRODUCT_TABLE_PLUGIN_DIR . 'includes/columns.php';
 require_once MBC_PRODUCT_TABLE_PLUGIN_DIR . 'includes/attribute-footnote.php';
 require_once MBC_PRODUCT_TABLE_PLUGIN_DIR . 'includes/incomplete-products.php';
