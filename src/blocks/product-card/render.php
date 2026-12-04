@@ -123,7 +123,7 @@ function mbc_render_product_card_block( $attributes ) {
 	?>
 	<div <?php echo $wrapper_attributes; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped by get_block_wrapper_attributes(). ?>>
 		<?php if ( $show_title ) : ?>
-			<<?php echo esc_attr( $heading ); ?> class="mbc-pc__title"><?php echo esc_html( $item['title'] ); ?></<?php echo esc_attr( $heading ); ?>>
+			<<?php echo esc_attr( $heading ); ?> class="mbc-pc__title"><?php echo mbc_product_title_html( $item['title'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in mbc_product_title_html(). ?></<?php echo esc_attr( $heading ); ?>>
 		<?php endif; ?>
 
 		<?php foreach ( $notes as $note ) : ?>
@@ -164,7 +164,7 @@ function mbc_render_product_card_block( $attributes ) {
 				<?php foreach ( $footnotes as $footnote ) : ?>
 					<li id="<?php echo esc_attr( $footnote['id'] ); ?>" tabindex="-1">
 						<span class="mbc-pc__footnote-marker"><?php echo esc_html( $footnote['marker'] ); ?></span>
-						<span class="mbc-pc__footnote-text"><?php echo wp_kses( $footnote['text'], mbc_footnote_allowed_html() ); ?></span>
+						<span class="mbc-pc__footnote-text"><?php echo mbc_footnote_html( $footnote['text'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped by wp_kses() in mbc_footnote_html(). ?></span>
 					</li>
 				<?php endforeach; ?>
 			</ul>
@@ -270,7 +270,7 @@ function mbc_product_card_label( $column, $footnotes ) {
 function mbc_product_card_button( $link, $item, $style ) {
 	echo '<a class="mbc-pc__button' . ( 'standard' === $style ? ' wp-element-button' : '' ) . '" ';
 	/* translators: 1: button text, 2: product name. */
-	mbc_product_table_link_attributes( $link, sprintf( __( '%1$s for the %2$s', 'mbc-rate-management' ), $link['text'], $item['title'] ) );
+	mbc_product_table_link_attributes( $link, sprintf( __( '%1$s for the %2$s', 'mbc-rate-management' ), $link['text'], mbc_product_title_text( $item['title'] ) ) );
 	echo '>' . esc_html( $link['text'] );
 	if ( 'minimal' === $style ) {
 		echo '<svg class="mbc-pc__chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg>';

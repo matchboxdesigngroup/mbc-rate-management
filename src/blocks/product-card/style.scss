@@ -1,19 +1,11 @@
+@use "../shared/colors" as *;
+
 // Product Card block.
 //
 // Same design language as the Product Table: Standard is a bordered white
 // card with a filled button, Minimal uses rules and a text link.
 .mbc-pc {
-	// Colours: replaced by the shared rate-management colour mixin.
-	--mbc-rates-primary: var(--wp--preset--color--med-blue, #074188);
-	--mbc-rates-heading: var(--wp--preset--color--dark-blue, #022C5F);
-	--mbc-rates-accent: var(--wp--preset--color--mbc-red, #E01526);
-	--mbc-rates-accent-dark: var(--wp--preset--color--burgundy, #892432);
-	--mbc-rates-on-accent: #FFFFFF;
-	--mbc-rates-text: var(--wp--preset--color--neutral-80, #404040);
-	--mbc-rates-muted: var(--wp--preset--color--neutral-70, #6D6D6D);
-	--mbc-rates-line: var(--wp--preset--color--neutral-25, #E4E3E3);
-	--mbc-rates-rule: var(--wp--preset--color--neutral-50, #D9D9D9);
-	--mbc-rates-highlight: var(--wp--preset--color--lt-blue-10, #EAF9FF);
+	@include mbc-rates-colors;
 
 	display: flex;
 	flex-direction: column;
