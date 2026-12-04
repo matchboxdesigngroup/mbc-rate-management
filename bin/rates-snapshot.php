@@ -213,19 +213,24 @@ class MBC_Rates_Snapshot {
 	private function render( $post ) {
 		global $wp_query;
 
-		$previous_post = isset( $GLOBALS['post'] ) ? $GLOBALS['post'] : null;
+		$previous_post       = isset( $GLOBALS['post'] ) ? $GLOBALS['post'] : null;
+		$previous_query_post = $wp_query->post;
 
 		// phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Rendering as the post's own page.
 		$GLOBALS['post'] = $post;
 		setup_postdata( $post );
+		$wp_query->post              = $post;
 		$wp_query->queried_object    = $post;
 		$wp_query->queried_object_id = $post->ID;
 
 		$html = apply_filters( 'the_content', $post->post_content ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Core hook.
 
+		// Blocks that run their own loop call wp_reset_postdata(), which resets to $wp_query->post.
+		$wp_query->post = $post;
+		wp_reset_postdata();
+		$wp_query->post = $previous_query_post;
 		// phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Restoring.
 		$GLOBALS['post'] = $previous_post;
-		wp_reset_postdata();
 
 		return $html;
 	}

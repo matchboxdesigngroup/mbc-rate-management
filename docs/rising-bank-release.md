@@ -4,6 +4,11 @@ Runbook for [#7](https://github.com/matchboxdesigngroup/mbc-rate-management/issu
 
 What changes for visitors: nothing in the content. The Rates page and the single account pages show the same products, values, order, footnotes and links, in the plugin's table and card markup. What changes for the bank: rates are edited on the **Rates** page (WP admin), by users with the **Rates Editor** role, and every published change sends one digest email.
 
+## Before you start
+
+- The plugin release tag includes the Product card block (`matchbox/product-card`, issue #4); the block swap uses it.
+- The Rising Bank release branch adds this plugin as a submodule at `wp-content/plugins/mbc-rate-management` and has the theme's `wp rb-rates` commands (issues #5 and #6).
+
 ## Commands
 
 All commands run from the WordPress root of the environment. The migration and block swap are Rising Bank theme commands (`wp-content/themes/kindling/inc/cli/` in rising-bank-mbc-2024, loaded only under WP-CLI). The snapshot ships with this plugin as [`bin/rates-snapshot.php`](../bin/rates-snapshot.php). To keep the commands below short:
@@ -35,9 +40,11 @@ Expected differences:
 
 - The `blocks:` line of each section (`kindling/...` before, `matchbox/...` after).
 - Footnote markers in the after table header and the footnote list wording, if the migrated footnote text was reworded from the category description.
-- The empty last header cell (the plugin's button column) and rows marked `(hidden)`: a product the plugin hides as incomplete. A `(hidden)` row is a bug in the migrated data unless that account was empty before.
+- The empty last header cell (the plugin's button column).
 
-Anything else (a value, a row's position, a missing footnote, a link URL or its new-tab behaviour) is a blocker. Fix the migration and run it again, then run `swap-blocks` and `snapshot` again: both are safe to re-run.
+A row or card that is missing after the swap usually means the migrated product is incomplete: the plugin leaves incomplete products out of the front end. Check the product in the admin.
+
+Anything else (a value, a row's position, a missing footnote, a link URL or its new-tab behaviour) is a blocker. On local or staging, fix the migration and run it again, then run `swap-blocks` and the snapshot again: both are safe to re-run. On production, roll back straight away (below) and fix it on staging first.
 
 ## 1. Local
 
@@ -79,7 +86,7 @@ Needs Andrew's go-ahead, at the agreed time. Expect about 30 minutes.
 4. **Snapshot:** `wp eval-file $SNAP > rates-prod-before.txt`.
 5. **Migrate:** `wp rb-rates migrate-accounts --dry-run`, compare its report with staging's, then `wp rb-rates migrate-accounts`.
 6. **Swap:** `wp rb-rates swap-blocks --dry-run`, then `wp rb-rates swap-blocks`.
-7. **Purge caches** (host page cache and any CDN), then compare: `wp eval-file $SNAP > rates-prod-after.txt` and `diff -u rates-prod-before.txt rates-prod-after.txt`. Only the expected differences. Look at the Rates page and one single account page, logged out.
+7. **Purge caches** (host page cache and any CDN), then compare: `wp eval-file $SNAP > rates-prod-after.txt` and `diff -u rates-prod-before.txt rates-prod-after.txt`. Only the expected differences; anything else, roll back now. Look at the Rates page and one single account page, logged out.
 8. **Email settings:**
 
    ```bash
@@ -98,13 +105,12 @@ Needs Andrew's go-ahead, at the agreed time. Expect about 30 minutes.
 
 ## Rollback
 
-Account posts are never changed, so the old blocks can show the old data again at any time.
+Account posts are never changed by the migration, so the old blocks can show the old data again. But once the bank has changed rates on the Rates page, the products are the only copy of those rates: the account posts and the pre-release backup both have the old ones. So first carry any new rates back.
 
+0. While the plugin is still active: `wp db export rates-prod-rollback.sql`. Then list every rate changed since the release (the Rates page, or the digest emails) and enter each one on the matching `accounts` post.
 1. `wp rb-rates swap-blocks --undo`. If it skips a post because someone edited it since the swap, look at that post first; add `--force` only if the edit can be lost.
 2. `wp plugin deactivate mbc-rate-management`.
-3. Purge caches, and check with `wp eval-file $SNAP` that the pages match the before snapshot.
-4. Optional, to clean up: reactivate the plugin, run `wp rb-rates migrate-accounts --undo`, deactivate again.
+3. Purge caches, and check with `wp eval-file $SNAP` that the pages match the before snapshot, apart from the rates re-entered in step 0.
+4. Optional, to clean up, and only after step 0: reactivate the plugin, run `wp rb-rates migrate-accounts --undo`, deactivate again. This permanently deletes the products and their rates.
 
-Restoring the database backup is the last resort: it also throws away everything else saved since the backup, such as form entries and edits to other pages.
-
-Rate changes made on the Rates page after the release are not copied back to the accounts posts. If rolling back after rates have changed, re-enter those rates on the account posts.
+Restoring the database backup is the last resort: it also throws away everything else saved since the backup, such as form entries, edits to other pages and rate changes.
