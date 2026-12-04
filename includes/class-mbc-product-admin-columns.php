@@ -136,7 +136,7 @@ class MBC_Product_Admin_Columns {
 		foreach ( $columns as $key => $value ) {
 			$new_columns[ $key ] = $value;
 			if ( 'title' === $key ) {
-				$new_columns['mbc_data_type'] = __( 'Data Type', 'mbc-product-table' );
+				$new_columns['mbc_data_type'] = __( 'Data Type', 'mbc-rate-management' );
 			}
 		}
 
@@ -155,10 +155,10 @@ class MBC_Product_Admin_Columns {
 		}
 
 		$names = array(
-			'text'     => __( 'Text', 'mbc-product-table' ),
-			'percent'  => __( 'Percent', 'mbc-product-table' ),
-			'currency' => __( 'Currency', 'mbc-product-table' ),
-			'button'   => __( 'Button', 'mbc-product-table' ),
+			'text'     => __( 'Text', 'mbc-rate-management' ),
+			'percent'  => __( 'Percent', 'mbc-rate-management' ),
+			'currency' => __( 'Currency', 'mbc-rate-management' ),
+			'button'   => __( 'Button', 'mbc-rate-management' ),
 		);
 
 		echo esc_html( $names[ mbc_get_attribute_data_type( $post_id ) ] );
@@ -172,7 +172,7 @@ class MBC_Product_Admin_Columns {
 	 */
 	public function replace_date_column( $columns ) {
 		if ( isset( $columns['date'] ) ) {
-			$columns['date'] = __( 'Last Modified', 'mbc-product-table' );
+			$columns['date'] = __( 'Last Modified', 'mbc-rate-management' );
 		}
 		return $columns;
 	}
@@ -203,7 +203,7 @@ class MBC_Product_Admin_Columns {
 		$selected = isset( $_GET['product-type'] ) ? sanitize_text_field( wp_unslash( $_GET['product-type'] ) ) : '';
 
 		echo '<select name="product-type" id="product-type-filter">';
-		echo '<option value="">' . esc_html__( 'All Product Types', 'mbc-product-table' ) . '</option>';
+		echo '<option value="">' . esc_html__( 'All Product Types', 'mbc-rate-management' ) . '</option>';
 
 		foreach ( $product_types as $type ) {
 			$count = $type->count;
@@ -361,8 +361,8 @@ class MBC_Product_Admin_Columns {
 			// Add Product Attributes as a submenu under Products.
 			add_submenu_page(
 				'edit.php?post_type=product',
-				__( 'Product Attributes', 'mbc-product-table' ),
-				__( 'Product Attributes', 'mbc-product-table' ),
+				__( 'Product Attributes', 'mbc-rate-management' ),
+				__( 'Product Attributes', 'mbc-rate-management' ),
 				'edit_posts',
 				'edit.php?post_type=product-attribute'
 			);

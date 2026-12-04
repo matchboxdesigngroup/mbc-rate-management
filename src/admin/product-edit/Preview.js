@@ -57,7 +57,7 @@ export default function Preview({ type, title, rows, missing }) {
   const values = columns.filter((column) => column.data_type !== 'button');
   const buttons = columns.filter((column) => column.data_type === 'button');
   const ordered = [...values, ...buttons];
-  const name = title.trim() || __('(no name)', 'mbc-product-table');
+  const name = title.trim() || __('(no name)', 'mbc-rate-management');
   const hidden = missing.length > 0;
 
   // What's missing is already in the notice above the fields.
@@ -95,7 +95,7 @@ export default function Preview({ type, title, rows, missing }) {
       <p className="mbc-muted">
         {__(
           'Updates as you type. Shows the table as it appears on wide screens and as a card on phones.',
-          'mbc-product-table',
+          'mbc-rate-management',
         )}
       </p>
       <div className="mbc-pt mbc-pt--standard" aria-hidden="true">
@@ -180,7 +180,7 @@ export default function Preview({ type, title, rows, missing }) {
       <p className="mbc-sr-only">
         {__(
           'The preview is hidden from screen readers. The fields above hold the same values.',
-          'mbc-product-table',
+          'mbc-rate-management',
         )}
       </p>
     </div>

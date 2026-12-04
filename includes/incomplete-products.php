@@ -86,7 +86,7 @@ function mbc_get_product_missing_columns( $product_id, $rows = null ) {
 function mbc_get_hidden_product_message( $missing ) {
 	return sprintf(
 		/* translators: %s: comma-separated column names. */
-		__( 'Fill out all rates to show on site: %s.', 'mbc-product-table' ),
+		__( 'Fill out all rates to show on site: %s.', 'mbc-rate-management' ),
 		implode( ', ', $missing )
 	);
 }

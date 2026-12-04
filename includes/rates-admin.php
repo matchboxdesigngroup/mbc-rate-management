@@ -44,21 +44,21 @@ function mbc_get_rate_email_status() {
 
 	$missing = array();
 	if ( '' === $to ) {
-		$missing[] = __( 'notification recipients', 'mbc-product-table' );
+		$missing[] = __( 'notification recipients', 'mbc-rate-management' );
 	}
 	if ( '' === trim( (string) $from ) ) {
-		$missing[] = __( 'a From address', 'mbc-product-table' );
+		$missing[] = __( 'a From address', 'mbc-rate-management' );
 	}
 
 	$message = '';
 	if ( $missing && current_user_can( 'manage_options' ) ) {
 		$message = sprintf(
 			/* translators: %s: missing settings, e.g. "notification recipients and a From address". */
-			__( 'Rate change emails are off: add %s in Products › Settings › Email Notifications.', 'mbc-product-table' ),
-			implode( __( ' and ', 'mbc-product-table' ), $missing )
+			__( 'Rate change emails are off: add %s in Products › Settings › Email Notifications.', 'mbc-rate-management' ),
+			implode( __( ' and ', 'mbc-rate-management' ), $missing )
 		);
 	} elseif ( $missing ) {
-		$message = __( 'Rate change emails are off, so nobody is notified when rates change. Ask an administrator to set them up.', 'mbc-product-table' );
+		$message = __( 'Rate change emails are off, so nobody is notified when rates change. Ask an administrator to set them up.', 'mbc-rate-management' );
 	}
 
 	return array(
@@ -341,7 +341,7 @@ function mbc_format_rate_value( $value, $format ) {
 	if ( 'percent' === $format ) {
 		$number = trim( rtrim( $value, '%' ) );
 		if ( ! preg_match( MBC_RATE_PATTERN, $number ) ) {
-			return new WP_Error( 'mbc_invalid_rate', __( 'Use a number, e.g. 4.15', 'mbc-product-table' ) );
+			return new WP_Error( 'mbc_invalid_rate', __( 'Use a number, e.g. 4.15', 'mbc-rate-management' ) );
 		}
 		return mbc_pad_decimals( $number ) . '%';
 	}
@@ -349,7 +349,7 @@ function mbc_format_rate_value( $value, $format ) {
 	if ( 'currency' === $format ) {
 		$number = trim( ltrim( $value, '$' ) );
 		if ( ! preg_match( '/^\d{1,3}(,?\d{3})*(\.\d{1,2})?$/', $number ) ) {
-			return new WP_Error( 'mbc_invalid_amount', __( 'Use an amount, e.g. 1,000', 'mbc-product-table' ) );
+			return new WP_Error( 'mbc_invalid_amount', __( 'Use an amount, e.g. 1,000', 'mbc-rate-management' ) );
 		}
 		return '$' . $number;
 	}
@@ -485,7 +485,7 @@ function mbc_rest_rates_permission() {
 		return true;
 	}
 
-	return new WP_Error( 'rest_forbidden', __( 'You are not allowed to manage rates.', 'mbc-product-table' ), array( 'status' => rest_authorization_required_code() ) );
+	return new WP_Error( 'rest_forbidden', __( 'You are not allowed to manage rates.', 'mbc-rate-management' ), array( 'status' => rest_authorization_required_code() ) );
 }
 
 /**
@@ -547,7 +547,7 @@ function mbc_rest_publish_rates( $request ) {
 
 		$post = get_post( $product_id );
 		if ( ! $post || 'product' !== $post->post_type || ! in_array( $post->post_status, mbc_rates_post_statuses(), true ) ) {
-			$fail( __( 'Product not found.', 'mbc-product-table' ) );
+			$fail( __( 'Product not found.', 'mbc-rate-management' ) );
 			continue;
 		}
 
@@ -562,13 +562,13 @@ function mbc_rest_publish_rates( $request ) {
 		$product = &$products[ $product_id ];
 
 		if ( ! isset( $product['columns'][ $attr_id ] ) ) {
-			$fail( __( 'This attribute is not a managed rate for this product.', 'mbc-product-table' ) );
+			$fail( __( 'This attribute is not a managed rate for this product.', 'mbc-rate-management' ) );
 			unset( $product );
 			continue;
 		}
 
 		if ( $row_index >= count( $product['meta']['rows'] ) ) {
-			$fail( __( 'This balance tier no longer exists.', 'mbc-product-table' ) );
+			$fail( __( 'This balance tier no longer exists.', 'mbc-rate-management' ) );
 			unset( $product );
 			continue;
 		}
@@ -579,7 +579,7 @@ function mbc_rest_publish_rates( $request ) {
 		// The tier's other values tell whether it's still the same tier, e.g.
 		// after a tier was removed on the product edit screen.
 		if ( isset( $change['tier'] ) && mbc_row_fingerprint( $product['meta']['rows'][ $row_index ], array_keys( $product['columns'] ) ) !== (string) $change['tier'] ) {
-			$fail( __( 'This product’s tiers changed since you loaded this page.', 'mbc-product-table' ), 'stale' );
+			$fail( __( 'This product’s tiers changed since you loaded this page.', 'mbc-rate-management' ), 'stale' );
 			unset( $product );
 			continue;
 		}
@@ -588,8 +588,8 @@ function mbc_rest_publish_rates( $request ) {
 			$fail(
 				sprintf(
 					/* translators: %s: current stored value. */
-					__( 'Changed by someone else since you loaded this page (now %s).', 'mbc-product-table' ),
-					'' !== $old ? $old : __( 'empty', 'mbc-product-table' )
+					__( 'Changed by someone else since you loaded this page (now %s).', 'mbc-rate-management' ),
+					'' !== $old ? $old : __( 'empty', 'mbc-rate-management' )
 				),
 				'stale'
 			);
@@ -619,7 +619,7 @@ function mbc_rest_publish_rates( $request ) {
 	if ( $errors ) {
 		return new WP_Error(
 			'mbc_invalid_rates',
-			__( 'Some rates could not be published. Nothing was saved.', 'mbc-product-table' ),
+			__( 'Some rates could not be published. Nothing was saved.', 'mbc-rate-management' ),
 			array(
 				'status' => 400,
 				'errors' => $errors,
@@ -726,6 +726,6 @@ function mbc_send_rate_digest( $digest ) {
 	return array(
 		'sent'       => (bool) $sent,
 		'recipients' => count( array_filter( array_map( 'trim', explode( ',', $status['to'] ) ) ) ),
-		'message'    => $sent ? '' : __( 'The summary email could not be sent. Check the site\'s email settings.', 'mbc-product-table' ),
+		'message'    => $sent ? '' : __( 'The summary email could not be sent. Check the site\'s email settings.', 'mbc-rate-management' ),
 	);
 }

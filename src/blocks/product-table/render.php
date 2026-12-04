@@ -23,12 +23,12 @@ function mbc_render_product_tables_block( $attributes ) {
 	$product_type_id = isset( $attributes['productType'] ) ? absint( $attributes['productType'] ) : 0;
 
 	if ( ! $product_type_id ) {
-		return mbc_product_table_notice( __( 'Please select a product type in the block settings.', 'mbc-product-table' ), $is_preview );
+		return mbc_product_table_notice( __( 'Please select a product type in the block settings.', 'mbc-rate-management' ), $is_preview );
 	}
 
 	$product_type = get_term( $product_type_id, 'product-type' );
 	if ( ! $product_type || is_wp_error( $product_type ) ) {
-		return mbc_product_table_notice( __( 'Invalid product type selected.', 'mbc-product-table' ), $is_preview );
+		return mbc_product_table_notice( __( 'Invalid product type selected.', 'mbc-rate-management' ), $is_preview );
 	}
 
 	$is_minimal = isset( $attributes['tableLayout'] ) && '2' === (string) $attributes['tableLayout'];
@@ -48,7 +48,7 @@ function mbc_render_product_tables_block( $attributes ) {
 	}
 
 	if ( ! $value_columns ) {
-		return mbc_product_table_notice( __( 'This product type has no visible columns.', 'mbc-product-table' ), $is_preview );
+		return mbc_product_table_notice( __( 'This product type has no visible columns.', 'mbc-rate-management' ), $is_preview );
 	}
 
 	// Standard puts buttons last. Minimal links the name with the first button instead.
@@ -58,7 +58,7 @@ function mbc_render_product_tables_block( $attributes ) {
 	$items = mbc_product_table_items( $product_type_id, $is_preview );
 
 	if ( ! $items ) {
-		return mbc_product_table_notice( __( 'No products found for this type.', 'mbc-product-table' ), $is_preview );
+		return mbc_product_table_notice( __( 'No products found for this type.', 'mbc-rate-management' ), $is_preview );
 	}
 
 	$uid = wp_unique_id( 'mbc-product-table-' );
@@ -104,7 +104,7 @@ function mbc_render_product_tables_block( $attributes ) {
 				<caption id="<?php echo esc_attr( $uid . '-caption' ); ?>" class="mbc-pt__sr-only">
 					<?php
 					/* translators: %s: product type name. */
-					echo esc_html( sprintf( __( '%s rates', 'mbc-product-table' ), $product_type->name ) );
+					echo esc_html( sprintf( __( '%s rates', 'mbc-rate-management' ), $product_type->name ) );
 					?>
 				</caption>
 				<thead>
@@ -112,7 +112,7 @@ function mbc_render_product_tables_block( $attributes ) {
 						<th scope="col" class="mbc-pt__col-name"><?php echo esc_html( $title_label ); ?></th>
 						<?php foreach ( $columns as $column ) : ?>
 							<?php if ( 'button' === $column['data_type'] ) : ?>
-								<th scope="col" class="mbc-pt__col-action"><span class="mbc-pt__sr-only"><?php esc_html_e( 'Action', 'mbc-product-table' ); ?></span></th>
+								<th scope="col" class="mbc-pt__col-action"><span class="mbc-pt__sr-only"><?php esc_html_e( 'Action', 'mbc-rate-management' ); ?></span></th>
 							<?php else : ?>
 								<th scope="col" class="<?php echo esc_attr( mbc_product_table_cell_class( $column ) ); ?>"><?php mbc_product_table_label( $column, $footnotes ); ?></th>
 							<?php endif; ?>
@@ -142,7 +142,7 @@ function mbc_render_product_tables_block( $attributes ) {
 			</table>
 		</div>
 
-		<ul class="mbc-pt__cards" role="list" aria-label="<?php echo esc_attr( sprintf( /* translators: %s: product type name. */ __( '%s rates', 'mbc-product-table' ), $product_type->name ) ); ?>">
+		<ul class="mbc-pt__cards" role="list" aria-label="<?php echo esc_attr( sprintf( /* translators: %s: product type name. */ __( '%s rates', 'mbc-rate-management' ), $product_type->name ) ); ?>">
 			<?php foreach ( $items as $item ) : ?>
 				<?php mbc_product_table_card( $item, $context ); ?>
 			<?php endforeach; ?>
@@ -329,7 +329,7 @@ function mbc_product_table_label( $column, $footnotes ) {
 		printf(
 			'<sup class="mbc-pt__fn-ref"><a href="#%1$s"><span class="mbc-pt__sr-only"> %2$s </span>%3$s</a></sup>',
 			esc_attr( $footnotes[ $column['id'] ]['id'] ),
-			esc_html__( 'Footnote', 'mbc-product-table' ),
+			esc_html__( 'Footnote', 'mbc-rate-management' ),
 			esc_html( $column['footnote_marker'] )
 		);
 	} elseif ( '' !== $column['footnote_marker'] ) {
@@ -341,7 +341,7 @@ function mbc_product_table_label( $column, $footnotes ) {
  * Output the visually hidden "opens in a new tab" note.
  */
 function mbc_product_table_new_tab_note() {
-	echo '<span class="mbc-pt__sr-only"> ' . esc_html__( '(opens in a new tab)', 'mbc-product-table' ) . '</span>';
+	echo '<span class="mbc-pt__sr-only"> ' . esc_html__( '(opens in a new tab)', 'mbc-rate-management' ) . '</span>';
 }
 
 /**
@@ -353,7 +353,7 @@ function mbc_product_table_new_tab_note() {
 function mbc_product_table_link_attributes( $link, $aria_label ) {
 	if ( $link['new_window'] ) {
 		/* translators: %s: link name. */
-		$aria_label = sprintf( __( '%s (opens in a new tab)', 'mbc-product-table' ), $aria_label );
+		$aria_label = sprintf( __( '%s (opens in a new tab)', 'mbc-rate-management' ), $aria_label );
 	}
 
 	printf( 'href="%s" aria-label="%s"', esc_url( $link['url'] ), esc_attr( $aria_label ) );
@@ -375,7 +375,7 @@ function mbc_product_table_name( $item, $context ) {
 	if ( $link ) {
 		echo '<a class="mbc-pt__name-link" ';
 		/* translators: 1: button text, 2: product name. */
-		mbc_product_table_link_attributes( $link, sprintf( __( '%1$s for the %2$s', 'mbc-product-table' ), $link['text'], $item['title'] ) );
+		mbc_product_table_link_attributes( $link, sprintf( __( '%1$s for the %2$s', 'mbc-rate-management' ), $link['text'], $item['title'] ) );
 		echo '>' . esc_html( $item['title'] );
 		echo '<svg class="mbc-pt__chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg>';
 		if ( $link['new_window'] ) {
@@ -390,7 +390,7 @@ function mbc_product_table_name( $item, $context ) {
 		echo '<span class="mbc-pt__editor-note">' . esc_html(
 			sprintf(
 				/* translators: %s: comma-separated column names. */
-				__( 'Hidden on site: missing %s', 'mbc-product-table' ),
+				__( 'Hidden on site: missing %s', 'mbc-rate-management' ),
 				implode( ', ', $item['missing'] )
 			)
 		) . '</span>';
@@ -453,7 +453,7 @@ function mbc_product_table_button( $item, $column, $class = '' ) {
 
 	echo '<a class="mbc-pt__button wp-element-button' . ( $class ? ' ' . esc_attr( $class ) : '' ) . '" ';
 	/* translators: 1: button text, 2: product name. */
-	mbc_product_table_link_attributes( $link, sprintf( __( '%1$s for the %2$s', 'mbc-product-table' ), $link['text'], $item['title'] ) );
+	mbc_product_table_link_attributes( $link, sprintf( __( '%1$s for the %2$s', 'mbc-rate-management' ), $link['text'], $item['title'] ) );
 	echo '>' . esc_html( $link['text'] );
 	if ( $link['new_window'] ) {
 		mbc_product_table_new_tab_note();

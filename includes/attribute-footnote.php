@@ -48,7 +48,7 @@ function mbc_get_attribute_footnote_text( $attr_id ) {
 function mbc_add_footnote_meta_box() {
 	add_meta_box(
 		'mbc_footnote_text',
-		__( 'Footnote text', 'mbc-product-table' ),
+		__( 'Footnote text', 'mbc-rate-management' ),
 		'mbc_render_footnote_meta_box',
 		'product-attribute',
 		'normal',
@@ -66,11 +66,11 @@ function mbc_render_footnote_meta_box( $post ) {
 	wp_nonce_field( 'mbc_footnote_text', 'mbc_footnote_text_nonce' );
 	?>
 	<p>
-		<label for="mbc-footnote-text" class="screen-reader-text"><?php esc_html_e( 'Footnote text', 'mbc-product-table' ); ?></label>
+		<label for="mbc-footnote-text" class="screen-reader-text"><?php esc_html_e( 'Footnote text', 'mbc-rate-management' ); ?></label>
 		<textarea id="mbc-footnote-text" name="mbc_footnote_text" rows="3" class="widefat" aria-describedby="mbc-footnote-text-help"><?php echo esc_textarea( mbc_get_attribute_footnote_text( $post->ID ) ); ?></textarea>
 	</p>
 	<p id="mbc-footnote-text-help" class="description">
-		<?php esc_html_e( 'Shown under product tables, next to this attribute\'s footnote marker. Needs a footnote marker to appear. Links, bold and italics are allowed.', 'mbc-product-table' ); ?>
+		<?php esc_html_e( 'Shown under product tables, next to this attribute\'s footnote marker. Needs a footnote marker to appear. Links, bold and italics are allowed.', 'mbc-rate-management' ); ?>
 	</p>
 	<?php
 }

@@ -62,12 +62,12 @@ class MBC_Product_Archive_Status {
 		register_post_status(
 			'archive',
 			array(
-				'label'                     => _x( 'Archived', 'post status', 'mbc-product-table' ),
+				'label'                     => _x( 'Archived', 'post status', 'mbc-rate-management' ),
 				'public'                    => false,
 				'exclude_from_search'       => true,
 				'show_in_admin_all_list'    => false,
 				'show_in_admin_status_list' => true,
-				'label_count'               => _n_noop( 'Archived <span class="count">(%s)</span>', 'Archived <span class="count">(%s)</span>', 'mbc-product-table' ),
+				'label_count'               => _n_noop( 'Archived <span class="count">(%s)</span>', 'Archived <span class="count">(%s)</span>', 'mbc-rate-management' ),
 			)
 		);
 	}
@@ -85,7 +85,7 @@ class MBC_Product_Archive_Status {
 		jQuery(document).ready(function($) {
 			var $statusSelect = $('#post_status');
 			if ($statusSelect.length) {
-				$statusSelect.append('<option value="archive"><?php esc_html_e( 'Archived', 'mbc-product-table' ); ?></option>');
+				$statusSelect.append('<option value="archive"><?php esc_html_e( 'Archived', 'mbc-rate-management' ); ?></option>');
 			}
 		});
 		</script>
@@ -101,7 +101,7 @@ class MBC_Product_Archive_Status {
 	public function add_archive_state( $states ) {
 		global $post;
 		if ( 'product' === $post->post_type && 'archive' === $post->post_status ) {
-			$states['archive'] = __( 'Archived', 'mbc-product-table' );
+			$states['archive'] = __( 'Archived', 'mbc-rate-management' );
 		}
 		return $states;
 	}
@@ -113,14 +113,14 @@ class MBC_Product_Archive_Status {
 		check_ajax_referer( 'archive_product_nonce', 'nonce' );
 
 		if ( ! current_user_can( 'edit_posts' ) ) {
-			wp_die( __( 'You do not have permission to archive products.', 'mbc-product-table' ) );
+			wp_die( __( 'You do not have permission to archive products.', 'mbc-rate-management' ) );
 		}
 
 		$post_id = intval( $_POST['post_id'] );
 		$post    = get_post( $post_id );
 
 		if ( ! $post || 'product' !== $post->post_type ) {
-			wp_die( __( 'Invalid product.', 'mbc-product-table' ) );
+			wp_die( __( 'Invalid product.', 'mbc-rate-management' ) );
 		}
 
 		$result = wp_update_post(
@@ -131,9 +131,9 @@ class MBC_Product_Archive_Status {
 		);
 
 		if ( $result ) {
-			wp_send_json_success( __( 'Product archived successfully.', 'mbc-product-table' ) );
+			wp_send_json_success( __( 'Product archived successfully.', 'mbc-rate-management' ) );
 		} else {
-			wp_send_json_error( __( 'Failed to archive product.', 'mbc-product-table' ) );
+			wp_send_json_error( __( 'Failed to archive product.', 'mbc-rate-management' ) );
 		}
 	}
 
@@ -144,14 +144,14 @@ class MBC_Product_Archive_Status {
 		check_ajax_referer( 'archive_product_nonce', 'nonce' );
 
 		if ( ! current_user_can( 'edit_posts' ) ) {
-			wp_die( __( 'You do not have permission to unarchive products.', 'mbc-product-table' ) );
+			wp_die( __( 'You do not have permission to unarchive products.', 'mbc-rate-management' ) );
 		}
 
 		$post_id = intval( $_POST['post_id'] );
 		$post    = get_post( $post_id );
 
 		if ( ! $post || 'product' !== $post->post_type ) {
-			wp_die( __( 'Invalid product.', 'mbc-product-table' ) );
+			wp_die( __( 'Invalid product.', 'mbc-rate-management' ) );
 		}
 
 		$result = wp_update_post(
@@ -162,9 +162,9 @@ class MBC_Product_Archive_Status {
 		);
 
 		if ( $result ) {
-			wp_send_json_success( __( 'Product unarchived successfully.', 'mbc-product-table' ) );
+			wp_send_json_success( __( 'Product unarchived successfully.', 'mbc-rate-management' ) );
 		} else {
-			wp_send_json_error( __( 'Failed to unarchive product.', 'mbc-product-table' ) );
+			wp_send_json_error( __( 'Failed to unarchive product.', 'mbc-rate-management' ) );
 		}
 	}
 
@@ -185,7 +185,7 @@ class MBC_Product_Archive_Status {
 				var $button = $(this);
 				var postId = $button.data('post-id');
 				
-				if (confirm('<?php esc_html_e( 'Are you sure you want to archive this product?', 'mbc-product-table' ); ?>')) {
+				if (confirm('<?php esc_html_e( 'Are you sure you want to archive this product?', 'mbc-rate-management' ); ?>')) {
 					$.ajax({
 						url: ajaxurl,
 						type: 'POST',
@@ -198,7 +198,7 @@ class MBC_Product_Archive_Status {
 							if (response.success) {
 								location.reload();
 							} else {
-								alert('<?php esc_html_e( 'Failed to archive product.', 'mbc-product-table' ); ?>');
+								alert('<?php esc_html_e( 'Failed to archive product.', 'mbc-rate-management' ); ?>');
 							}
 						}
 					});
@@ -210,7 +210,7 @@ class MBC_Product_Archive_Status {
 				var $button = $(this);
 				var postId = $button.data('post-id');
 				
-				if (confirm('<?php esc_html_e( 'Are you sure you want to unarchive this product?', 'mbc-product-table' ); ?>')) {
+				if (confirm('<?php esc_html_e( 'Are you sure you want to unarchive this product?', 'mbc-rate-management' ); ?>')) {
 					$.ajax({
 						url: ajaxurl,
 						type: 'POST',
@@ -223,7 +223,7 @@ class MBC_Product_Archive_Status {
 							if (response.success) {
 								location.reload();
 							} else {
-								alert('<?php esc_html_e( 'Failed to unarchive product.', 'mbc-product-table' ); ?>');
+								alert('<?php esc_html_e( 'Failed to unarchive product.', 'mbc-rate-management' ); ?>');
 							}
 						}
 					});
@@ -265,13 +265,13 @@ class MBC_Product_Archive_Status {
 				$actions['unarchive'] = sprintf(
 					'<a href="#" class="unarchive-product" data-post-id="%d">%s</a>',
 					$post->ID,
-					esc_html__( 'Unarchive', 'mbc-product-table' )
+					esc_html__( 'Unarchive', 'mbc-rate-management' )
 				);
 			} else {
 				$actions['archive'] = sprintf(
 					'<a href="#" class="archive-product" data-post-id="%d">%s</a>',
 					$post->ID,
-					esc_html__( 'Archive', 'mbc-product-table' )
+					esc_html__( 'Archive', 'mbc-rate-management' )
 				);
 			}
 

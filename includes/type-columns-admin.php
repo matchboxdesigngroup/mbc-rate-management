@@ -126,7 +126,7 @@ function mbc_get_type_columns_data( $term_id ) {
 		'columns'          => $columns,
 		'titleLabel'       => $term_id ? (string) get_term_meta( $term_id, 'mbc_title_label', true ) : '',
 		'newAttributeUrl'  => current_user_can( 'edit_posts' ) ? admin_url( 'post-new.php?post_type=product-attribute' ) : '',
-		'defaultTitleText' => __( 'Term', 'mbc-product-table' ),
+		'defaultTitleText' => __( 'Term', 'mbc-rate-management' ),
 	);
 }
 
@@ -138,7 +138,7 @@ function mbc_render_type_columns_add_field() {
 	?>
 	<div class="form-field mbc-type-columns-field">
 		<div id="mbc-type-columns-app">
-			<p><?php esc_html_e( 'Loading table columns…', 'mbc-product-table' ); ?></p>
+			<p><?php esc_html_e( 'Loading table columns…', 'mbc-rate-management' ); ?></p>
 		</div>
 	</div>
 	<?php
@@ -151,11 +151,11 @@ add_action( 'product-type_add_form_fields', 'mbc_render_type_columns_add_field',
 function mbc_render_type_columns_edit_field() {
 	?>
 	<tr class="form-field mbc-type-columns-field">
-		<th scope="row"><?php esc_html_e( 'Table columns', 'mbc-product-table' ); ?></th>
+		<th scope="row"><?php esc_html_e( 'Table columns', 'mbc-rate-management' ); ?></th>
 		<td>
 			<?php wp_nonce_field( 'mbc_type_columns', 'mbc_type_columns_nonce' ); ?>
 			<div id="mbc-type-columns-app">
-				<p><?php esc_html_e( 'Loading table columns…', 'mbc-product-table' ); ?></p>
+				<p><?php esc_html_e( 'Loading table columns…', 'mbc-rate-management' ); ?></p>
 			</div>
 		</td>
 	</tr>

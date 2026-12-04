@@ -193,7 +193,7 @@ function mbc_get_type_attribute_ids( $term_id ) {
 function mbc_get_type_title_label( $term_id ) {
 	$label = trim( (string) get_term_meta( absint( $term_id ), 'mbc_title_label', true ) );
 
-	return '' !== $label ? $label : __( 'Term', 'mbc-product-table' );
+	return '' !== $label ? $label : __( 'Term', 'mbc-rate-management' );
 }
 
 /**
@@ -255,7 +255,7 @@ function mbc_register_column_settings() {
 				);
 			},
 			'schema'       => array(
-				'description' => __( 'Resolved product table columns for this product type.', 'mbc-product-table' ),
+				'description' => __( 'Resolved product table columns for this product type.', 'mbc-rate-management' ),
 				'type'        => 'object',
 				'context'     => array( 'view', 'edit' ),
 				'readonly'    => true,
