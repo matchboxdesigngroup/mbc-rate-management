@@ -1,6 +1,6 @@
 {
   "name": "mbc-rate-management",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "A block for displaying product tables with customizable attributes.",
   "scripts": {
     "build": "wp-scripts build",
