@@ -15,7 +15,7 @@ All commands run from the WordPress root of the environment. They ship with this
 
 | Command | Does | Undo |
 | --- | --- | --- |
-| `wp rb-rates migrate-accounts` | Creates a `product` for each `accounts` post (title, menu order, category, values), the CDs, Checking and Savings product types and the attributes. Marks each with `_mbc_migrated_from`. Re-running updates in place. `--dry-run` reports and writes nothing. | `--undo` deletes what it created. Account posts are never touched. |
+| `wp rb-rates migrate-accounts` | Creates a `product` for each `accounts` post (title, menu order, category, values), the CDs, Checking and Savings product types and the attributes. Marks each with `_mbc_migrated_from`. Re-running leaves what it created as it is; `--update` overwrites it from the accounts. `--dry-run` reports and writes nothing. | `--undo` deletes what it created. Account posts are never touched. |
 | `wp rb-rates swap-blocks` | Replaces `kindling/rates-table` with `matchbox/product-table` and `kindling/rate-accordion` with `matchbox/product-card` in every post, pattern and draft. Saves each post's original content in `_rb_rates_swap_original` and makes a revision. Writes nothing if any block can't be matched to exactly one migrated product or type. Trashed posts are not converted. `--dry-run` prints the planned changes. Needs the migration first. | `--undo` restores the original content. It skips a post edited since the swap unless you add `--force`. |
 | `wp rb-rates snapshot` | Prints the visible text of every rates block on every page and pattern that has one: values in order, labels, footnotes, link text, targets. | Read only. |
 
