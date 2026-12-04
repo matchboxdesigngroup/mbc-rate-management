@@ -2,12 +2,12 @@
 /**
  * Print what visitors see in every rates block, as plain text.
  *
- * Run from the site root, before and after moving a site's rates to this
- * plugin, and diff the two files:
+ * `wp rb-rates snapshot`. Run it before and after moving a site's rates to
+ * this plugin, and diff the two files:
  *
- *     wp eval-file wp-content/plugins/mbc-rate-management/bin/rates-snapshot.php > rates-before.txt
+ *     wp rb-rates snapshot > rates-before.txt
  *     # ... migrate and swap blocks ...
- *     wp eval-file wp-content/plugins/mbc-rate-management/bin/rates-snapshot.php > rates-after.txt
+ *     wp rb-rates snapshot > rates-after.txt
  *     diff -u rates-before.txt rates-after.txt
  *
  * The markup changes completely in that move, so the output keeps only what
@@ -17,15 +17,15 @@
  * RATE_BLOCKS, or this plugin's), plus posts that embed such a pattern. Pass
  * post IDs to snapshot only those:
  *
- *     wp eval-file wp-content/plugins/mbc-rate-management/bin/rates-snapshot.php 60 43
+ *     wp rb-rates snapshot 60 43
  *
  * It only reads. See docs/rising-bank-release.md.
  *
  * @package MBC_Rate_Management
  */
 
-if ( ! defined( 'ABSPATH' ) || ! defined( 'WP_CLI' ) ) {
-	exit;
+if ( ! defined( 'WP_CLI' ) || ! WP_CLI ) {
+	return;
 }
 
 /**
@@ -60,10 +60,42 @@ class MBC_Rates_Snapshot {
 	 * Elements that start a new line of output.
 	 */
 	const BLOCK_TAGS = array(
-		'address', 'article', 'aside', 'blockquote', 'caption', 'dd', 'details', 'div', 'dl', 'dt',
-		'fieldset', 'figcaption', 'figure', 'footer', 'form', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6',
-		'header', 'hr', 'li', 'main', 'nav', 'ol', 'p', 'pre', 'section', 'summary', 'table',
-		'tbody', 'tfoot', 'thead', 'ul',
+		'address',
+		'article',
+		'aside',
+		'blockquote',
+		'caption',
+		'dd',
+		'details',
+		'div',
+		'dl',
+		'dt',
+		'fieldset',
+		'figcaption',
+		'figure',
+		'footer',
+		'form',
+		'h1',
+		'h2',
+		'h3',
+		'h4',
+		'h5',
+		'h6',
+		'header',
+		'hr',
+		'li',
+		'main',
+		'nav',
+		'ol',
+		'p',
+		'pre',
+		'section',
+		'summary',
+		'table',
+		'tbody',
+		'tfoot',
+		'thead',
+		'ul',
 	);
 
 	/**
@@ -152,7 +184,7 @@ class MBC_Rates_Snapshot {
 					'<!-- wp:block \\{[^}]*"ref":' . (int) $pattern_id . '[,}]'
 				)
 			);
-			$ids = array_merge( $ids, array_map( 'intval', $embedding ) );
+			$ids       = array_merge( $ids, array_map( 'intval', $embedding ) );
 		}
 
 		$ids = array_unique( $ids );
@@ -421,5 +453,4 @@ class MBC_Rates_Snapshot {
 	}
 }
 
-// `wp eval-file` passes positional arguments as $args.
-( new MBC_Rates_Snapshot() )( isset( $args ) ? (array) $args : array(), array() );
+WP_CLI::add_command( 'rb-rates snapshot', 'MBC_Rates_Snapshot' );

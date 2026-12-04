@@ -38,6 +38,11 @@ require_once MBC_RATE_MANAGEMENT_PLUGIN_DIR . 'includes/class-mbc-product-archiv
 require_once MBC_RATE_MANAGEMENT_PLUGIN_DIR . 'includes/register-meta.php';
 require_once MBC_RATE_MANAGEMENT_PLUGIN_DIR . 'includes/admin-ui.php';
 
+// WP-CLI commands (`wp rb-rates ...`); loads nothing outside WP-CLI.
+if ( defined( 'WP_CLI' ) && WP_CLI ) {
+	require_once MBC_RATE_MANAGEMENT_PLUGIN_DIR . 'includes/cli.php';
+}
+
 /**
  * Main plugin class.
  */
