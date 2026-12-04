@@ -6,7 +6,8 @@ The plugin folder and slug are `mbc-rate-management` (main file `mbc-rate-manage
 
 ## Requirements
 
-- WordPress 5.8 or higher
+- WordPress 6.4 or higher
+- Advanced Custom Fields Pro 6.2 or higher (the plugin shows an admin notice and registers nothing without it)
 - Node.js 16.x or higher
 - npm 7.x or higher
 
@@ -37,7 +38,7 @@ The plugin folder and slug are `mbc-rate-management` (main file `mbc-rate-manage
 
 ### Post Types and Taxonomies
 
-The plugin creates two custom post types with ACF (Advanced Custom Fields):
+The plugin registers two custom post types, the Product Types taxonomy and their fields with ACF local JSON (see [ACF definitions](#acf-definitions)):
 
 1. **Product**
    - Has a custom taxonomy called "Product Types"
@@ -144,7 +145,35 @@ To get the plugin when working on a site, clone with `git clone --recurse-submod
 ## TODO
 
 - The basic checking account cards need to be added to this plugin.
-- The ACF field groups and post types and taxonomies are not saved in the plugin. It is expected they exist on the site. We should move them to the plugin.
+
+## ACF definitions
+
+The post types (`product`, `product-attribute`), the `product-type` taxonomy and the field groups ship in `acf-json/`:
+
+| File | Defines |
+| --- | --- |
+| `post_type_67e1a9d5d8e24.json` | Products (`product`) |
+| `post_type_67e1ac348ba73.json` | Product Attributes (`product-attribute`) |
+| `taxonomy_681a74b6f2d5a.json` | Product Types (`product-type`) |
+| `group_67e1ad6b7d417.json` | Product Attribute Settings: `data_type`, `footnote_markers`, `managed_rate` |
+| `group_682503275b12b.json` | Product Options: `choose_attributes` (on product types) |
+| `group_683f576ebd61d.json` | Product Type: `choose_product_type` (product edit sidebar) |
+
+The folder is added to ACF's load paths, next to the theme's own folder. When you edit one of these in **ACF → Field Groups / Post Types / Taxonomies** on a local site, ACF saves it back to `acf-json/` in the plugin (not the theme), so commit it here. New definitions you create still go to the theme.
+
+Keys match the copies MBC had in its database, so the JSON takes over from them without duplicates.
+
+### Checking and removing database copies
+
+On a site that had these defined in the database, compare first:
+
+```bash
+wp eval-file wp-content/plugins/mbc-rate-management/bin/acf-json-check.php
+```
+
+Each key prints `same`, `differs` (with the settings that differ) or `no copy`. When everything is `same`, the database copies are redundant: ACF uses the JSON. They can be trashed from the ACF screens (the list shows them with a sync status) once the site has been checked. Do this per environment, and only with the go-ahead for that environment. Leaving them does no harm; the JSON still wins.
+
+If a theme also ships a copy of one of these files (MBC's `feat/accounts-portal-next` theme did), remove it from the theme so the plugin is the one source.
 
 ## Upgrading from mbc-product-table
 
