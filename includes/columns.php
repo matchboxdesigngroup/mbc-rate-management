@@ -12,7 +12,7 @@
  * phones. Attributes missing from `mbc_columns` are added at the end with
  * default settings, so they are never lost.
  *
- * @package MBC_Product_Table
+ * @package MBC_Rate_Management
  */
 
 // Exit if accessed directly.

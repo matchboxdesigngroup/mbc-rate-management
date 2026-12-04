@@ -2,7 +2,7 @@
 /**
  * Small helpers shared across the plugin.
  *
- * @package MBC_Product_Table
+ * @package MBC_Rate_Management
  */
 
 // Exit if accessed directly.

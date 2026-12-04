@@ -2,7 +2,7 @@
 /**
  * Handles admin columns for product attributes.
  *
- * @package MBC_Product_Table
+ * @package MBC_Rate_Management
  */
 
 // Exit if accessed directly.

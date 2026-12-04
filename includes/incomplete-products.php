@@ -7,7 +7,7 @@
  * helpers share that rule between the block and the admin screens where
  * rates are edited, so editors are warned before a product disappears.
  *
- * @package MBC_Product_Table
+ * @package MBC_Rate_Management
  */
 
 // Exit if accessed directly.

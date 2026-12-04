@@ -6,7 +6,7 @@
  * container query in style.scss shows one and hides the other, so screen
  * readers only ever get one of them.
  *
- * @package MBC_Product_Table
+ * @package MBC_Rate_Management
  * @category Blocks
  * @author Matchbox Design Group
  * @license GPL-2.0-or-later https://www.gnu.org/licenses/gpl-2.0.html

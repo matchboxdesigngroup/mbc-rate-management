@@ -21,7 +21,7 @@
  *
  * It only reads. See docs/rising-bank-release.md.
  *
- * @package MBC_Product_Table
+ * @package MBC_Rate_Management
  */
 
 if ( ! defined( 'ABSPATH' ) || ! defined( 'WP_CLI' ) ) {

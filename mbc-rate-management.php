@@ -9,7 +9,7 @@
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain: mbc-rate-management
  *
- * @package MBC_Product_Table
+ * @package MBC_Rate_Management
  */
 
 // Exit if accessed directly.
@@ -18,41 +18,41 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 // Define plugin constants.
-define( 'MBC_PRODUCT_TABLE_VERSION', '1.1.0' );
-define( 'MBC_PRODUCT_TABLE_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
-define( 'MBC_PRODUCT_TABLE_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
+define( 'MBC_RATE_MANAGEMENT_VERSION', '1.1.0' );
+define( 'MBC_RATE_MANAGEMENT_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
+define( 'MBC_RATE_MANAGEMENT_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 
 // Include required files.
-require_once MBC_PRODUCT_TABLE_PLUGIN_DIR . 'includes/helpers.php';
-require_once MBC_PRODUCT_TABLE_PLUGIN_DIR . 'includes/acf.php';
-require_once MBC_PRODUCT_TABLE_PLUGIN_DIR . 'includes/columns.php';
-require_once MBC_PRODUCT_TABLE_PLUGIN_DIR . 'includes/attribute-footnote.php';
-require_once MBC_PRODUCT_TABLE_PLUGIN_DIR . 'includes/incomplete-products.php';
-require_once MBC_PRODUCT_TABLE_PLUGIN_DIR . 'includes/class-mbc-product-meta.php';
-require_once MBC_PRODUCT_TABLE_PLUGIN_DIR . 'includes/rates-admin.php';
-require_once MBC_PRODUCT_TABLE_PLUGIN_DIR . 'includes/product-edit.php';
-require_once MBC_PRODUCT_TABLE_PLUGIN_DIR . 'includes/type-columns-admin.php';
-require_once MBC_PRODUCT_TABLE_PLUGIN_DIR . 'includes/admin-assets.php';
-require_once MBC_PRODUCT_TABLE_PLUGIN_DIR . 'includes/class-mbc-product-admin-columns.php';
-require_once MBC_PRODUCT_TABLE_PLUGIN_DIR . 'includes/class-mbc-product-archive-status.php';
-require_once MBC_PRODUCT_TABLE_PLUGIN_DIR . 'includes/register-meta.php';
-require_once MBC_PRODUCT_TABLE_PLUGIN_DIR . 'includes/admin-ui.php';
+require_once MBC_RATE_MANAGEMENT_PLUGIN_DIR . 'includes/helpers.php';
+require_once MBC_RATE_MANAGEMENT_PLUGIN_DIR . 'includes/acf.php';
+require_once MBC_RATE_MANAGEMENT_PLUGIN_DIR . 'includes/columns.php';
+require_once MBC_RATE_MANAGEMENT_PLUGIN_DIR . 'includes/attribute-footnote.php';
+require_once MBC_RATE_MANAGEMENT_PLUGIN_DIR . 'includes/incomplete-products.php';
+require_once MBC_RATE_MANAGEMENT_PLUGIN_DIR . 'includes/class-mbc-product-meta.php';
+require_once MBC_RATE_MANAGEMENT_PLUGIN_DIR . 'includes/rates-admin.php';
+require_once MBC_RATE_MANAGEMENT_PLUGIN_DIR . 'includes/product-edit.php';
+require_once MBC_RATE_MANAGEMENT_PLUGIN_DIR . 'includes/type-columns-admin.php';
+require_once MBC_RATE_MANAGEMENT_PLUGIN_DIR . 'includes/admin-assets.php';
+require_once MBC_RATE_MANAGEMENT_PLUGIN_DIR . 'includes/class-mbc-product-admin-columns.php';
+require_once MBC_RATE_MANAGEMENT_PLUGIN_DIR . 'includes/class-mbc-product-archive-status.php';
+require_once MBC_RATE_MANAGEMENT_PLUGIN_DIR . 'includes/register-meta.php';
+require_once MBC_RATE_MANAGEMENT_PLUGIN_DIR . 'includes/admin-ui.php';
 
 /**
  * Main plugin class.
  */
-class MBC_Product_Table {
+class MBC_Rate_Management {
 	/**
 	 * Plugin instance.
 	 *
-	 * @var MBC_Product_Table
+	 * @var MBC_Rate_Management
 	 */
 	private static $instance = null;
 
 	/**
 	 * Get plugin instance.
 	 *
-	 * @return MBC_Product_Table
+	 * @return MBC_Rate_Management
 	 */
 	public static function get_instance() {
 		if ( null === self::$instance ) {
@@ -163,7 +163,7 @@ class MBC_Product_Table {
 add_action(
 	'plugins_loaded',
 	function () {
-		MBC_Product_Table::get_instance();
+		MBC_Rate_Management::get_instance();
 		MBC_Product_Meta::get_instance();
 		MBC_Product_Admin_Columns::get_instance();
 		MBC_Product_Archive_Status::get_instance();

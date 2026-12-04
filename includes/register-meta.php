@@ -2,7 +2,7 @@
 /**
  * Register custom post meta for product attributes data.
  *
- * @package MBC_Product_Table
+ * @package MBC_Rate_Management
  */
 
 // Exit if accessed directly.

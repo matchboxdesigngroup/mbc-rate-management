@@ -2,7 +2,7 @@
 /**
  * Handles custom Archive post status for products.
  *
- * @package MBC_Product_Table
+ * @package MBC_Rate_Management
  */
 
 // Exit if accessed directly.

@@ -10,7 +10,7 @@
  * Requires ACF Pro 6.2 or later (local JSON for post types and taxonomies,
  * and the `acf/json/save_paths` filter).
  *
- * @package MBC_Product_Table
+ * @package MBC_Rate_Management
  */
 
 // Exit if accessed directly.
@@ -29,7 +29,7 @@ const MBC_ACF_MIN_VERSION = '6.2';
  * @return string Absolute path, no trailing slash.
  */
 function mbc_acf_json_dir() {
-	return untrailingslashit( MBC_PRODUCT_TABLE_PLUGIN_DIR . 'acf-json' );
+	return untrailingslashit( MBC_RATE_MANAGEMENT_PLUGIN_DIR . 'acf-json' );
 }
 
 /**
