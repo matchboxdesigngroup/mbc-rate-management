@@ -123,6 +123,25 @@ For example, MBC's theme:
 }
 ```
 
+### Row classes
+
+To style some products differently, a theme adds classes to a product's Product Table row (`<tr>`) and phone card (`<li class="mbc-pt__card">`) with the `mbc_product_table_row_class` filter. It gets the class list, the product (`id`, `title`, `rows`, `missing`) and the product type term ID. The plugin adds no classes of its own here, so a site that doesn't use the filter is unchanged.
+
+```php
+add_filter(
+	'mbc_product_table_row_class',
+	function ( $classes, $item, $product_type_id ) {
+		$colour = get_post_meta( $item['id'], 'my_row_colour', true );
+		if ( $colour ) {
+			$classes[] = 'is-row-' . $colour;
+		}
+		return $classes;
+	},
+	10,
+	3
+);
+```
+
 ### Rates Management
 
 The plugin includes a dedicated rates management system with email notifications:
