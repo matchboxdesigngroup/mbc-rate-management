@@ -194,6 +194,10 @@ To get the plugin when working on a site, clone with `git clone --recurse-submod
 
 - The basic checking account cards need to be added to this plugin.
 
+## Site rollouts
+
+- Rising Bank: [docs/rising-bank-release.md](docs/rising-bank-release.md) covers the move from the theme's `accounts` post type and rate blocks to this plugin (local, staging, production, rollback). `bin/rates-snapshot.php` prints the rates pages as text so they can be compared before and after.
+
 ## ACF definitions
 
 The post types (`product`, `product-attribute`), the `product-type` taxonomy and the field groups ship in `acf-json/`:
