@@ -2,7 +2,7 @@
 /**
  * Plugin Name: MBC - Rate Management
  * Description: Products, rates and the blocks that display them: Product Table, Product Card and Rates Slider.
- * Version: 1.1.0
+ * Version: 1.2.0
  * Author: Matchbox Design Group
  * Author URI: https://matchboxdesigngroup.com
  * License: GPL-2.0-or-later
@@ -18,7 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 // Define plugin constants.
-define( 'MBC_RATE_MANAGEMENT_VERSION', '1.1.0' );
+define( 'MBC_RATE_MANAGEMENT_VERSION', '1.2.0' );
 define( 'MBC_RATE_MANAGEMENT_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'MBC_RATE_MANAGEMENT_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 
